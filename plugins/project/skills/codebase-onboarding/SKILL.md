@@ -46,8 +46,8 @@ Split "where is X" (mechanical mapping, delegate it) from "what does X
 actually say" (judgment docs such as ADRs and strategy docs; read those
 yourself). When the area is larger than one context can hold:
 
-Use the worker/intermediate tier for bounded scouts (Codex Luna/Terra or
-Claude Sonnet), but keep diagnosis, keystone verification, and synthesis on
+Use the implement or simple tier for bounded scouts (Claude Opus `medium` or
+Haiku `max`, Codex Terra `high` or Luna `max`), but keep diagnosis, keystone verification, and synthesis on
 the lead tier (Codex Sol or Claude Opus). Close/remove each one-off scout
 after its report is incorporated. See `agent-fanout` for escalation rules.
 

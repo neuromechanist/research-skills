@@ -171,7 +171,7 @@ def test_same_name_command_and_skill_do_not_double_list_in_claude_code():
 
 def test_project_model_routing_contract_is_cross_agent():
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
-    for model in ("Fable", "Opus", "Sonnet", "Astra", "Sol", "Terra", "Luna"):
+    for model in ("Fable", "Opus", "Haiku", "Astra", "Sol", "Terra", "Luna"):
         assert model in fanout, f"agent-fanout routing is missing {model}"
 
     consumers = [
@@ -187,11 +187,11 @@ def test_project_model_routing_contract_is_cross_agent():
 
 def test_codex_model_ids_are_current_and_frontier_tier_is_opt_in():
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
-    for model_id in ("gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"):
+    for model_id in ("gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"):
         assert model_id in fanout, f"agent-fanout routing table is missing {model_id}"
     assert "opt-in" in fanout
 
-    retired = re.compile(r"gpt-5[.]6|Fable when[ ]available")
+    retired = re.compile(r"gpt-5[.]6|gpt-6[.]1-sol|gpt-6-astra|Fable when[ ]available|model:[ ]sonnet")
     # Scan tracked files only: ignored local outputs (for example examples/out/) are not shipped.
     tracked = subprocess.run(
         ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
@@ -225,8 +225,8 @@ def test_pr_review_panel_contract_is_bounded_and_has_fallback():
     ).read_text()
 
     assert "project-preflight --format json" in skill
-    assert "gpt-6-luna" in protocol
-    assert "max" in protocol
+    assert "gpt-6.2-sol" in protocol
+    assert "medium" in protocol
     assert "at most three" in protocol
     assert "single" in skill and "inline" in skill
     assert "native_agent_status" in protocol
@@ -329,6 +329,23 @@ def test_github_validation_uses_contributor_entrypoint():
     assert "./scripts/validate" in workflow.read_text()
 
 
+def test_sonnet_is_retired_from_routing():
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    offenders = []
+    for name in filter(None, tracked.split("\0")):
+        path = ROOT / name
+        if path.suffix not in {".md", ".py", ".json", ".toml", ".sh"}:
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if re.search(r"(?i)\bsonnet\b", line) and not re.search(r"(?i)retired|never", line):
+                offenders.append(f"{name}:{number}")
+    assert not offenders, f"Sonnet is still routed in: {offenders}"
+
+
 def test_codex_agent_templates_are_valid_and_pin_worker_tiers():
     templates = PLUGINS_DIR / "project" / "agents" / "templates"
     parsed = {}
@@ -338,9 +355,9 @@ def test_codex_agent_templates_are_valid_and_pin_worker_tiers():
             assert data.get(key), f"{path.relative_to(ROOT)}: missing {key}"
         parsed[data["name"]] = data
 
-    assert parsed["phase-planner"]["model"] == "gpt-6.1-terra"
+    assert parsed["phase-planner"]["model"] == "gpt-6.2-sol"
     assert parsed["phase-planner"]["sandbox_mode"] == "read-only"
-    assert parsed["implementation-worker"]["model"] == "gpt-6-luna"
+    assert parsed["implementation-worker"]["model"] == "gpt-6.1-terra"
     assert parsed["implementation-worker"]["sandbox_mode"] == "workspace-write"
 
 

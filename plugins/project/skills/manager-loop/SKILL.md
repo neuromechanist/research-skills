@@ -28,7 +28,7 @@ If it does not, stop and plan first.
 | --- | --- | --- | --- |
 | Owner | person | approves the plan, and with it the defaults for Parity, Slots, budgets, and merge authority; answers questions; takes outward actions | |
 | Lead | lead tier; frontier tier only when the owner asks, for long-horizon planning the owner names, or a frontier trigger the approved plan lists | writes the plan pack and cards, completes outline cards at checkpoints, decides design and contested findings | dispatch, merge |
-| Manager | worker or worker-hard tier | runs the tick: dispatch, verify, review, merge, board, questions, proposals | design, product code, change the plan, a card, or a gate |
+| Manager | lead tier (Opus or Sol `xhigh`) | runs the tick: dispatch, verify, review, merge, board, questions, proposals | design, product code, change the plan, a card, or a gate |
 | Advisor | lead tier; frontier tier on the same conditions as for the lead | one read-only consult per escalation, from a brief | edit anything |
 | Implementer | by the card's tier and the parity table | one card, one branch, one PR | merge, change scope |
 | Reviewer | `project:pr-review-toolkit`, a different model family from the implementer when possible | | edit |
@@ -40,7 +40,7 @@ The lead and the manager may be one agent only when the owner says so; that agen
 ## Setup (once, before the first tick)
 
 1. **Plan pack.** The lead writes it per `references/plan-pack.md`: the plan with a goal and a literal acceptance gate per step, the manager's runbook, one card per step, the slot and collision rules (or the named waves), and the checkpoints and risks.
-2. **Pack review.** An executability reviewer (worker tier) and a design reviewer (lead tier) read the pack, plus a domain reviewer where it applies; every finding gets a disposition before the loop starts.
+2. **Pack review.** An executability reviewer (reviewer tier) and a design reviewer (lead tier) read the pack, plus a domain reviewer where it applies; every finding gets a disposition before the loop starts.
    Run `manager_board.py card` on every card the first dispatches will use (README.md preambles are skipped); each must pass.
 3. **Board.** `manager_board.py init .context/<plan>/board.md --title ... --plan ... --repo ... --branch ...`, then add the steps and waves.
    The script lives in this skill's `scripts/` directory; call it by absolute path with `python3` (standard library only).
@@ -56,7 +56,7 @@ The lead and the manager may be one agent only when the owner says so; that agen
 Run in order; each tick is complete on its own because the board carries all state.
 
 1. Run `date`, then `manager_board.py tick <board> --manager <id>`; the first tick of a session adds `--state running --next 30m`, a provisional wake that step 9 replaces.
-   The manager id is stable per manager, `<host>-<model>` (for example `mba-claude-sonnet`), never per session, so restarts and headless ticks of the same manager keep the lease.
+   The manager id is stable per manager, `<host>-<model>` (for example `mba-claude-opus`), never per session, so restarts and headless ticks of the same manager keep the lease.
    If the tick is refused because another manager holds the lease, schedule one wake at the lease expiry the refusal prints and do nothing else.
 2. **First tick of a session only:** reconcile the board with the world.
    For each step in `active` or `review`, read its PR and worktree; the PR and the worktree are right, the board is corrected and the correction logged.

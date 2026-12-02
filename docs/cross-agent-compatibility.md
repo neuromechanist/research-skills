@@ -86,13 +86,17 @@ vary by environment.
 
 ## Model routing
 
-Every lead role defaults to the lead tier: Claude Opus and Codex Sol (`gpt-6.1-sol`).
+Every lead role defaults to the lead tier: Claude Opus and Codex Sol (`gpt-6.2-sol`).
 That covers project initiation, architecture, planning, observation, supervision, and synthesis.
-The frontier tier, Claude Fable and Codex Astra (`gpt-6-astra`), is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
-Sonnet on Claude and Luna (`gpt-6-luna`) on Codex implement approved, detailed plans and perform routine focused review.
-Codex Terra (`gpt-6.1-terra`) elaborates an approved architecture into a worker-executable phase plan.
+The frontier tier, Claude Fable and Codex Astra (`gpt-6.2-astra`), is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
+The session driver and the phase planner are also the lead tier, at `xhigh`.
+Hard implementation goes to Opus or Sol at `high`.
+Straightforward implementation from an approved plan, including computer use, goes to Opus `medium` or Codex Terra (`gpt-6.1-terra`) `high`.
+PR review runs on Opus `medium` (Sol `medium` on Codex).
+Brute-force simple edits go to Claude Haiku or Codex Luna (`gpt-6-luna`) at `max`.
+Claude Sonnet is retired from every route.
 Any unresolved architecture or high-risk invariant escalates back to the lead tier.
-Copilot CLI and other systems keep the same capability classes (lead, intermediate, worker) with whatever models the environment exposes.
+Copilot CLI and other systems keep the same tiers (lead, hard, implement, review, simple) with whatever models the environment exposes.
 
 ## Agent lifecycle
 

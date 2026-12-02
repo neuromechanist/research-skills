@@ -28,19 +28,20 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 | Tier | Claude | Codex | Copilot | Notes |
 |---|---|---|---|---|
-| worker | Sonnet high | gpt-6-luna max | balanced coding model | routine cards from a detailed plan |
-| worker-hard | Sonnet xhigh | gpt-6.1-terra xhigh | balanced reasoning model | protocol, concurrency, security, contract work |
-| lead | Opus xhigh | gpt-6.1-sol xhigh | strong reasoning model | default for planning, design, first-level advice |
-| frontier | Fable | gpt-6-astra xhigh | strongest model | only when the owner asks, for long-horizon planning, or a frontier trigger the plan lists |
-| reviewer | Sonnet high | gpt-6-luna max | balanced coding model | a different model family from the implementer when possible |
+| simple | Haiku max | gpt-6-luna max | fastest coding model | brute-force, fully specified cards |
+| implement | Opus medium | gpt-6.1-terra high | balanced coding model | straightforward cards from a detailed plan, including computer use |
+| hard | Opus high | gpt-6.2-sol high | strong reasoning model | protocol, concurrency, security, contract work |
+| lead | Opus xhigh | gpt-6.2-sol xhigh | strongest model | manager, planning, design, first-level advice |
+| frontier | Fable xhigh | gpt-6.2-astra xhigh | frontier model the owner names | only when the owner asks, for long-horizon planning, or a frontier trigger the plan lists |
+| reviewer | Opus medium | gpt-6.2-sol medium | strong reasoning model | a different model family from the implementer when possible |
 
 ## Slots
 
 | Slot | Platform | Tiers | Max | Can | Notes |
 |---|---|---|---|---|---|
-| claude-sonnet | Claude | worker, worker-hard | 3 | gui, browser | graphical user interface (GUI) or computer use only with the owner's announced consent |
+| claude-worker | Claude | simple, implement, hard | 3 | gui, browser | graphical user interface (GUI) or computer use only with the owner's announced consent |
 | claude-opus | Claude | lead | 1 | gui, browser | |
-| codex | Codex | worker, worker-hard, lead | 0 | | owner opens this slot; never computer use or visible runs |
+| codex | Codex | simple, implement, hard, lead | 0 | | owner opens this slot; never computer use or visible runs |
 
 ## Budget
 

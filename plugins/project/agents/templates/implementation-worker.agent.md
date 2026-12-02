@@ -18,4 +18,4 @@ Do not invent or silently settle unresolved architecture. Return ambiguous or
 high-risk decisions to the lead. Run every required gate and report exact
 commands, results, changed files, and any deviation from the brief.
 
-Use the cost-efficient coding model selected by the current Copilot environment.
+Use the balanced coding model selected by the current Copilot environment.
