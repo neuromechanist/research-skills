@@ -131,7 +131,7 @@ A decision date is not a deadline for the work; it is the day on which nobody ma
 
 Executability and design reviewers, plus a domain reviewer where it applies, each a fresh agent, every finding with a disposition in the plan's appendix:
 
-1. Executability (worker tier): could a literal manager run this?
+1. Executability (reviewer tier): could a literal manager run this?
    Look for missing gates, circular dependencies, ownership collisions, and missing escalation defaults.
 2. Design (lead tier): is the approach sound and the scope right?
 3. Domain, where it applies (for research: an area-chair style reviewer; for products: a user-facing reviewer).

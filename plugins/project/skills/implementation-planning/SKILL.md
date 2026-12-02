@@ -115,9 +115,8 @@ default for other prose source.
 8. **Plans from subagents get verified, not trusted.** A planning agent must
    be read-only, cite file:line for its claims, and end with its own open
    judgment calls; you then re-verify its load-bearing claims (rule 1) before
-   adopting the plan. Macro architecture uses the lead tier. A bounded phase
-   elaborator may use the intermediate tier only after architecture approval;
-   unresolved judgment returns to the lead.
+   adopting the plan. Macro architecture and phase planning use the lead tier
+   (Opus or Sol `xhigh`); unresolved judgment returns to the lead.
 9. **Kill cleanly.** When a gate fails, execute the named fallback: revert
    prototype code (with authorization), record the dead end (what was tried,
    what it cost, why it failed) in the tracker and scratch notes, and mark
