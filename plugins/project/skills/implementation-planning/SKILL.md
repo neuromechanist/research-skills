@@ -15,8 +15,8 @@ decisions, and plan approval. In Codex this is Sol; in Claude it is Opus at `xhi
 Planning defaults to the lead tier; the frontier tier (Claude Fable, Codex
 Astra) is used only when the user explicitly asks for it or for long-horizon
 planning the user names.
-After the architecture is approved, a bounded phase planner may expand it on the intermediate tier (Codex Terra; Claude Opus at `medium` when no design choice remains).
-Write the resulting brief so a clear-task worker (Codex Luna or Claude Opus at `medium`) can implement it without reconstructing design intent.
+Phase planning also stays on the lead tier (Opus or Sol at `xhigh`).
+Write the resulting brief so an implementation worker (Claude Opus at `medium`, Codex Terra at `high`) can implement it without reconstructing design intent.
 See `agent-fanout` for the full routing and escalation policy.
 
 ## Pick the register (by stakes, not size)
@@ -115,9 +115,8 @@ default for other prose source.
 8. **Plans from subagents get verified, not trusted.** A planning agent must
    be read-only, cite file:line for its claims, and end with its own open
    judgment calls; you then re-verify its load-bearing claims (rule 1) before
-   adopting the plan. Macro architecture uses the lead tier. A bounded phase
-   elaborator may use the intermediate tier only after architecture approval;
-   unresolved judgment returns to the lead.
+   adopting the plan. Macro architecture and phase planning use the lead tier
+   (Opus or Sol `xhigh`); unresolved judgment returns to the lead.
 9. **Kill cleanly.** When a gate fails, execute the named fallback: revert
    prototype code (with authorization), record the dead end (what was tried,
    what it cost, why it failed) in the tracker and scratch notes, and mark

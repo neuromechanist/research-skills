@@ -40,7 +40,7 @@ Do not shorten this to just the figure path. `figure-qa-procedure.md`'s raster t
 
 ## Model routing
 
-Candidate generation and every QA dispatch run on the worker tier (the bundled agent's frontmatter pins Opus at `medium` effort, or the equivalent worker-tier model on Codex/Copilot). The orchestrating model, whichever tier is driving `ai-full-figure` itself, does the ranking, the fix selection, and the final report; it does not delegate those judgment calls, because they are exactly the "pick the best candidate" and "which one change" decisions that make the loop worth running. See `project:agent-fanout` for the general worker-tier routing rule this follows.
+Candidate generation and every QA dispatch run on the review tier (the bundled agent's frontmatter pins Opus at `medium` effort; Sol at `medium` or the equivalent strong reasoning model on Codex and Copilot). The orchestrating model, whichever tier is driving `ai-full-figure` itself, does the ranking, the fix selection, and the final report; it does not delegate those judgment calls, because they are exactly the "pick the best candidate" and "which one change" decisions that make the loop worth running. See `project:agent-fanout` for the general tier routing rule this follows.
 
 ## Cross-agent fallback
 

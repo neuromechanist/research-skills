@@ -52,5 +52,5 @@ reference file is missing, say so in the report.
 """
 
 # Optional: pin a model and reasoning effort. Omit to inherit the parent session.
-# model = "gpt-6-luna"
-# model_reasoning_effort = "max"
+# model = "gpt-6.1-terra"
+# model_reasoning_effort = "high"

@@ -29,5 +29,5 @@ If no actionable findings exist, say so clearly and report any unrun checks or
 residual risk.
 
 When invoked for an automatic Codex `all` or pre-merge review, use at most three
-fresh Luna/max reviewers from the shared panel protocol, account for every
+fresh Sol/medium reviewers from the shared panel protocol, account for every
 reviewer and finding, verify load-bearing claims, and close completed agents.

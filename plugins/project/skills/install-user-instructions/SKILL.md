@@ -80,7 +80,7 @@ not this skill directory.
 ## Content policy
 
 The bundled defaults encode the central `agent-fanout` routing contract:
-lead-tier judgment (Opus or Sol; Fable or Astra only on request), intermediate approved-plan elaboration, and worker-tier implementation with explicit tests and gates.
+lead-tier judgment and driving (Opus or Sol at `xhigh`; Fable or Astra only on request), then hard (Opus or Sol `high`), implement (Opus `medium`, Terra `high`), review (Opus or Sol `medium`), and simple (Haiku or Luna `max`) workers with explicit tests and gates; never Sonnet.
 They also require closing/removing completed one-off agents.
 
 Use semantic line breaks in prose source generally. Text posted to GitHub

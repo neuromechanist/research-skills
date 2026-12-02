@@ -45,8 +45,8 @@ ranking prose.
 """
 
 # Optional: pin a model and reasoning effort. Omit to inherit the parent session.
-# model = "gpt-6-luna"
-# model_reasoning_effort = "max"
+# model = "gpt-6.1-terra"
+# model_reasoning_effort = "high"
 # Collectors write files and need network access for opencite. Leaving the
 # sandbox unset inherits the parent session. If you pin workspace-write, also
 # enable network in your main Codex config, because workspace-write blocks it

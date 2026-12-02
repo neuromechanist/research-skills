@@ -246,6 +246,12 @@ def test_claude_routing_has_no_sonnet_tier():
         row.split("|")[2].strip() for row in parity.splitlines() if row.startswith("| ") and "---" not in row
     ]
     assert claude_cells and not any("Sonnet" in cell for cell in claude_cells), claude_cells
+    tiers = {row.split("|")[1].strip(): row.split("|")[2].strip() for row in parity.splitlines() if row.startswith("| ") and "---" not in row}
+    assert tiers.get("lead") == "Opus xhigh", "the manager and lead run on Opus xhigh"
+    assert tiers.get("hard") == "Opus high" and tiers.get("implement") == "Opus medium"
+    assert tiers.get("simple") == "Haiku max" and tiers.get("reviewer") == "Opus medium"
+    manager = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "SKILL.md").read_text()
+    assert "| Manager | lead tier" in manager, "the loop manager is a driver and runs on the lead tier"
 
 
 def test_pr_review_panel_contract_is_bounded_and_has_fallback():
@@ -260,8 +266,8 @@ def test_pr_review_panel_contract_is_bounded_and_has_fallback():
     ).read_text()
 
     assert "project-preflight --format json" in skill
-    assert "gpt-6-luna" in protocol
-    assert "max" in protocol
+    assert "gpt-6.2-sol" in protocol
+    assert "`medium` effort" in protocol
     assert "at most three" in protocol
     assert "single" in skill and "inline" in skill
     assert "native_agent_status" in protocol
@@ -411,9 +417,11 @@ def test_codex_agent_templates_are_valid_and_pin_worker_tiers():
             assert data.get(key), f"{path.relative_to(ROOT)}: missing {key}"
         parsed[data["name"]] = data
 
-    assert parsed["phase-planner"]["model"] == "gpt-6.1-terra"
+    assert parsed["phase-planner"]["model"] == "gpt-6.2-sol"
+    assert parsed["phase-planner"]["model_reasoning_effort"] == "xhigh"
     assert parsed["phase-planner"]["sandbox_mode"] == "read-only"
-    assert parsed["implementation-worker"]["model"] == "gpt-6-luna"
+    assert parsed["implementation-worker"]["model"] == "gpt-6.1-terra"
+    assert parsed["implementation-worker"]["model_reasoning_effort"] == "high"
     assert parsed["implementation-worker"]["sandbox_mode"] == "workspace-write"
 
 
