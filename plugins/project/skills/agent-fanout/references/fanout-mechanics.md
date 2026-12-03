@@ -106,7 +106,7 @@ directory before use.
 Copilot personal agents live under `~/.copilot/agents/`; project agents live
 under `.github/agents/`. Set the optional `model` frontmatter field only when
 the selected Copilot environment exposes a stable model identifier. Otherwise
-use the lead/balanced/worker capability classes from the main skill. Use
+use the tiers and the Copilot column of the main skill's tier table. Use
 `/agent` to inspect and switch agents, and remove completed one-off agents when
 their reports are incorporated. The plugin exposes matching `phase-planner`
 and `implementation-worker` agent profiles through its native Copilot manifest.

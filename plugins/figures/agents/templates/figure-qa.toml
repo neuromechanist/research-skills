@@ -53,4 +53,5 @@ section is unavailable, say so, never guess.
 """
 
 # Optional: pin a model and reasoning effort. Omit to inherit the parent session.
-# model = "gpt-5-codex"
+# model = "gpt-6.2-sol"
+# model_reasoning_effort = "medium"

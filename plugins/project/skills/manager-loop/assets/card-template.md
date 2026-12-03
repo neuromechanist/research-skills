@@ -1,7 +1,7 @@
 # Card <id>: <title>
 
 Status: ready
-Tier: worker
+Tier: implement (one of the board's Parity tiers: simple, implement, hard, lead, frontier, reviewer)
 Timebox: <size and duration, e.g. M, 1 day; escalate at 2 days or two failed approaches>
 Needs: <capabilities, e.g. browser; or none>
 Depends: <step ids, or none>

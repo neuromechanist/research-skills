@@ -8,7 +8,7 @@ The same card, the same gates, and the same report schema apply on every platfor
 
 The Parity table maps tiers to a model and effort per platform; the Slots table says how many workers each platform may run, which tiers it takes, and what it can do.
 The board template ships both as defaults, and the owner's approval of the plan accepts them, so setup does not ask about them.
-The default ladder: simple cards on Haiku max or Luna max; straightforward implementation, including computer use, on Opus medium or Terra high; hard cards on Opus high or Sol high; reviews on Opus medium or Sol medium; the manager, lead, and planning on Opus xhigh or Sol xhigh; Fable or Astra only as an opt-in long-horizon advisor. Claude Sonnet is retired and appears in no tier.
+The default ladder: simple cards on Haiku max or Luna max; straightforward implementation on Opus medium or Terra high (computer use only on Claude, since the codex slot never takes it); hard cards on Opus high or Sol high; reviews on Opus medium or Sol medium; the manager, lead, and planning on Opus xhigh or Sol xhigh; Fable or Astra only as an opt-in long-horizon advisor. Claude Sonnet is retired and appears in no tier.
 The lead tier (Opus at `xhigh`; Codex Sol, `gpt-6.2-sol`) is the default for every lead role, including project initiation and planning.
 The frontier tier (Fable; Codex Astra, `gpt-6.2-astra`) is used only when the owner explicitly asks, for long-horizon jobs or planning the owner names, or when the approved plan's routing lists a frontier trigger.
 

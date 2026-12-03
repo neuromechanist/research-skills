@@ -79,7 +79,7 @@ the result. If any control is missing, keep the work on the hard or lead tier.
 | lead | Opus `xhigh` | Sol (`gpt-6.2-sol`) `xhigh` | strongest available model | session driver, requirements, architecture, phase planning, supervision, synthesis |
 | hard | Opus `high` | Sol (`gpt-6.2-sol`) `high` | strong reasoning model | hard implementation: high-risk invariants, repeated non-mechanical failures |
 | implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
-| review | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | strong reasoning model | PR review lenses, QA, and validation agents |
+| reviewer | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | strong reasoning model | PR review lenses, QA, and validation agents |
 | simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | fastest model that passes the gates | brute-force, simple, fully specified changes |
 
 Use an exact alias only when the current runtime exposes it; otherwise apply
@@ -94,7 +94,7 @@ plans, contested findings, and synthesis, and delegates by tier, passing the
 model and effort explicitly on every delegation:
 
 - brute-force, simple, fully specified changes (mechanical edits, bounded scouts, checklist validation): Haiku `max` or Luna `max`;
-- straightforward implementation from an approved plan, including computer use: Opus `medium` or Terra `high`;
+- straightforward implementation from an approved plan: Opus `medium` or Terra `high`; computer-use cards go to Opus `medium`;
 - hard implementation (high-risk invariants, repeated non-mechanical failures): Opus `high` or Sol `high`;
 - PR and focused review: Opus `medium` or Sol `medium`;
 - long-horizon advice: Fable or Astra at `high` or `xhigh`, only when the user asks or names the job.
@@ -114,9 +114,9 @@ or another high-risk invariant.
 | Frontier consult | advisor | frontier (opt-in) | Only when the user asks, or for long-horizon jobs or planning the user names. |
 | Phase planner | plan agent | lead | Expands an approved architecture into worker-executable actions; escalates unresolved design. |
 | Implementer | general-purpose | implement (simple for brute-force edits, hard for high-risk invariants) | One per issue and worktree, named; receives the full lifecycle contract. |
-| Reviewer | review agent | review | One fresh panel per PR; use hard or lead for high-risk invariants. |
-| Validator | general-purpose | review | Runs named checks; classify first what needs human hardware. |
-| Integration reviewer | review agent | review | Reviews only cross-phase integration at the end. |
+| Reviewer | review agent | reviewer | One fresh panel per PR; use hard or lead for high-risk invariants. |
+| Validator | general-purpose | reviewer | Runs named checks; classify first what needs human hardware. |
+| Integration reviewer | review agent | reviewer | Reviews only cross-phase integration at the end. |
 
 Review panels shrink as the code stabilizes: 4-5 lenses while new types and
 invariants are being invented, 2-3 once they settle, 1 integration-scoped

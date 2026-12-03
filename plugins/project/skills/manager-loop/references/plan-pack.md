@@ -1,7 +1,7 @@
 # The Plan Pack
 
 What the lead writes before the first tick, so that a mechanical manager can run the plan without reconstructing intent.
-Distilled from three long-running loops: a research rebuttal (six days, a worker-tier manager and a persistent Opus science lead), an application track (84 cards, about 75 merged pull requests (PRs) in three days, Claude and Codex slots), and a web product (waves of at most three implementers driven by a project manager).
+Distilled from three long-running loops: a research rebuttal (six days, a mechanical manager and a persistent Opus science lead), an application track (84 cards, about 75 merged pull requests (PRs) in three days, Claude and Codex slots), and a web product (waves of at most three implementers driven by a project manager).
 
 ## Layout
 

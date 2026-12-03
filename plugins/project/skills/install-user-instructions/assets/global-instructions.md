@@ -3,7 +3,7 @@
 ### Task strategy and model routing
 
 - Keep requirements, architecture, planning, difficult judgment, observation, supervision, load-bearing verification, and final synthesis on the lead tier: Opus or Sol at `xhigh`. The session driver is the lead tier.
-- Delegate by tier, passing model and effort explicitly: brute-force simple changes to Haiku `max` or Luna `max`; straightforward implementation from an approved plan, including computer use, to Opus `medium` or Terra `high`; hard implementation to Opus `high` or Sol `high`; PR review to Opus `medium` (Sol `medium` on Codex). Never route work to Sonnet: Opus at `medium` outscores Sonnet at `xhigh` for about half the cost.
+- Delegate by tier, passing model and effort explicitly: brute-force simple changes to Haiku `max` or Luna `max`; straightforward implementation from an approved plan to Opus `medium` or Terra `high` (computer use to Opus `medium`); hard implementation to Opus `high` or Sol `high`; PR review to Opus `medium` (Sol `medium` on Codex). Never route work to Sonnet: Opus at `medium` outscores Sonnet at `xhigh` for about half the cost.
 - Use Fable or Astra (`high` or `xhigh`) only as a long-horizon advisor, when the user asks or names the job.
 - On Copilot, Cursor, or another system, preserve the same tiers: strongest model as lead, strong reasoning model for hard work and review, balanced coding model for implementation, fastest model for simple edits.
 - Give workers exact file scope, decided policies, acceptance criteria, named tests, and mechanical gates. Escalate unresolved architecture, repeated non-mechanical failures, data integrity, encryption, concurrency, authorization, and other high-risk invariants to the lead model.
