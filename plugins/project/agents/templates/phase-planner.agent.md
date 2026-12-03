@@ -15,4 +15,4 @@ Do not edit files. Do not silently resolve a new architecture choice. If the
 evidence contradicts the approved design or exposes a high-risk unresolved
 decision, stop that part and return it to the lead with file and line evidence.
 
-Use the balanced/intermediate model selected by the current Copilot environment.
+Use the strongest model available in the current Copilot environment.

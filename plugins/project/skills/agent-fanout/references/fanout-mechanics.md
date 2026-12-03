@@ -29,14 +29,13 @@ tool's section; the concepts transfer.
 - `subagent_type`: `Explore` for read-only search, `Plan` for architecture
   plans, `general-purpose` for implementation, or a plugin agent such as
   `project:pr-review-toolkit` for reviews.
-- `model` and effort: use Opus at `xhigh` (or inherit a lead-tier session) for macro
-  architecture and hard tasks, and Opus at `medium` for approved-plan
-  implementation and routine review; Haiku at `max` (the Luna `max`
-  class) for clear, repeatable work from a fully specified brief.
-  Use Fable only when the user asks for it or for long-horizon jobs or
-  planning the user names.
-  A phase-plan elaborator may use Opus at `medium` only when every architecture
-  decision is already fixed; otherwise it runs at the lead effort.
+- `model` and effort: follow the agent-fanout tier table. Opus `xhigh` (or
+  inherit the lead session) for architecture and phase planning, Opus `high`
+  for hard implementation, Opus `medium` for straightforward implementation
+  (including computer use) and routine review, and Haiku `max` for
+  brute-force, fully specified edits.
+  Use Fable (`high` or `xhigh`) only when the user asks for it or for
+  long-horizon jobs or planning the user names.
 - `name`: set a role-descriptive name (`engine-scout`, `fix-661`,
   `phase2-reviewer`) whenever you may need to follow up. A transcript that
   reads "engine-scout reported X" stays legible.
@@ -81,12 +80,13 @@ agents. Put standalone TOML agent files under `~/.codex/agents/` (personal) or
 
 Route roles explicitly when the current account exposes the aliases:
 
-- lead/architect/observer/synthesizer: `gpt-6.2-sol`;
-- bounded phase-plan elaborator: `gpt-6.1-terra`;
-- detailed implementation, focused tests, routine review, validation:
-  `gpt-6-luna`;
+- lead, driver, architect, phase planner, synthesizer: `gpt-6.2-sol` at `xhigh`;
+- hard implementation: `gpt-6.2-sol` at `high`;
+- straightforward implementation, including computer use: `gpt-6.1-terra` at `high`;
+- PR review and validation: `gpt-6.2-sol` at `medium`;
+- brute-force, simple, fully specified edits: `gpt-6-luna` at `max`;
 - frontier tier, opt-in only (the user asks for it, or a long-horizon job or
-  planning the user names): `gpt-6.2-astra`.
+  planning the user names): `gpt-6.2-astra` at `high` or `xhigh`.
 
 Use the built-in `explorer` for bounded read-heavy mapping and `worker` for
 execution when custom role files are unnecessary. Use `/agent` in the CLI, or
@@ -96,17 +96,17 @@ names an immediate follow-up.
 
 If the spawn surface does not expose a per-call model choice, select a custom
 agent whose TOML pins the intended model. If the exact alias is unavailable,
-preserve the role class: lead, intermediate elaborator, clear-task
-worker. This plugin ships opt-in `phase-planner.toml` (Terra) and
-`implementation-worker.toml` (Luna) under `agents/templates/`; copy them to the
-Codex user or project agent directory before use.
+preserve the tier from the agent-fanout table. This plugin ships opt-in
+`phase-planner.toml` (Sol `xhigh`) and `implementation-worker.toml` (Terra
+`high`) under `agents/templates/`; copy them to the Codex user or project agent
+directory before use.
 
 ## GitHub Copilot CLI
 
 Copilot personal agents live under `~/.copilot/agents/`; project agents live
 under `.github/agents/`. Set the optional `model` frontmatter field only when
 the selected Copilot environment exposes a stable model identifier. Otherwise
-use the lead/balanced/worker capability classes from the main skill. Use
+use the tiers and the Copilot column of the main skill's tier table. Use
 `/agent` to inspect and switch agents, and remove completed one-off agents when
 their reports are incorporated. The plugin exposes matching `phase-planner`
 and `implementation-worker` agent profiles through its native Copilot manifest.

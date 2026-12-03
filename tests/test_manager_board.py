@@ -77,12 +77,12 @@ def test_init_writes_valid_board_and_log(board: Path):
 def test_dispatch_respects_dependencies_tiers_needs_and_capacity(board: Path):
     run("set", str(board), "slots", "codex", "Max=1")
     run("set", str(board), "slots", "claude-worker", "Max=1")
-    add_step(board, "S1", "Tier=worker", "State=done")
-    add_step(board, "S2", "Tier=worker", "State=todo", "Depends=S1")
-    add_step(board, "S3", "Tier=worker", "State=todo", "Needs=browser")
-    add_step(board, "S4", "Tier=worker", "State=todo", "Depends=S3")
+    add_step(board, "S1", "Tier=implement", "State=done")
+    add_step(board, "S2", "Tier=implement", "State=todo", "Depends=S1")
+    add_step(board, "S3", "Tier=implement", "State=todo", "Needs=browser")
+    add_step(board, "S4", "Tier=implement", "State=todo", "Depends=S3")
     add_step(board, "S5", "Tier=lead", "State=todo")
-    add_step(board, "S6", "Tier=worker", "State=todo")
+    add_step(board, "S6", "Tier=implement", "State=todo")
 
     data = status(board)
     plan = {d["step"]: d for d in data["dispatch"]}
@@ -93,7 +93,7 @@ def test_dispatch_respects_dependencies_tiers_needs_and_capacity(board: Path):
     assert "S4" not in plan  # waits on S3
     assert plan["S5"] == {"step": "S5", "slot": "claude-opus", "model": "Opus xhigh"}
     assert plan["S6"]["slot"] == "codex"
-    assert plan["S6"]["model"] == "gpt-6-luna max"
+    assert plan["S6"]["model"] == "gpt-6.1-terra high"
     unplaced = {u["step"]: u["reason"] for u in data["unplaced"]}
     assert unplaced["S3"] == "fitting slots are full"
     lanes = {s["id"]: s["lane"] for s in data["steps"]}
@@ -531,7 +531,7 @@ def test_parity_platform_mismatch_warns(board: Path):
         "slots",
         "gemini",
         "Platform=Gemini",
-        "Tiers=worker",
+        "Tiers=implement",
         "Max=1",
         "--new",
     )

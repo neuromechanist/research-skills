@@ -19,10 +19,10 @@ variation details, then follow this procedure as the execution contract.
 - Track progress with the active planning tool when available.
 - Do not use `codex/` branch prefixes. Prefer `feature/issue-{N}-...`, `patch/...`, or `chore/...` per project rules.
 - Do not use emojis in issues, PRs, commits, or generated state.
-- Route models per `agent-fanout`. A Luna (`max`) driver orchestrates and
-  delegates epic design, unresolved architecture, and high-risk invariants to
-  Sol (`xhigh`); Luna (`max`) implements, reviews, and validates. Terra may
-  elaborate an approved phase architecture.
+- Route models per `agent-fanout`. A Sol (`xhigh`) driver orchestrates and owns
+  epic design, phase plans, and unresolved architecture; Terra (`high`)
+  implements, Sol (`high`) takes hard phases, Sol (`medium`) reviews, and Luna
+  (`max`) handles only brute-force simple edits.
 - Semantic line breaks remain the default for prose source, except text posted
   to GitHub (issue and pull-request bodies, comments, reviews, and
   discussions). There, keep each paragraph and list item on one source line,
@@ -106,11 +106,11 @@ For each phase, starting from the current state:
 
 1. Create or reuse the phase worktree from the epic branch.
 2. Mark the phase `in_progress`.
-3. Have the lead define the phase architecture and open judgment calls. After
-   approval, a Terra phase planner may expand it into exact files, decisions,
-   tests, and gates. Ask for approval of the worker-executable plan.
-4. Delegate implementation in the isolated phase worktree to a named Luna
-   worker using the full lifecycle brief from `agent-fanout`. The lead does not
+3. Have the lead define the phase architecture, open judgment calls, exact
+   files, decisions, tests, and gates. Ask for approval of the
+   worker-executable plan.
+4. Delegate implementation in the isolated phase worktree to a named Terra
+   (`high`; Sol `high` for hard phases) worker using the full lifecycle brief from `agent-fanout`. The lead does not
    hand over unresolved design choices.
 5. Add focused tests for changed behavior and run the relevant verification.
 6. Commit atomic changes with concise messages.

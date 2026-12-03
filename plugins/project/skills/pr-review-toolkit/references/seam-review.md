@@ -35,7 +35,7 @@ If a required input is missing and cannot be derived, ask once; do not guess the
 
 ## Reviewer briefing
 
-Dispatch exactly one integration-scoped reviewer, fresh context, read-only: Claude Opus at `medium` effort or Codex Luna (`gpt-6-luna`) at `max`.
+Dispatch exactly one integration-scoped reviewer, fresh context, read-only: Claude Opus at `medium` effort or Codex Sol (`gpt-6.2-sol`) at `medium`.
 Do not dispatch the per-PR panel for this lens.
 A user-supplied model, effort, or inline choice overrides the default.
 With no subagent surface, the session runs this file inline.
@@ -46,7 +46,7 @@ Do not re-review their diffs.
 Report only goal-level gaps, cross-PR seams, false records, and unresolved follow-ups.
 Cite evidence you observed for every claim, and stop at ten findings, most severe first."
 
-The lead (Claude Opus or Codex Sol at `xhigh`; the session driver delegates to it) reproduces every Critical finding and every `unmet` row, then owns the verdict.
+The lead (Claude Opus or Codex Sol at `xhigh`, which is also the session driver) reproduces every Critical finding and every `unmet` row, then owns the verdict.
 The reviewer proposes a verdict; it never merges, pushes, comments, or closes issues.
 
 ## Procedure

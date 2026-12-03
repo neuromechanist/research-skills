@@ -246,6 +246,61 @@ def test_claude_routing_has_no_sonnet_tier():
         row.split("|")[2].strip() for row in parity.splitlines() if row.startswith("| ") and "---" not in row
     ]
     assert claude_cells and not any("Sonnet" in cell for cell in claude_cells), claude_cells
+    manager = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "SKILL.md").read_text()
+    assert "| Manager | lead tier" in manager, "the loop manager is a driver and runs on the lead tier"
+
+
+# The owner's tier ladder: tier -> (Claude model and effort, Codex model id and effort).
+TIER_LADDER = {
+    "simple": ("Haiku max", "gpt-6-luna max"),
+    "implement": ("Opus medium", "gpt-6.1-terra high"),
+    "hard": ("Opus high", "gpt-6.2-sol high"),
+    "reviewer": ("Opus medium", "gpt-6.2-sol medium"),
+    "lead": ("Opus xhigh", "gpt-6.2-sol xhigh"),
+}
+
+
+def _table_rows(text: str, header: str) -> dict[str, list[str]]:
+    lines = text.split(header, 1)[1].splitlines()
+    rows = {}
+    for line in lines[2:]:
+        if not line.startswith("|"):
+            break
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        rows[cells[0]] = cells
+    return rows
+
+
+def test_routing_tables_follow_the_tier_ladder():
+    board = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "board-template.md").read_text()
+    parity = _table_rows(board, "| Tier | Claude | Codex | Copilot | Notes |")
+    fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
+    routing = _table_rows(fanout, "| Tier | Claude Code | OpenAI Codex |")
+    for tier, (claude, codex) in TIER_LADDER.items():
+        assert parity[tier][1:3] == [claude, codex], f"board Parity {tier}: {parity[tier][1:3]}"
+        model, effort = codex.split()
+        assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
+        assert model in routing[tier][2] and f"`{effort}`" in routing[tier][2], f"agent-fanout {tier}: {routing[tier][2]}"
+    assert "frontier (opt-in only)" in routing and "frontier" in parity
+
+    card = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "card-template.md").read_text()
+    card_tier = re.search(r"^Tier: (\S+)", card, re.MULTILINE)
+    assert card_tier and card_tier.group(1) in parity, "card template tier must be a board Parity tier"
+
+
+def test_retired_tier_names_are_gone():
+    retired = re.compile(r"worker-light|worker-hard|intermediate tier|worker tier|worker-tier|Tier: worker\b")
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    stale = [
+        name
+        for name in filter(None, tracked.split("\0"))
+        if Path(name).suffix in {".md", ".toml"} and retired.search((ROOT / name).read_text())
+    ]
+    assert not stale, f"retired tier names remain in: {stale}"
 
 
 def test_pr_review_panel_contract_is_bounded_and_has_fallback():
@@ -260,8 +315,7 @@ def test_pr_review_panel_contract_is_bounded_and_has_fallback():
     ).read_text()
 
     assert "project-preflight --format json" in skill
-    assert "gpt-6-luna" in protocol
-    assert "max" in protocol
+    assert "`gpt-6.2-sol` at `medium` effort" in protocol
     assert "at most three" in protocol
     assert "single" in skill and "inline" in skill
     assert "native_agent_status" in protocol
@@ -411,9 +465,11 @@ def test_codex_agent_templates_are_valid_and_pin_worker_tiers():
             assert data.get(key), f"{path.relative_to(ROOT)}: missing {key}"
         parsed[data["name"]] = data
 
-    assert parsed["phase-planner"]["model"] == "gpt-6.1-terra"
+    assert parsed["phase-planner"]["model"] == "gpt-6.2-sol"
+    assert parsed["phase-planner"]["model_reasoning_effort"] == "xhigh"
     assert parsed["phase-planner"]["sandbox_mode"] == "read-only"
-    assert parsed["implementation-worker"]["model"] == "gpt-6-luna"
+    assert parsed["implementation-worker"]["model"] == "gpt-6.1-terra"
+    assert parsed["implementation-worker"]["model_reasoning_effort"] == "high"
     assert parsed["implementation-worker"]["sandbox_mode"] == "workspace-write"
 
 

@@ -3,8 +3,8 @@
 
 name = "implementation-worker"
 description = "Implement a detailed approved plan, run its gates, and report deviations without redesigning the task."
-model = "gpt-6-luna"
-model_reasoning_effort = "max"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """
