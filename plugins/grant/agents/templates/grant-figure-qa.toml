@@ -39,4 +39,5 @@ unavailable, report which checks could not run rather than guessing values.
 """
 
 # Optional: pin a model and reasoning effort. Omit to inherit the parent session.
-# model = "gpt-5-codex"
+# model = "gpt-6.2-sol"
+# model_reasoning_effort = "medium"

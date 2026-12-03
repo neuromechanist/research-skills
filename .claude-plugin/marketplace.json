@@ -23,7 +23,7 @@
     {
       "name": "grant",
       "description": "Grant proposal toolkit: NIH/NSF and SBIR/STTR writing with mechanism-specific templates, merit and readability review, and figure quality assurance",
-      "version": "0.5.5",
+      "version": "0.5.6",
       "author": {
         "name": "Seyed Yahya Shirazi",
         "email": "shirazi@ieee.org"

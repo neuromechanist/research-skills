@@ -63,5 +63,5 @@ criteria or scores. If a reference file is missing, say so in the report.
 """
 
 # Optional: pin a model and reasoning effort. Omit to inherit the parent session.
-# model = "gpt-5-codex"
-# model_reasoning_effort = "high"
+# model = "gpt-6.2-sol"
+# model_reasoning_effort = "medium"
