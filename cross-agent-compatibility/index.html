@@ -1076,13 +1076,14 @@ is legacy.</p>
 </code></pre></div>
 <p>Codex skills are directories containing <code>SKILL.md</code> files with <code>name</code> and <code>description</code> frontmatter. The native <code>.codex-plugin/plugin.json</code> manifests point at the existing <code>plugins/&lt;name&gt;/skills/</code> trees. Claude Code commands stay declared in the <code>.claude-plugin/plugin.json</code> manifests, and Claude Code picks up bundled agents from each plugin's <code>agents/*.md</code> without a manifest field; Copilot agent templates are exposed through native <code>.github/plugin/plugin.json</code> manifests.</p>
 <p>Codex custom subagents are separate from plugin skills. Current Codex docs define custom agents as standalone TOML files under <code>~/.codex/agents/</code> for personal scope or <code>.codex/agents/</code> for project scope, with required <code>name</code>, <code>description</code>, and <code>developer_instructions</code> fields. Optional fields include <code>model</code>, <code>model_reasoning_effort</code>, sandbox settings, MCP servers, and skills. <code>/agent</code> inspects and switches active threads. For review/QA surfaces in this marketplace, keep <code>agents/templates/*.toml</code> as opt-in Codex custom-agent templates.</p>
-<p>The project workflow routes Codex roles by capability: Sol for architecture,
-observation, supervision, and synthesis; Terra for bounded phase-plan
-elaboration after architecture approval; and Luna for clear, repeatable
-implementation, focused tests, routine review, and validation. Exact aliases
-are used only when the current account exposes them. The project plugin ships
-opt-in <code>phase-planner.toml</code> and <code>implementation-worker.toml</code> templates that pin
-Terra and Luna for local Codex custom agents.</p>
+<p>The project workflow routes Codex roles by tier: Sol at <code>xhigh</code> for the
+driver, architecture, phase planning, supervision, and synthesis; Sol at
+<code>high</code> for hard implementation; Terra at <code>high</code> for straightforward
+implementation; Sol at <code>medium</code> for review; and Luna at <code>max</code> only for
+brute-force, fully specified edits. Exact aliases are used only when the
+current account exposes them. The project plugin ships opt-in
+<code>phase-planner.toml</code> and <code>implementation-worker.toml</code> templates that pin Sol
+and Terra for local Codex custom agents.</p>
 <h2 id="github-copilot-cli">GitHub Copilot CLI<a class="headerlink" href="#github-copilot-cli" title="Permanent link">&para;</a></h2>
 <p>Copilot CLI supports marketplaces through <code>.github/plugin/marketplace.json</code> and also looks for <code>.claude-plugin/marketplace.json</code>. This repo includes <code>.github/plugin/marketplace.json</code> for the native Copilot path:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>copilot<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>add<span class="w"> </span>neuromechanist/research-skills
@@ -1099,12 +1100,14 @@ vary by environment.</p>
 <p>Every lead role defaults to the lead tier: Claude Opus at <code>xhigh</code> and Codex Sol (<code>gpt-6.2-sol</code>).
 That covers project initiation, architecture, planning, observation, supervision, and synthesis.
 The frontier tier, Claude Fable and Codex Astra (<code>gpt-6.2-astra</code>), is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
-Opus at <code>medium</code> effort on Claude and Luna (<code>gpt-6-luna</code>) on Codex implement approved, detailed plans and run routine and PR review; hard tasks go to Opus at <code>xhigh</code> or Terra and Sol.
-Claude Haiku at <code>max</code> is the Luna <code>max</code> class for clear, repeatable work.
+The session driver, the loop manager, and the phase planner are also the lead tier, at <code>xhigh</code>.
+Hard implementation goes to Opus or Sol at <code>high</code>.
+Straightforward implementation from an approved plan, including computer use, goes to Opus <code>medium</code> or Codex Terra (<code>gpt-6.1-terra</code>) <code>high</code>.
+PR review runs on Opus <code>medium</code> (Sol <code>medium</code> on Codex).
+Brute-force simple edits go to Claude Haiku or Codex Luna (<code>gpt-6-luna</code>) at <code>max</code>.
 Sonnet is retired from Claude routing: on FrontierCode 1.1, Opus at <code>medium</code> outscores Sonnet at <code>xhigh</code> for about half the cost per task.
-Codex Terra (<code>gpt-6.1-terra</code>) elaborates an approved architecture into a worker-executable phase plan.
 Any unresolved architecture or high-risk invariant escalates back to the lead tier.
-Copilot CLI and other systems keep the same capability classes (lead, intermediate, worker) with whatever models the environment exposes.</p>
+Copilot CLI and other systems keep the same tiers (lead, hard, implement, review, simple) with whatever models the environment exposes.</p>
 <h2 id="agent-lifecycle">Agent lifecycle<a class="headerlink" href="#agent-lifecycle" title="Permanent link">&para;</a></h2>
 <p>All supported systems should close/remove completed one-off agents after their
 reports are incorporated. Retain an agent only for a named recurring role with
