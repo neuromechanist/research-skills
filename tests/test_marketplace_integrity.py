@@ -760,6 +760,13 @@ def test_hed_annotation_skill_contract():
     assert "UNKNOWN_SCHEMA" in skill and "details.allowed" in skill
     assert "stop and tell the user" in skill
     assert "Definitions" in skill and "placeholders" in skill
+    # Suggestions are candidates; only validated strings are results.
+    assert "Every tag you report appeared in a string that `/v1/validate` accepted" in skill
+    assert "A suggestion is never a result until it is validated" in skill
+    # Privacy: say where strings go, and ask before sending confidential text.
+    assert "HED strings and queries are sent to `hedtools.org`" in skill
+    assert "Ask the user before sending anything identifying or confidential" in skill
+    assert "PLACEHOLDER_INVALID" in api
     # Versions come from /v1/schemas; the skill itself never names one.
     body = FRONTMATTER.sub("", skill)
     assert not re.search(r"\b\d+\.\d+\.\d+\b", body), "SKILL.md hard-codes a schema version"
