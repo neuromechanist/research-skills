@@ -183,7 +183,7 @@ Annotate events with Hierarchical Event Descriptors (HED) for standardized event
 ```tsv
 onset	duration	trial_type	value	HED
 0.0	0.0	stimulus	S1	Sensory-event, Visual-presentation, (Image, Face)
-1.5	0.0	response	R1	Agent-action, (Press, Key/Left)
+1.5	0.0	response	R1	Agent-action, Participant-response, (Press, Keyboard-key/F)
 ```
 
 ## Timing Validation
