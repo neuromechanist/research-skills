@@ -104,6 +104,13 @@ curl -sS -X POST https://hedtools.org/hed-lsp/v1/suggest \
 {"apiVersion":"1.0","schema":{"requested":"8.5.0,sc:score_2.2.0","used":"8.5.0,sc:score_2.2.0"},"results":[{"index":0,"query":"photic","suggestions":[{"tag":"sc:Photic-driving"},{"tag":"sc:Intermittent-photic-stimulation"},{"tag":"sc:Intermittent-photic-stimulation-#"},{"tag":"sc:Intermittent-photic-stimulation-effect"}]}]}
 ```
 
+Suggestions are candidates, not validated results.
+A tag ending in `-#` is not valid as written:
+`sc:Intermittent-photic-stimulation-#` fails `PLACEHOLDER_INVALID`,
+and it needs a value as `<term>/<value>`, such as `sc:Intermittent-photic-stimulation/5`
+(hed-standard/hed-lsp#88 tracks the engine side).
+Some candidates, such as `Button`, are not valid alone either,
+so validate every string assembled from them.
 Suggestions match by tag name, so search with the words a tag would use.
 With `semantic: true`, the answer carries `semantic.status`;
 anything other than `ok` means only name matching ran.
@@ -134,7 +141,9 @@ curl -sS -X POST https://hedtools.org/hed-lsp/v1/validate \
 {"apiVersion":"1.0","error":{"code":"UNKNOWN_SCHEMA","message":"schema is not one of the allowed schemas","details":{"allowed":["8.5.0","8.5.0,sc:score_2.2.0,la:lang_1.2.0,mo:mouse_1.0.0","8.5.0,la:lang_1.2.0","8.5.0,sc:score_2.2.0","8.4.0","8.3.0"]}},"requestId":"..."}
 ```
 
-To see the status code and `Retry-After` header of a response, add `-i` to `curl`.
+To see the status code and `Retry-After` header of a response, add `-i` (or `-D -`) to `curl`.
+When `Retry-After` is more than 60 seconds (`SCHEMA_UNAVAILABLE` backs off up to 10 minutes),
+report it to the user instead of waiting.
 
 ## Rate
 

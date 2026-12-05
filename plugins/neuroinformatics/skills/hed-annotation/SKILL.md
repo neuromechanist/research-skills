@@ -25,8 +25,17 @@ is in `references/hed-api.md`.
 ## Rules
 
 - Never invent tags.
-  Every tag you propose comes from `/v1/suggest` or from a string that `/v1/validate` accepted.
+  Every tag you report appeared in a string that `/v1/validate` accepted under the named spec.
+  A suggestion is never a result until it is validated:
+  `/v1/suggest` can return tags that are not valid alone,
+  and a tag ending in `-#` is not valid as written (it needs a value).
   A string is only called valid after the engine said `"valid": true` for it under the schema you name.
+- HED strings and queries are sent to `hedtools.org`.
+  Per the engine's documentation (hed-lsp `docs/daemon.md`, "What is logged and kept"),
+  the engine does not log request bodies, queries, HED strings, or IP addresses;
+  that covers the engine, not the Apache web server in front of it, which keeps its own logs.
+  Ask the user before sending anything identifying or confidential
+  (for example free text in `Description/` values), and offer the local options below instead.
 - Never hard-code a schema version.
   Read `/v1/schemas` each session and choose from what it lists.
 - If the engine cannot be reached, stop and tell the user.
@@ -43,6 +52,8 @@ curl -sS --max-time 20 https://hedtools.org/hed-lsp/v1/health
 
 A reachable engine answers with JSON whose `status` is `ok`
 (`degraded` is still usable; `schemas.degraded` names the schemas that are not).
+A 503 with `"status": "starting"` and `Retry-After: 1` means the engine is still loading:
+wait a second and retry once; that is not a blocked network.
 If `curl` fails to connect, times out, or gets a page that is not this JSON
 (for example a proxy's HTML block page),
 stop and tell the user that the network to `hedtools.org` is blocked in this environment,
@@ -74,11 +85,16 @@ curl -sS --max-time 30 -X POST https://hedtools.org/hed-lsp/v1/suggest \
   -d '{"queries": ["button press", "eye blink"], "top": 5}'
 ```
 
-Each result has `query` and `suggestions`, a list of `{"tag": ...}` objects
-(for "button press": `Button`, `Response-button`, `Mouse-button`, `Press`, `Push`).
+Each result has `query` and `suggestions`, a list of `{"tag": ...}` candidate objects
+(for "button press" the candidates are `Button`, `Response-button`, `Mouse-button`, `Press`, `Push`).
+Candidates are not results: `Button` and `Response-button` alone fail `TAG_INVALID`,
+while `Agent-action, Participant-response, (Press, Mouse-button)` validates.
 Add `"schema"` with a library `spec` to search library tags as well;
 "photic" finds nothing in the standard schema and `sc:Photic-driving` with SCORE.
-Suggestions are candidates: assemble the string, then validate it.
+A candidate ending in `-#`, such as `sc:Intermittent-photic-stimulation-#`,
+fails `PLACEHOLDER_INVALID` as written; write it as `<term>/<value>`
+(`sc:Intermittent-photic-stimulation/5` validates; hed-standard/hed-lsp#88 tracks the engine side).
+Assemble the string from candidates, then validate it.
 
 ### 4. Validate
 
@@ -105,7 +121,11 @@ Report the final strings, the `spec` used (`schema.used` in the answer), and tha
 
 ### 5. Errors and limits
 
-- **429 or 503:** wait the number of seconds in the `Retry-After` header and retry once.
+- **429 or 503:** the `-sS` commands above do not show headers,
+  so repeat the request with `curl -i` (or `-D -`) to read the `Retry-After` header.
+  Wait that many seconds and retry once.
+  If `Retry-After` is more than 60 seconds (`SCHEMA_UNAVAILABLE` backs off up to 10 minutes),
+  report it to the user instead of waiting.
   If the retry fails too, stop and report the status and `error.code` to the user.
 - **400 `UNKNOWN_SCHEMA`:** the `spec` is not served;
   choose from `error.details.allowed` and say which one you used.
