@@ -33,7 +33,7 @@ A standard structure turns "my data" into "reusable data": the same folder and f
 
 ## HED annotation
 
-HED annotation, tagging events with a standardized, machine-readable vocabulary for the *what* of an event, not just its timing, is covered inside the `experiment-design` skill (a section on adding a `HED` column to event markers) rather than as a separate skill. Conceptually, going from a plain-English event description to a schema-valid HED tag string is a parse → tag → validate pipeline:
+HED annotation, tagging events with a standardized, machine-readable vocabulary for the *what* of an event, not just its timing, has its own skill, `hed-annotation`, which validates HED strings and looks up tags through the public HED engine at `https://hedtools.org/hed-lsp/v1` with nothing to install; the `experiment-design` skill shows where a `HED` column fits in event markers. Conceptually, going from a plain-English event description to a schema-valid HED tag string is a parse → tag → validate pipeline:
 
 ![HEDit pipeline: parse natural language into structured facts, tag by retrieving HED schema nodes, then validate against the official HED validator with feedback looped back into re-tagging](../assets/diagrams/hedit-pipeline.svg)
 
@@ -43,6 +43,7 @@ The HED schema is the contract; nothing in that pipeline invents vocabulary outs
 
 - **bids-conversion**: guided conversion to BIDS for EEG, EMG, MEG, fMRI, and other modalities
 - **experiment-design**: PsychoPy + LSL experiment scaffolding, feeding BIDS-compatible output back into conversion
+- **hed-annotation**: validate HED strings and look up schema tags, library schemas included, through the public HED engine; string validation does not check definitions or sidecar placeholders
 - **bids-validator agent**: autonomous validate-and-fix: runs `bids-validator`, diagnoses errors, and applies corrections
 
 ## Try it
@@ -51,6 +52,7 @@ The HED schema is the contract; nothing in that pipeline invents vocabulary outs
 "Convert ./raw-data to BIDS format, modality EEG, task rest"
 "Validate the BIDS dataset at ./bids-dataset"
 "Design a visual oddball ERP paradigm with 2 conditions"
+"Validate the HED column of events.tsv"
 ```
 
 ## Learn more
