@@ -766,7 +766,7 @@ def test_hed_annotation_skill_contract():
     # Privacy: say where strings go, and ask before sending confidential text.
     assert "HED strings and queries are sent to `hedtools.org`" in skill
     assert "Ask the user before sending anything identifying or confidential" in skill
-    assert "PLACEHOLDER_INVALID" in api
+    assert "PLACEHOLDER_INVALID" in api and "PLACEHOLDER_INVALID" in skill
     # Versions come from /v1/schemas; the skill itself never names one.
     body = FRONTMATTER.sub("", skill)
     assert not re.search(r"\b\d+\.\d+\.\d+\b", body), "SKILL.md hard-codes a schema version"

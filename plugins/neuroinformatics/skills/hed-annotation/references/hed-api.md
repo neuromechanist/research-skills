@@ -126,8 +126,8 @@ Request errors have the shape
 | 400 | `BATCH_TOO_LARGE` | Split into requests of at most 100 strings or 50 queries |
 | 400 | `INVALID_JSON`, `INVALID_REQUEST`, `UNKNOWN_FIELD` | Fix the body; only the fields above are accepted |
 | 413 | `PAYLOAD_TOO_LARGE` | The body is over 512 KiB; split it |
-| 429 | `RATE_LIMITED` | Wait `Retry-After` seconds, retry once |
-| 503 | `STARTING`, `OVERLOADED`, `SEMANTIC_BUSY`, `SCHEMA_UNAVAILABLE`, `TIMEOUT` | Wait `Retry-After` seconds, retry once |
+| 429 | `RATE_LIMITED` | Wait `Retry-After` seconds, retry once (over 60 s: report to the user) |
+| 503 | `STARTING`, `OVERLOADED`, `SEMANTIC_BUSY`, `SCHEMA_UNAVAILABLE`, `TIMEOUT` | Wait `Retry-After` seconds, retry once (over 60 s: report to the user) |
 
 An unknown spec, for example:
 
