@@ -969,19 +969,21 @@
 <p><img alt="Why BIDS: one predictable layout with machine-readable sidecars lets EEGLAB, MNE-Python, bids-validator, BIDS Apps, OpenNeuro, and NEMAR all read the same data unchanged" src="../../assets/diagrams/bids-why.svg" /></p>
 <p>A standard structure turns "my data" into "reusable data": the same folder and filename conventions apply to every BIDS dataset, anywhere, which is what makes cross-dataset tools and mega-analysis pooling possible in the first place.</p>
 <h2 id="hed-annotation">HED annotation<a class="headerlink" href="#hed-annotation" title="Permanent link">&para;</a></h2>
-<p>HED annotation, tagging events with a standardized, machine-readable vocabulary for the <em>what</em> of an event, not just its timing, is covered inside the <code>experiment-design</code> skill (a section on adding a <code>HED</code> column to event markers) rather than as a separate skill. Conceptually, going from a plain-English event description to a schema-valid HED tag string is a parse → tag → validate pipeline:</p>
+<p>HED annotation, tagging events with a standardized, machine-readable vocabulary for the <em>what</em> of an event, not just its timing, has its own skill, <code>hed-annotation</code>, which validates HED strings and looks up tags through the public HED engine at <code>https://hedtools.org/hed-lsp/v1</code> with nothing to install; the <code>experiment-design</code> skill shows where a <code>HED</code> column fits in event markers. Conceptually, going from a plain-English event description to a schema-valid HED tag string is a parse → tag → validate pipeline:</p>
 <p><img alt="HEDit pipeline: parse natural language into structured facts, tag by retrieving HED schema nodes, then validate against the official HED validator with feedback looped back into re-tagging" src="../../assets/diagrams/hedit-pipeline.svg" /></p>
 <p>The HED schema is the contract; nothing in that pipeline invents vocabulary outside it.</p>
 <h2 id="skills">Skills<a class="headerlink" href="#skills" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>bids-conversion</strong>: guided conversion to BIDS for EEG, EMG, MEG, fMRI, and other modalities</li>
 <li><strong>experiment-design</strong>: PsychoPy + LSL experiment scaffolding, feeding BIDS-compatible output back into conversion</li>
+<li><strong>hed-annotation</strong>: validate HED strings and look up schema tags, library schemas included, through the public HED engine; string validation does not check definitions or sidecar placeholders</li>
 <li><strong>bids-validator agent</strong>: autonomous validate-and-fix: runs <code>bids-validator</code>, diagnoses errors, and applies corrections</li>
 </ul>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&quot;Convert ./raw-data to BIDS format, modality EEG, task rest&quot;
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>&quot;Validate the BIDS dataset at ./bids-dataset&quot;
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>&quot;Design a visual oddball ERP paradigm with 2 conditions&quot;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>&quot;Validate the HED column of events.tsv&quot;
 </code></pre></div>
 <h2 id="learn-more">Learn more<a class="headerlink" href="#learn-more" title="Permanent link">&para;</a></h2>
 <p>The <a href="https://courses.osc.earth/agentic-research/">Agentic Research Course</a> week 9, "Neuroinformatics," covers BIDS, HED, and experiment design hands-on.</p>
