@@ -744,3 +744,29 @@ def test_project_plugin_root_placeholder_is_defined_where_used():
         and "parent of the `skills/` directory" not in p.read_text()
     ]
     assert undefined == []
+
+
+def test_hed_annotation_skill_contract():
+    """The HED skill reads the served schemas, respects limits, and states its gaps."""
+    hed = PLUGINS_DIR / "neuroinformatics" / "skills" / "hed-annotation"
+    skill = (hed / "SKILL.md").read_text()
+    api = (hed / "references" / "hed-api.md").read_text()
+
+    for endpoint in ("/v1/health", "/v1/schemas", "/v1/validate", "/v1/suggest"):
+        assert endpoint in skill and endpoint in api, endpoint
+    assert "at most 100 strings" in skill
+    assert "at most 50 queries" in skill
+    assert "Retry-After" in skill and "retry once" in skill
+    assert "UNKNOWN_SCHEMA" in skill and "details.allowed" in skill
+    assert "stop and tell the user" in skill
+    assert "Definitions" in skill and "placeholders" in skill
+    # Versions come from /v1/schemas; the skill itself never names one.
+    body = FRONTMATTER.sub("", skill)
+    assert not re.search(r"\b\d+\.\d+\.\d+\b", body), "SKILL.md hard-codes a schema version"
+    assert "references/hed-api.md" in skill
+
+
+def test_experiment_design_hed_example_has_no_invalid_key_tag():
+    """`Key/Left` is not a HED tag; the public engine rejects it with TAG_INVALID."""
+    skill = (PLUGINS_DIR / "neuroinformatics" / "skills" / "experiment-design" / "SKILL.md").read_text()
+    assert "Key/Left" not in skill
