@@ -1,0 +1,198 @@
+#!/bin/bash
+# Install the marketplace's native Antigravity (agy) agent templates as custom agents.
+#
+# `agy plugin install` copies each plugin's antigravity/agents/*.md but never loads
+# them (agy loads plugin agents only from agents/, which holds the Claude agents).
+# This script copies them where agy discovers custom agents:
+#   --scope user     ${HOME}/.gemini/config/agents/<name>.md   (default)
+#   --scope project  <repository root>/.agents/agents/<name>.md
+# Sources, in order of preference:
+#   --source <dir>   every *.md in <dir> (repeatable)
+#   default          ${HOME}/.gemini/config/plugins/*/antigravity/agents/*.md
+#   fallback         the sibling plugins of this script's plugin
+#                    (a research-skills checkout: plugins/*/antigravity/agents/*.md)
+# Each installed file carries an ownership marker after its frontmatter. A target
+# without the marker is never overwritten unless --force is given.
+# Call by absolute path; this script is never put on PATH.
+set -euo pipefail
+
+MARKER='<!-- installed by research-skills project-install-agy-agents -->'
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: project-install-agy-agents [--scope user|project] [--source <dir>]... [--dry-run] [--force]
+
+  --scope user      install into ${HOME}/.gemini/config/agents/ (default)
+  --scope project   install into <repository root>/.agents/agents/ (the git root
+                    of the current directory, or the current directory)
+  --source <dir>    install every *.md in <dir>; repeatable. Default: the
+                    antigravity/agents/ directories of the agy-installed plugins,
+                    then of this checkout's plugins
+  --dry-run         print the plan and write nothing
+  --force           overwrite agent files that lack the ownership marker
+EOF
+}
+
+scope="user"
+dry_run=0
+force=0
+sources=()
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --scope)
+            [ $# -ge 2 ] || { echo "ERROR: --scope needs a value (user or project)" >&2; exit 2; }
+            scope="$2"
+            shift 2
+            ;;
+        --source)
+            [ $# -ge 2 ] || { echo "ERROR: --source needs a directory" >&2; exit 2; }
+            sources+=("$2")
+            shift 2
+            ;;
+        --dry-run) dry_run=1; shift ;;
+        --force) force=1; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "ERROR: unknown argument: $1" >&2; usage >&2; exit 2 ;;
+    esac
+done
+
+case "$scope" in
+    user) target_dir="${HOME}/.gemini/config/agents" ;;
+    project)
+        root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+        target_dir="${root}/.agents/agents"
+        ;;
+    *) echo "ERROR: --scope must be user or project, got '$scope'" >&2; exit 2 ;;
+esac
+
+# Collect the agent files to install.
+files=()
+shopt -s nullglob
+if [ ${#sources[@]} -gt 0 ]; then
+    for dir in "${sources[@]}"; do
+        if [ ! -d "$dir" ]; then
+            echo "ERROR: source directory not found: $dir" >&2
+            exit 1
+        fi
+        found=("$dir"/*.md)
+        if [ ${#found[@]} -eq 0 ]; then
+            echo "ERROR: no .md agent files in source directory: $dir" >&2
+            exit 1
+        fi
+        files+=("${found[@]}")
+    done
+else
+    files=("${HOME}"/.gemini/config/plugins/*/antigravity/agents/*.md)
+    if [ ${#files[@]} -eq 0 ]; then
+        plugins_root="$(cd "$SCRIPT_DIR/../.." && pwd)"
+        files=("$plugins_root"/*/antigravity/agents/*.md)
+    fi
+    if [ ${#files[@]} -eq 0 ]; then
+        echo "ERROR: no Antigravity agent templates found under ${HOME}/.gemini/config/plugins/*/antigravity/agents/ or this checkout's plugins/*/antigravity/agents/. Run 'agy plugin install https://github.com/neuromechanist/research-skills' first, or pass --source <dir>." >&2
+        exit 1
+    fi
+fi
+shopt -u nullglob
+
+# Print the template with the ownership marker after its closing frontmatter line.
+render() {
+    awk -v marker="$MARKER" '
+        NR == 1 && $0 != "---" { exit 3 }
+        { print }
+        NR > 1 && !done && $0 == "---" { print marker; done = 1 }
+        END { if (!done) exit 3 }
+    ' "$1"
+}
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+
+# Validate and render every template before writing anything: reject a file
+# without frontmatter and two different templates with one name.
+seen_names=()
+seen_files=()
+for file in "${files[@]}"; do
+    name="$(basename "$file")"
+    duplicate=0
+    for i in "${!seen_names[@]}"; do
+        if [ "${seen_names[$i]}" = "$name" ]; then
+            if ! cmp -s "${seen_files[$i]}" "$file"; then
+                echo "ERROR: two different templates are named $name: ${seen_files[$i]} and $file" >&2
+                exit 1
+            fi
+            duplicate=1
+        fi
+    done
+    if [ "$duplicate" -eq 1 ]; then
+        continue
+    fi
+    if ! render "$file" > "$tmp_dir/$name"; then
+        echo "ERROR: $file has no YAML frontmatter (--- ... ---); not an agent template" >&2
+        exit 1
+    fi
+    seen_names+=("$name")
+    seen_files+=("$file")
+done
+
+installed=0
+updated=0
+unchanged=0
+skipped=0
+if [ "$dry_run" -eq 1 ]; then
+    verb="would "
+else
+    verb=""
+fi
+echo "Target: $target_dir"
+for i in "${!seen_names[@]}"; do
+    name="${seen_names[$i]}"
+    file="${seen_files[$i]}"
+    rendered="$tmp_dir/$name"
+    dest="$target_dir/$name"
+
+    if [ ! -e "$dest" ]; then
+        action="install"
+    elif cmp -s "$rendered" "$dest"; then
+        action="unchanged"
+    elif grep -qxF "$MARKER" "$dest"; then
+        action="update"
+    elif [ "$force" -eq 1 ]; then
+        action="update"
+    else
+        action="skip"
+    fi
+
+    case "$action" in
+        unchanged)
+            unchanged=$((unchanged + 1))
+            echo "unchanged        $name"
+            continue
+            ;;
+        skip)
+            skipped=$((skipped + 1))
+            echo "skipped-unowned  $name (exists without the ownership marker; rerun with --force to overwrite)"
+            continue
+            ;;
+        install)
+            installed=$((installed + 1))
+            echo "${verb}install  $name <- $file"
+            ;;
+        update)
+            updated=$((updated + 1))
+            echo "${verb}update   $name <- $file"
+            ;;
+    esac
+
+    if [ "$dry_run" -eq 0 ]; then
+        mkdir -p "$target_dir"
+        cp "$rendered" "$dest.tmp.$$"
+        mv -f "$dest.tmp.$$" "$dest"
+    fi
+done
+
+if [ "$dry_run" -eq 1 ]; then
+    echo "Dry run, nothing written: install=$installed update=$updated unchanged=$unchanged skipped-unowned=$skipped"
+else
+    echo "Done: installed=$installed updated=$updated unchanged=$unchanged skipped-unowned=$skipped"
+fi
