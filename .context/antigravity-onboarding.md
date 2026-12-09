@@ -334,4 +334,12 @@ Phase 5 (issue #149), checked on `agy` 1.5.27 on 2026-12-09 against the built-in
   warns when `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, or `~/.gemini/config/GEMINI.md` holds the managed block or other content,
   and refuses a result above 24,000 bytes (docs `rules.md`: agy truncates a larger rule file after expanding includes).
   agy documents no home-directory override, so the target always follows `--home`.
+- Hook payload encoding (round-1 review probe): a capture hook that appended its stdin to a scratch file, under `agy -p` on Hydrogen `low`,
+  received one compact JSON line per call with keys sorted (`lastUserInput` before `toolCall`).
+  `cd . && echo hi` arrived as `"CommandLine":"cd . \u0026\u0026 echo hi"` (Go's HTML escaping, so `<` and `>` arrive as `\u003c` and `\u003e`),
+  and a two-line command arrived as `"echo one\necho two"`.
+  The first template matched the escaped text, so `cd web && npm install` and a newline-separated `npm` passed;
+  the fixed script decodes the escapes, splits simple commands outside quotes, skips wrapper words (`sudo`, `env`, `command`, `exec`, `time`, `nohup`, `xargs`, `nice`, `builtin`, and `bash -c` style shells),
+  and a live rerun with `cd web && npm --version` was denied by the hook.
+  It remains a best-effort guardrail: aliases, functions, `eval`, and script files evade it.
 - Not verified: whether agy loads more than one of the four global rule files when several exist (the docs list them as alternatives without a precedence rule), so the installer warns rather than refusing.

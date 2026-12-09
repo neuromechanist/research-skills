@@ -141,7 +141,7 @@ Only if the user requests it or uses Cursor:
 ### Step 5b: Antigravity guardrail (optional)
 
 Only if the user asks for it or uses Antigravity (`agy`), offer the opt-in
-`PreToolUse` hook that denies `npm`, `npx`, and `pip` commands:
+`PreToolUse` hook that denies `npm`, `npx`, `pip`, and `uv pip install` commands:
 copy `templates/agents/hooks.json` to `.agents/hooks.json` and
 `templates/agents/hooks/deny-package-managers.sh` to
 `.agents/hooks/deny-package-managers.sh`.
@@ -150,6 +150,9 @@ the user merge its `deny-package-managers` entry instead.
 agy runs hook commands from the directory that holds `hooks.json`, and it
 fails open when a hook errors, so the script always exits 0 and blocks only by
 printing `{"decision": "deny"}`.
+It is a best-effort guardrail against accidental use, not a security
+boundary: an agent can still evade it deliberately, for example through an
+alias or a script file.
 Other agents ignore `.agents/hooks.json`.
 
 ### Step 6: GitHub labels (optional, post-push)

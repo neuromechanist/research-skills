@@ -62,7 +62,7 @@ Update the current project's configuration:
    - `HAS_AGY_HOOKS=false` -- mention the opt-in guardrail template
      (`templates/agents/hooks.json` plus
      `templates/agents/hooks/deny-package-managers.sh`, copied to `.agents/`)
-     only if the project uses agy; never add it unasked. When
+     only if the project uses agy, as a best-effort guardrail against accidental use rather than a security boundary; never add it unasked. When
      `HAS_AGY_HOOKS=true`, the file belongs to the project: preview a merge,
      never overwrite it.
 

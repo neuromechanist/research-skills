@@ -140,24 +140,44 @@ def test_hooks_template_matches_agy_hooks_schema():
     assert isinstance(handler["timeout"], int)
 
 
+def _agy_encode(payload: dict) -> str:
+    """Encode a payload the way agy 1.5.27 sends it (probe in the research note).
+
+    Compact JSON on one line, with Go's HTML escaping of &, <, and >.
+    """
+    text = json.dumps(payload, separators=(",", ":"))
+    return text.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+
+
 def _decide(command_line: str) -> subprocess.CompletedProcess[str]:
     payload = {
+        "conversationId": "c0",
+        "hookEventName": "PreToolUse",
+        "lastUserInput": "please do not run npm",
+        "stepIdx": 3,
         "toolCall": {
+            "args": {
+                "CommandLine": command_line,
+                "WaitMsBeforeAsync": 5000,
+                "toolSummary": "x",
+            },
             "id": "toolu_01",
             "name": "run_command",
-            "args": {"CommandLine": command_line, "WaitMsBeforeAsync": 5000},
         },
-        "stepIdx": 3,
-        "hookEventName": "PreToolUse",
-        "cwd": "/workspace/project",
     }
     return subprocess.run(
         ["sh", str(HOOK_SCRIPT)],
-        input=json.dumps(payload, indent=2),
+        input=_agy_encode(payload),
         check=False,
         capture_output=True,
         text=True,
     )
+
+
+def test_agy_encoding_matches_the_probe():
+    encoded = _agy_encode({"CommandLine": "cd . && echo hi\necho two"})
+
+    assert encoded == '{"CommandLine":"cd . \\u0026\\u0026 echo hi\\necho two"}'
 
 
 @pytest.mark.parametrize(
@@ -166,12 +186,35 @@ def _decide(command_line: str) -> subprocess.CompletedProcess[str]:
         "npm --version",
         "npx tsc --noEmit",
         "cd web && npm install",
+        "cd web&&npm ci",
+        "echo hi\nnpm install",
+        "echo hi\r\nnpx x",
+        "echo hi\tnpm i",
         "ls; pip list",
+        "ls | xargs npm install",
+        "true || npm i",
+        "(npm i)",
+        "echo $(npm bin)",
         "pip install requests",
+        "pip3.12 install x",
         "sudo pip3 install x",
+        "sudo -H pip install x",
         "python3 -m pip install x",
+        "python3.12 -m pip install x",
+        "uv pip install x",
         "/usr/local/bin/npm ci",
         "CI=1 npx vitest",
+        "env npm i",
+        "env -i FOO=1 npm i",
+        "command npm i",
+        "exec npm start",
+        "time npm test",
+        "nohup npm start",
+        "nice -n 5 pip install x",
+        'bash -c "npm install"',
+        "sh -c 'cd web && npm ci'",
+        'zsh -lc "pip install x"',
+        "npm install > log.txt 2>&1",
     ],
 )
 def test_hook_denies_package_managers(command_line: str):
@@ -186,13 +229,22 @@ def test_hook_denies_package_managers(command_line: str):
 @pytest.mark.parametrize(
     "command_line",
     [
-        "uv pip install x",
         "uv run pytest",
+        "uv add requests",
+        "uv pip list",
         "bun add zod",
         "bunx tsc",
         "echo npm",
+        "echo npm is banned",
+        "grep pip README.md",
+        "ls node_modules",
+        "rg -n 'npm install' docs",
         'git commit -m "bump npm docs"',
+        'git commit -m "use bun; npm is banned"',
         "pipx --version",
+        "cat package.json && bun test",
+        "python3 -m pytest",
+        'bash -c "echo npm"',
     ],
 )
 def test_hook_allows_other_commands(command_line: str):
