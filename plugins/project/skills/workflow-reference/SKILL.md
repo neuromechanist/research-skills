@@ -89,6 +89,7 @@ phases:
     status: pending
     pr: null
 current_phase: 2
+approval_mode: epic        # epic (default) | per-phase
 created_at: "2026-02-02T12:00:00Z"
 ---
 
@@ -169,8 +170,8 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 ## Confirmation Points
 
 **Confirm (pause and ask):**
-- Epic plan: before creating issues and branches, present the full plan
-- Implementation plan: after plan mode (EnterPlanMode) produces the plan, wait for approval
+- Epic plan: before creating issues and branches, present the full plan, ending with the default line ("Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into {integration_branch}. Tell me if you want per-phase plan approval or a different merge rule."); approving it also approves each phase plan and each reviewed phase merge
+- Implementation plan: only when the state's `approval_mode` is `per-phase`; then plan mode (EnterPlanMode) produces the plan and the user approves it
 - Unfixable Critical finding: an accepted Critical finding that cannot be fixed within the phase
 - Final epic merge: before merging epic branch to integration
 
@@ -180,6 +181,7 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 - Issue and sub-issue creation (after plan confirmed)
 - State file updates
 - Running tests
+- Phase implementation plans (default `approval_mode: epic`)
 - Review fixes, the delta review, and phase merges (per `pr-review-toolkit` `review-convergence.md` reference)
 - Recovery from CI failures, conflicts, and silent agents (per `engineering-loop` `unblock-rules.md` reference)
 - Worktree cleanup after merge

@@ -13,7 +13,10 @@ variation details, then follow this procedure as the execution contract.
 ## Operating Rules
 
 - Execute repository detection, GitHub lookups, worktree setup, tests, commits, PR creation, and cleanup directly when prerequisites are valid.
-- Ask before strategic points only: epic plan approval, per-phase implementation plan approval, an accepted Critical finding that cannot be fixed within the phase, and final epic merge.
+- Approval model (default): approving the epic plan also approves each phase's implementation plan, which the lead writes and the implementer follows without a separate approval stop, and the squash merge of each phase PR into the epic branch once its `pr-review-toolkit` review converges per `review-convergence.md` with every finding fixed, rejected with a reason, or filed.
+- The one default ask comes at the end: all phases merged into the epic branch, the seam review run and its findings resolved, and the epic ready to merge into the integration branch. Never merge the epic into the integration branch without that approval.
+- Other stops are exceptional: an accepted Critical finding that cannot be fixed within the phase, and the cases under Error Handling.
+- The owner can change the default. When the owner opts into per-phase plan approval, record `approval_mode: per-phase` in the state file and ask for approval of each phase plan before implementation; the default is `approval_mode: epic`.
 - When anything blocks progress, follow the `project:engineering-loop` skill's `unblock-rules.md` reference: every wait has a limit and a next action.
 - Use absolute paths in shell commands. Do not rely on a previous `cd`.
 - Track progress with the active planning tool when available.
@@ -89,6 +92,7 @@ For resume modes, validate state fields before acting: `epic_issue`,
    2. {phase 2 title}
 
    Proceed?
+   Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into {INTEGRATION_BRANCH}. Tell me if you want per-phase plan approval or a different merge rule.
    ```
 
 3. After confirmation, create the epic issue, phase sub-issues, and links:
@@ -96,7 +100,7 @@ For resume modes, validate state fields before acting: `epic_issue`,
    - `gh issue create --title "Phase {X}: {title}" --label "feature"`
    - `gh sub-issue add {epic_issue} --sub-issue-number {phase_issue}`
 4. Create the epic worktree from the integration branch unless this is a single-phase feature.
-5. Write `.claude/epic.local.md` using the format in `workflow-reference`.
+5. Write `.claude/epic.local.md` using the format in `workflow-reference`, with `approval_mode: epic` unless the owner asked for `per-phase` or another merge rule (record that rule in the state notes).
 6. Ensure `.claude/*.local.md` is ignored without overwriting existing `.gitignore` customizations.
 
 For a single-phase feature, skip the epic worktree and sub-issues. Create one
@@ -110,8 +114,11 @@ For each phase, starting from the current state:
 1. Create or reuse the phase worktree from the epic branch.
 2. Mark the phase `in_progress`.
 3. Have the lead define the phase architecture, open judgment calls, exact
-   files, decisions, tests, and gates. Ask for approval of the
-   worker-executable plan.
+   files, decisions, tests, and gates, and write the worker-executable plan
+   to the state file's notes or a plan file.
+   Proceed without an approval stop; the epic plan approval covers it.
+   Only when `approval_mode` is `per-phase`, present the phase plan and wait
+   for approval before delegating.
 4. Delegate implementation in the isolated phase worktree to a named Terra
    (`high`; Sol `high` for hard phases) worker using the full lifecycle brief from `agent-fanout`. The lead does not
    hand over unresolved design choices.
@@ -140,7 +147,7 @@ For each phase, starting from the current state:
 1. Create the final PR from the epic branch to the integration branch.
 2. Run project tests or the best available integration verification from the epic worktree.
 3. Review the final PR with `pr-review-toolkit`, lens `seam`, mode `epic` (its `seam-review.md` reference): one integration-scoped reviewer checks the epic's goals against evidence, cross-phase seams, changelog, version, and doc accuracy, and unresolved phase-review follow-ups, not content the phase reviews covered; same two-round limit. Run the same lens in mode `promotion` before an integration branch merges into a release branch.
-4. Present the final review summary and ask for merge approval.
+4. Present the final review summary and ask for merge approval; this is the default's one ask, and the epic never merges into the integration branch without it.
 5. Merge the final PR with a regular merge (`--merge`) to preserve per-phase history; only squash if the user explicitly asks.
 6. Close the epic issue if GitHub did not close it automatically.
 7. Remove the epic worktree.

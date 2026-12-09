@@ -11,7 +11,9 @@ Orchestrate multi-phase feature development using git worktrees, GitHub issues w
 ## Core Principles
 
 - **Full automation**: Execute all git, gh, and worktree commands automatically
-- **Confirm only at strategic points**: epic plan, implementation plan, an accepted Critical finding that cannot be fixed within the phase, final merge
+- **Approval model (default)**: approving the epic plan also approves each phase's implementation plan (the lead writes it and the implementer follows it without a separate approval stop) and the squash merge of each phase PR into the epic branch once its `project:pr-review-toolkit` review converges per `review-convergence.md` with every finding fixed, rejected with a reason, or filed
+- **Confirm only at strategic points**: the epic plan, then once at the end, before merging the epic into the integration branch (all phases merged, seam review findings resolved); never merge the epic without that approval. Exceptional stops: an accepted Critical finding that cannot be fixed within the phase, and the Error Handling cases
+- **Owner can change the default**: if the owner opts into per-phase plan approval, record `approval_mode: per-phase` in the state file and honor it (default `approval_mode: epic`)
 - **Never stall**: when blocked, follow `project:engineering-loop` `references/unblock-rules.md`; every wait has a limit and a next action
 - **Use absolute paths**: Bash calls do not persist `cd`; always use full worktree paths
 - **Track progress**: Use TodoWrite to track all phases and steps
@@ -94,8 +96,10 @@ For `--resume`, `--next-phase`, and `--finalize`: read the state file at `{REPO_
    ...
 
    Proceed?
+   Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into {INTEGRATION_BRANCH}. Tell me if you want per-phase plan approval or a different merge rule.
    ```
    Wait for user confirmation.
+   Record the answer's approval mode in the state file (`approval_mode: epic` by default, `per-phase` if the owner asks; any other merge rule goes in the state notes).
 
 3. **Execute setup** (automatic after confirmation):
    - Create epic issue: `gh issue create --title "Epic: {title}" --label "feature"`
@@ -107,7 +111,7 @@ For `--resume`, `--next-phase`, and `--finalize`: read the state file at `{REPO_
      PARENT=$(dirname "$REPO_ROOT")
      git worktree add "$PARENT/epic-{slug}" -b feature/issue-{N}-epic-{slug} {INTEGRATION_BRANCH}
      ```
-   - Write state file to `{REPO_ROOT}/.claude/epic.local.md`
+   - Write state file to `{REPO_ROOT}/.claude/epic.local.md` (format in `project:workflow-reference`, including `approval_mode`)
    - Ensure `.claude/*.local.md` is in `.gitignore`
 
 4. **Single-phase shortcut**: If only one phase, skip epic worktree. Create feature branch directly from integration branch. No sub-issues needed.
@@ -129,17 +133,17 @@ git worktree add "$PARENT/{phase-slug}" -b feature/issue-{N}-phase{X}-{slug} {EP
 Update state: mark phase `in_progress`.
 
 ### Step 2.2: Implementation planning
-- Enter plan mode using `EnterPlanMode`; the Opus (`xhigh`) lead writes the phase plan
+- The Opus (`xhigh`) lead writes the phase plan to the plan file or the state file's notes
 - The lead fixes architecture, open judgment calls, exact files, tests, and gates.
 - The plan should focus on this specific phase's scope and be executable by an
   Opus (`medium`) implementer without re-deriving design intent.
-- Wait for user to approve the plan (this is handled by ExitPlanMode)
-- After plan approval, proceed to implementation
+- Default (`approval_mode: epic`): proceed to implementation; the epic plan approval covers the phase plan
+- Only when `approval_mode` is `per-phase`: write the plan in plan mode (`EnterPlanMode`) and wait for the user's approval through `ExitPlanMode` before implementing
 
 ### Step 2.3: Implementation
-- Delegate the approved plan to a named Opus (`medium`; `high` for hard phases) implementer working only in the
+- Delegate the phase plan to a named Opus (`medium`; `high` for hard phases) implementer working only in the
   phase worktree at `$PARENT/{phase-slug}/`
-- Follow the approved plan; unresolved design returns to the Opus lead
+- Follow the phase plan; unresolved design returns to the Opus lead
 - Write tests (unit + integration)
 - Run tests and verify they pass
 - Make atomic commits with concise messages
@@ -208,7 +212,7 @@ Update state: mark phase `in_progress`.
 
 3. Review the epic PR with `project:pr-review-toolkit`, lens `seam`, mode `epic` (its `seam-review.md` reference): one integration-scoped reviewer checks the epic's goals against evidence, cross-phase seams, changelog, version, and doc accuracy, and unresolved phase-review follow-ups, not content the phase reviews covered; same two-round limit
 
-4. **Confirm**: Present review summary and ask user to approve final merge
+4. **Confirm**: Present review summary and ask user to approve final merge; this is the default's one ask, and the epic never merges into the integration branch without it
 
 5. Regular merge to preserve per-phase history: `gh pr merge --merge --delete-branch` (phase PRs are squashed into the epic branch; the epic-to-integration merge is NOT squashed unless the user explicitly asks)
 

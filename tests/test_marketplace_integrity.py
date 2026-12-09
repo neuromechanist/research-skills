@@ -391,6 +391,26 @@ def test_manager_loop_requires_a_pr_review_before_every_merge():
     assert "only after the PR's own `project:pr-review-toolkit` review" in preamble
 
 
+def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
+    project = PLUGINS_DIR / "project"
+    for path in [
+        project / "commands" / "epic-dev.md",
+        project / "skills" / "epic-dev" / "SKILL.md",
+        project / "skills" / "workflow-reference" / "SKILL.md",
+    ]:
+        text = path.read_text()
+        rel = path.relative_to(ROOT)
+        for stop in (
+            "per-phase implementation plan approval",
+            "Ask for approval of the",
+            "Wait for user to approve the plan",
+            "produces the plan, wait for approval",
+        ):
+            assert stop not in text, f"{rel} still stops for each phase plan: {stop!r}"
+        assert "I ask once, before merging the epic" in text, f"{rel} lacks the default line"
+        assert "approval_mode" in text, f"{rel} lacks the approval_mode override"
+
+
 def test_pr_workflows_cap_review_rounds_and_link_unblock_rules():
     project = PLUGINS_DIR / "project"
     convergence = (
