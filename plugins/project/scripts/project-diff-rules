@@ -253,7 +253,7 @@ case "$LEVEL" in
         # Plugin slash commands (/plugin:command) resolve only in Claude Code.
         if [ -f "$TARGET_DIR/AGENTS.md" ]; then
             slash_status=0
-            slash_hits="$(grep -nEo '(^|[[:space:]`("'"'"'[])/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*' "$TARGET_DIR/AGENTS.md")" || slash_status=$?
+            slash_hits="$(grep -nEo '(^|[[:space:]`("'"'"'[*_<>])/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*' "$TARGET_DIR/AGENTS.md")" || slash_status=$?
             if [ "$slash_status" -gt 1 ]; then
                 echo "ERROR: Failed to scan $TARGET_DIR/AGENTS.md for slash commands" >&2
                 exit 1
@@ -262,6 +262,14 @@ case "$LEVEL" in
                 while IFS= read -r hit; do
                     line_number="${hit%%:*}"
                     command_text="/${hit#*/}"
+                    # Drop a trailing Markdown emphasis marker (_/project:x_).
+                    while [ "${command_text%_}" != "$command_text" ]; do
+                        command_text="${command_text%_}"
+                    done
+                    # Volume mount modes such as /data:ro are paths, not commands.
+                    case "${command_text##*:}" in
+                        ro|rw|z|cached|delegated|consistent|shared|slave|private|rshared|rslave|rprivate|nocopy|exec|noexec|suid|nosuid|dev|nodev) continue ;;
+                    esac
                     echo "AGENTS_SLASH_COMMAND=$line_number:$command_text"
                 done <<< "$slash_hits"
             fi

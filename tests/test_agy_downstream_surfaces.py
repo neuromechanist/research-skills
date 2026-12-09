@@ -105,6 +105,27 @@ def test_diff_reports_plugin_slash_commands_in_agents_md(tmp_path: Path):
     assert result.stdout.rstrip().endswith("STATUS=complete")
 
 
+def test_diff_slash_scan_skips_mount_modes_and_catches_markup(tmp_path: Path):
+    (tmp_path / "AGENTS.md").write_text(
+        "# Project\n"
+        "Mount with -v $PWD/data:/data:ro and -v /tmp:/tmp:rw or /cache:cached.\n"
+        "Run */project:epic-dev* or <code>/project:release-prep</code> or _/project:x_.\n"
+    )
+
+    result = _run_diff(tmp_path)
+
+    hits = [
+        line
+        for line in result.stdout.splitlines()
+        if line.startswith("AGENTS_SLASH_COMMAND=")
+    ]
+    assert hits == [
+        "AGENTS_SLASH_COMMAND=3:/project:epic-dev",
+        "AGENTS_SLASH_COMMAND=3:/project:release-prep",
+        "AGENTS_SLASH_COMMAND=3:/project:x",
+    ]
+
+
 def test_diff_reports_existing_agy_hooks(tmp_path: Path):
     hooks = tmp_path / ".agents" / "hooks.json"
     hooks.parent.mkdir()
