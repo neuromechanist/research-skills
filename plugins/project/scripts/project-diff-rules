@@ -251,9 +251,11 @@ case "$LEVEL" in
         fi
 
         # Plugin slash commands (/plugin:command) resolve only in Claude Code.
+        # `_` counts before the slash only at a word start (_/project:x_
+        # emphasis), so a path such as a_/b:c is not reported.
         if [ -f "$TARGET_DIR/AGENTS.md" ]; then
             slash_status=0
-            slash_hits="$(grep -nEo '(^|[[:space:]`("'"'"'[*_<>])/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*' "$TARGET_DIR/AGENTS.md")" || slash_status=$?
+            slash_hits="$(grep -nEo '(^|[[:space:]`("'"'"'[*<>]|^_|[[:space:]]_)/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*' "$TARGET_DIR/AGENTS.md")" || slash_status=$?
             if [ "$slash_status" -gt 1 ]; then
                 echo "ERROR: Failed to scan $TARGET_DIR/AGENTS.md for slash commands" >&2
                 exit 1

@@ -111,6 +111,7 @@ def test_diff_slash_scan_skips_mount_modes_and_catches_markup(tmp_path: Path):
         "# Project\n"
         "Mount with -v $PWD/data:/data:ro and -v /tmp:/tmp:rw or /cache:cached.\n"
         "Run */project:epic-dev* or <code>/project:release-prep</code> or _/project:x_.\n"
+        "Paths a_/b:c and foo_bar/baz:qux stay unreported.\n"
     )
 
     result = _run_diff(tmp_path)
