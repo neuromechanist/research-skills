@@ -11,8 +11,11 @@ description: Checks release readiness by running the project's tests, lint, and 
 # skill's headless `agy -p` recipe instead.
 # Tools use agy's custom-agent capability names (read_file, edit_file, write_file,
 # run_command, send_message; verified on agy 1.5.27). A custom agent has no
-# list or search tool: without run_command it reads only paths it is given.
-# Runs checks, so it has run_command in the terminal sandbox, but no edit tools.
+# list or search tool, so listing and search go through run_command.
+# Read-only by instruction only, like the Claude agent that holds Bash: the
+# sandbox blocked network access but let workspace and outside writes through
+# (agy 1.5.27). Enforced read-only, exact-tier review stays on the skill's
+# headless recipe (plan mode plus an allow-list).
 model: pro
 tools:
   - read_file
@@ -30,5 +33,5 @@ This is a thin shell. The checklist and report format are the body of the projec
 ## Constraints
 
 - Never edit files, bump versions, commit, tag, push, or publish; only the read-only checks the procedure lists (tests, lint, coverage, `git status`, `git diff --stat`, `gh run list`).
-- Run one command at a time and record each exit code. If a command is missing or the sandbox blocks it, report that check as not run; never mark it passed.
+- Run one command at a time and record each exit code. The sandbox blocks network access (so `gh run list` fails) and, on macOS, breaks `/usr/bin/git` with an `xcode-select` error: report such a check as not run; never mark it passed.
 - Any Critical finding from a security-audit or dependency-auditor report for this release cycle is a blocker.

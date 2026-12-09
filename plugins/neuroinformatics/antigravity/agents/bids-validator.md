@@ -10,7 +10,7 @@ description: Validates a BIDS (Brain Imaging Data Structure) dataset, interprets
 # `pro` is the closest tier to Neon.
 # Tools use agy's custom-agent capability names (read_file, edit_file, write_file,
 # run_command, send_message; verified on agy 1.5.27). A custom agent has no
-# list or search tool: without run_command it reads only paths it is given.
+# list or search tool, so listing and search go through run_command.
 # Runs the validator CLI and applies approved fixes, so it has edit, write, and
 # run_command tools, with commands in the terminal sandbox.
 model: pro

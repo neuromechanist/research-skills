@@ -11,8 +11,8 @@ description: Independent editor that removes AI-writing tells from academic and 
 # skill's headless `agy -p` recipe instead.
 # Tools use agy's custom-agent capability names (read_file, edit_file, write_file,
 # run_command, send_message; verified on agy 1.5.27). A custom agent has no
-# list or search tool: without run_command it reads only paths it is given.
-# Writes its output file, so it has edit and write tools, but no shell.
+# list or search tool, and this one has no run_command: it reads only the paths
+# it is given. It writes its output file, so it has edit and write tools.
 model: pro
 tools:
   - read_file

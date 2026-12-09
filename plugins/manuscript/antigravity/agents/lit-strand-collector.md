@@ -11,7 +11,7 @@ description: Phase 1 corpus collector for one literature-review strand; builds p
 # skill's headless `agy -p` recipe instead.
 # Tools use agy's custom-agent capability names (read_file, edit_file, write_file,
 # run_command, send_message; verified on agy 1.5.27). A custom agent has no
-# list or search tool: without run_command it reads only paths it is given.
+# list or search tool, so listing and search go through run_command.
 # Writes cards and runs the opencite CLI, so it has edit, write, and
 # run_command tools, with commands in the terminal sandbox.
 model: pro

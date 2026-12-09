@@ -11,9 +11,11 @@ description: Independent scientific-figure QA reviewer. Loads the figure-qa skil
 # skill's headless `agy -p` recipe instead.
 # Tools use agy's custom-agent capability names (read_file, edit_file, write_file,
 # run_command, send_message; verified on agy 1.5.27). A custom agent has no
-# list or search tool: without run_command it reads only paths it is given.
-# Runs the check scripts, so it has run_command in the terminal sandbox, but no
-# edit tools.
+# list or search tool, so listing and search go through run_command.
+# Read-only by instruction only, like the Claude agent that holds Bash: the
+# sandbox blocked network access but let workspace and outside writes through
+# (agy 1.5.27). Enforced read-only, exact-tier review stays on the skill's
+# headless recipe (plan mode plus an allow-list).
 model: pro
 tools:
   - read_file
@@ -41,5 +43,5 @@ Figure path or directory (required), target journal (nature/science/cell/pnas/ge
 ## Constraints
 
 - Read-only; never modify the figure; never call any image-generation API; never run `generate_figure.py` or `overlay_labels.py` except to read existing output. Applying a finding's `action` belongs to the orchestrating skill's iterate loop, not to this agent.
-- Run only the check scripts the procedure names, one command at a time; never hand-compute what a script measures.
-- Surface the JSON report paths, and fill the verdict block's `action`/`hint` from the procedure's finding-to-action table. If a section is unavailable (dependency missing, sandbox block, or script error), say so; do not guess.
+- Run only read-only commands (list, search, and the check scripts the procedure names), one at a time; never write, move, or delete a file other than the scripts' own reports, install into the project, commit, or push. Never hand-compute what a script measures.
+- Surface the JSON report paths, and fill the verdict block's `action`/`hint` from the procedure's finding-to-action table. If a section is unavailable (dependency missing, sandbox block such as no network for `uv run --with`, or script error), say so; do not guess.

@@ -11,8 +11,11 @@ description: Audits project dependencies (lockfiles and package manifests) for k
 # skill's headless `agy -p` recipe instead.
 # Tools use agy's custom-agent capability names (read_file, edit_file, write_file,
 # run_command, send_message; verified on agy 1.5.27). A custom agent has no
-# list or search tool: without run_command it reads only paths it is given.
-# Runs scanners, so it has run_command in the terminal sandbox, but no edit tools.
+# list or search tool, so listing and search go through run_command.
+# Read-only by instruction only, like the Claude agent that holds Bash: the
+# sandbox blocked network access but let workspace and outside writes through
+# (agy 1.5.27). Enforced read-only, exact-tier review stays on the skill's
+# headless recipe (plan mode plus an allow-list).
 model: pro
 tools:
   - read_file
@@ -30,5 +33,5 @@ This is a thin shell. The procedure (package-manager detection, scan commands, r
 ## Constraints
 
 - Read-only for the project: never edit files, sync environments, update lockfiles, or install into the project; only the read-only export and audit commands the procedure lists.
-- Run one command at a time. If a scanner is missing or the sandbox blocks its network access, report that check as not run; never guess a vulnerability or a version.
+- Run one command at a time, and never write, commit, or push. The sandbox blocks network access, so vulnerability and outdated-package lookups usually fail there: report each such check as not run and name the command the caller can run outside the sandbox; never guess a vulnerability or a version.
 - Critical findings are release blockers; say so in the report.
