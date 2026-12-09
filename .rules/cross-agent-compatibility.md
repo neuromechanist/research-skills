@@ -46,8 +46,12 @@ apply.
   `flash_lite`, `flash`, or `pro`; tiers cannot pin a family or an effort),
   and a `tools` list of custom-agent capability names (`read_file`,
   `edit_file`, `write_file`, `run_command`, `send_message`).
-  Read-only reviewers get no edit or command tool, and a custom agent has no
-  list or search tool, so they read only the paths the caller gives them.
+  Reviewers, QA agents, and auditors get `read_file`, `run_command`, and
+  `send_message` with `commandExecutionPolicy: sandbox`, never `edit_file` or
+  `write_file`, matching the Claude agents that hold Bash.
+  The sandbox blocks the network but not file writes, so they are read-only by
+  instruction only; enforced read-only review is the headless recipe (plan mode
+  plus an allow-list).
   The project plugin's `scripts/project-install-agy-agents` copies the
   templates into `~/.gemini/config/agents/` or `.agents/agents/` with an
   ownership marker; exact family and effort work keeps the headless `agy -p`

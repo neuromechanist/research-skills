@@ -980,14 +980,24 @@ def test_project_plugin_root_placeholder_is_defined_where_used():
 # Antigravity custom-agent capability names verified on agy 1.5.27
 # (.context/antigravity-onboarding.md, "Native agents"). An unknown name stops
 # the agent before it starts, and the init-event names list_dir, grep_search,
-# and find_by_name grant nothing, so templates use only these.
-AGY_AGENT_TOOLS = {"read_file", "edit_file", "write_file", "run_command", "send_message"}
+# and find_by_name grant nothing, so templates use only these (manage_task is
+# implied by run_command).
+AGY_AGENT_TOOLS = {"read_file", "edit_file", "write_file", "run_command", "manage_task", "send_message"}
 AGY_AGENT_TIERS = {"inherit", "flash_lite", "flash", "pro"}
 AGY_BUILTIN_AGENTS = {"self", "browser", "research", "deepagent", "review-agent"}
-# Reviewers, QA agents, and auditors that must stay read-only: no edit, write, or command tool.
-AGY_READ_ONLY_AGENTS = {"pr-review-toolkit", "security-audit", "grant-review", "grant-figure-qa", "paper-review"}
-# Agents that run commands but never edit files.
-AGY_COMMAND_NO_EDIT_AGENTS = {"figure-qa", "dependency-auditor", "release-prep"}
+# Reviewers, QA agents, and auditors: read-only by instruction, like the Claude
+# agents that hold Bash. They may run commands in the sandbox but hold no edit tool.
+AGY_READ_ONLY_AGENTS = {
+    "pr-review-toolkit",
+    "security-audit",
+    "grant-review",
+    "grant-figure-qa",
+    "paper-review",
+    "figure-qa",
+    "dependency-auditor",
+    "release-prep",
+}
+AGY_READ_ONLY_TOOLS = {"read_file", "run_command", "manage_task", "send_message"}
 AGY_INSTALLER = PLUGINS_DIR / "project" / "scripts" / "project-install-agy-agents"
 
 
@@ -1032,14 +1042,12 @@ def test_antigravity_agent_template_frontmatter(template: Path):
     if "run_command" in tools:
         assert meta.get("commandExecutionPolicy") == "sandbox", f"{rel}: run_command needs the sandbox policy"
     if meta["name"] in AGY_READ_ONLY_AGENTS:
-        assert set(tools) == {"read_file", "send_message"}, f"{rel}: read-only agent has write or command tools"
-    if meta["name"] in AGY_COMMAND_NO_EDIT_AGENTS:
-        assert not {"edit_file", "write_file"} & set(tools), f"{rel}: command-only agent has edit tools"
+        assert set(tools) <= AGY_READ_ONLY_TOOLS, f"{rel}: read-only agent has edit or write tools"
 
 
 def test_antigravity_read_only_set_matches_templates():
     names = {t.stem for t in _agy_agent_templates()}
-    assert AGY_READ_ONLY_AGENTS | AGY_COMMAND_NO_EDIT_AGENTS <= names
+    assert AGY_READ_ONLY_AGENTS <= names
 
 
 def test_agy_agent_installer_is_executable_and_documented():

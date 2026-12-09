@@ -122,10 +122,16 @@ The installed agents serve in-session delegation through `invoke_subagent`, with
 - They run on the `pro` tier, not an exact family and effort, so tier-exact reviews and workers keep the headless recipe above.
 - Their `tools` are capability names: `read_file`, `edit_file`, `write_file`, `run_command`, and `send_message` (`manage_task` is added automatically).
   The init-event names `view_file`, `replace_file_content`, and `write_to_file` map to the same capabilities,
-  while `list_dir`, `grep_search`, and `find_by_name` grant nothing, so a custom agent without `run_command` cannot list or search:
-  give a read-only reviewer the diff, file list, or paths as files.
+  while `list_dir`, `grep_search`, and `find_by_name` grant nothing, so a custom agent lists and searches only through `run_command`.
 - A name outside the registry stops the agent before it starts (`unknown component: tool ... not found in registry`).
-- A subagent with `run_command` and `commandExecutionPolicy: sandbox` ran `ls` inside a headless parent run with no allow-list.
+- Reviewers, QA agents, and auditors hold `read_file`, `run_command`, and `send_message` with `commandExecutionPolicy: sandbox`, and no edit tool, like the Claude agents that hold Bash.
+  The sandbox does not make them read-only. Measured with a probe subagent in a headless parent run with no allow-list:
+  `ls`, plus `touch` and `rm` inside the workspace, and `touch` in another directory and in `/tmp` all succeeded;
+  `/usr/bin/git diff` failed with the `xcode-select` shim error, while `/Library/Developer/CommandLineTools/usr/bin/git diff` worked;
+  `git ls-remote https://...` and `curl https://github.com` failed with `Could not resolve host`.
+  So the sandbox blocks the network but not file writes: these agents are read-only by instruction only,
+  and enforced read-only, exact-tier review stays on the headless recipe (plan mode plus an allow-list).
+  Network-bound checks (`pip-audit`, `gh run list`, `uv run --with` downloads, `opencite`) fail inside the sandbox and are reported as not run.
 - Reading a plugin's `references/` from a headless parent run needed `--add-dir <references dir>`; an interactive session asks instead.
 
 ## Review panels
