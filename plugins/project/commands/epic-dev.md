@@ -114,7 +114,7 @@ For `--resume`, `--next-phase`, and `--finalize`: read the state file at `{REPO_
    - Write state file to `{REPO_ROOT}/.claude/epic.local.md` (format in `project:workflow-reference`, including `approval_mode`)
    - Ensure `.claude/*.local.md` is in `.gitignore`
 
-4. **Single-phase shortcut**: If only one phase, skip epic worktree. Create feature branch directly from integration branch. No sub-issues needed.
+4. **Single-phase shortcut**: If only one phase, skip epic worktree. Create feature branch directly from integration branch. No sub-issues needed. That PR is the final merge: after its review converges, present the review summary and ask before merging it (the one ask; no seam review, since there is no epic branch). The presented plan's default line becomes: "Default: I ask once, before merging this PR into {INTEGRATION_BRANCH}. Tell me if you want plan approval or a different merge rule."
 
 ---
 

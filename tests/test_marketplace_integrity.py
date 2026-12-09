@@ -417,6 +417,10 @@ def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
             f"{rel} does not default a missing approval_mode"
         )
 
+        assert "I ask once, before merging this PR into" in text, (
+            f"{rel} lets a single-phase PR merge without the one ask"
+        )
+
     for path in [project / "commands" / "epic-dev.md", project / "skills" / "epic-dev" / "SKILL.md"]:
         merge = path.read_text().split("Squash merge", 1)[1][:400]
         assert "per-phase" in merge, f"{path.relative_to(ROOT)}: phase merge ignores approval_mode"

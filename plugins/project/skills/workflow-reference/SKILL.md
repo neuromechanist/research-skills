@@ -62,7 +62,7 @@ Determine the integration branch and branching model:
 4. **Single-phase shortcut:**
    - If only one phase, skip the epic branch layer
    - Create feature branch directly from integration branch
-   - Merge directly to integration branch
+   - Merge directly to integration branch, after the one ask (that PR is the final merge)
 
 ## State File Format
 
@@ -201,6 +201,8 @@ When the user describes only one phase or says "just one phase":
 - Create feature branch directly from integration branch: `feature/issue-{N}-{short-name}`
 - Create single issue (no sub-issues needed)
 - PR targets integration branch directly
+- That PR is the final merge: after its review converges, it gets the one ask before merging; no seam review, since there is no epic branch
+- The presented plan's default line becomes: "Default: I ask once, before merging this PR into {integration_branch}. Tell me if you want plan approval or a different merge rule."
 
 ### Resume interrupted epic
 When invoked with `--resume`:
