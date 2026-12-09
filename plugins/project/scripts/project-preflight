@@ -256,6 +256,7 @@ if has_command "agy"; then
         trap 'rm -f "$agy_version_file"; exit 143' TERM
         agy --version >"$agy_version_file" 2>/dev/null </dev/null &
         agy_pid=$!
+        disown "$agy_pid" 2>/dev/null || true
         agy_polls=0
         while kill -0 "$agy_pid" 2>/dev/null && [ "$agy_polls" -lt 20 ]; do
             sleep 0.1
