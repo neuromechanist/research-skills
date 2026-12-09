@@ -44,7 +44,7 @@ SBIR and STTR applications are a different genre from a research grant, and the 
 ## Skills
 
 - **grant-writing**: research strategy guidelines, writing style, budget justification, and resubmission response, with mechanism-specific templates, including a milestone-driven aims template and Commercialization Plan guide for small business applications
-- **grant-review**: the NIH/NSF study-section simulation described above, plus a non-scoring `readability` mode for anchored clarity rewrites before merit review; a thin-dispatch skill with a Claude-bundled fresh-context agent, a Codex agent template, and a Copilot plugin-agent template; when no agent is configured, the skill runs the selected reference procedure inline
+- **grant-review**: the NIH/NSF study-section simulation described above, plus a non-scoring `readability` mode for anchored clarity rewrites before merit review; a thin-dispatch skill with a Claude-bundled fresh-context agent, a Codex agent template, a Copilot plugin-agent template, and headless `agy -p` dispatch with a native Antigravity template in `antigravity/agents/`; when no agent is configured, the skill runs the selected reference procedure inline
 - **grant-figure-qa**: checks figures for resolution, accessibility, and NIH/NSF compliance, following the same dispatch pattern as `grant-review`
 
 ## Try it

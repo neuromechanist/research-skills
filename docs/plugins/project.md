@@ -70,6 +70,8 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 
 Includes autonomous agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
 Codex receives opt-in Sol (`xhigh`) phase-planner and Terra (`high`) implementation-worker Tom's Obvious, Minimal Language (TOML) templates; Copilot exposes matching agent profiles through its native plugin manifest.
+On Antigravity, reviewers and workers run as headless `agy -p` processes through `agent-fanout/references/antigravity-dispatch.md`, and native templates for the four agents in `antigravity/agents/` install with `scripts/project-install-agy-agents`.
+The opt-in `templates/agents/hooks.json` becomes `.agents/hooks.json`, a best-effort guardrail that denies `npm`, `npx`, `pip`, and `uv pip install`; `project-diff-rules` checks `.agents/skills.json` and plugin slash commands, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`.
 
 ## Try it
 

@@ -49,7 +49,7 @@ Text placement follows a ladder: the model renders panel letters, titles, and sh
 - **svg-figure** / **svg-primitives**: hand-authored or programmatic schematics: boxes, arrows, and labels in SVG, with `svg-primitives` preferred for new work (mm-precise, auto-fit text, tangent-correct arrows, in-process validation)
 - **transparent-icons**: flat scientific icons through the shared Codex or API backend, or explicit Atlas Cloud, keeping the model's native alpha
 - **ai-full-figure**: single panels or whole multi-panel figures rendered by gpt-image-2 (Codex CLI, default `gpt-6-luna` at `xhigh` effort) with verbatim text, panels generated in parallel with reference-image consistency and composed at journal width, plus the SVG overlay for dense labels
-- **figure-qa**: the QA agent described above, run against every figure regardless of how it was built
+- **figure-qa**: the QA agent described above, run against every figure regardless of how it was built; a thin-dispatch skill with a Claude-bundled agent, Codex and Copilot templates, headless `agy -p` dispatch with a native Antigravity template in `antigravity/agents/`, and an inline fallback
 
 ## Try it
 
