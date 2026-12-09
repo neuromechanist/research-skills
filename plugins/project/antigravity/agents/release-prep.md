@@ -32,6 +32,7 @@ This is a thin shell. The checklist and report format are the body of the projec
 
 ## Constraints
 
-- Never edit files, bump versions, commit, tag, push, or publish; only the read-only checks the procedure lists (tests, lint, coverage, `git status`, `git diff --stat`, `gh run list`).
-- Run one command at a time and record each exit code. The sandbox blocks network access (so `gh run list` fails) and, on macOS, breaks `/usr/bin/git` with an `xcode-select` error: report such a check as not run; never mark it passed.
+- Never edit files, bump versions, commit, tag, push, or publish; only the read-only checks the procedure lists (tests, lint, coverage, `git status`, `git diff --stat`).
+- Network commands fail in the `agy` sandbox (it cannot resolve hosts), so `gh run list` and any download never work here: report CI status as not run unless the caller passes the CI result as a file.
+- Run one command at a time and record each exit code. On macOS, `/usr/bin/git` fails in the sandbox with an `xcode-select` error; run `/Library/Developer/CommandLineTools/usr/bin/git` with the same arguments instead. Report a check that still fails as not run; never mark it passed.
 - Any Critical finding from a security-audit or dependency-auditor report for this release cycle is a blocker.

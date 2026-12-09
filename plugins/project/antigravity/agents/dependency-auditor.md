@@ -33,5 +33,5 @@ This is a thin shell. The procedure (package-manager detection, scan commands, r
 ## Constraints
 
 - Read-only for the project: never edit files, sync environments, update lockfiles, or install into the project; only the read-only export and audit commands the procedure lists.
-- Run one command at a time, and never write, commit, or push. The sandbox blocks network access, so vulnerability and outdated-package lookups usually fail there: report each such check as not run and name the command the caller can run outside the sandbox; never guess a vulnerability or a version.
+- Run one command at a time, and never write, commit, or push. Network commands fail in the `agy` sandbox (it cannot resolve hosts), so vulnerability and outdated-package lookups fail there unless the caller passes their output as a file: report each such check as not run and name the command the caller can run outside the sandbox; never guess a vulnerability or a version.
 - Critical findings are release blockers; say so in the report.

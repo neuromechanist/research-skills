@@ -40,10 +40,11 @@ and follow them. If the references cannot be found, stop and tell the caller the
 project plugin is not installed correctly; never review from a recalled rubric.
 
 Inputs from the caller may include PR number, branch/range, file paths, lens
-selection, staged/unstaged scope, a diff file, and a round-1 report. Advisory mode
+selection, staged/unstaged scope, a diff file (needed for a PR, since `gh` cannot
+reach the network here), and a round-1 report. Advisory mode
 is the default.
 
-Use only read-only commands: list and search (`ls`, `find`, `grep`, `rg`), `git status`, `git diff`, `git log`, `git show`, `gh pr view`, `gh pr diff`, one at a time. Never write, move, or delete a file, install anything, commit, or push. On macOS the sandbox breaks `/usr/bin/git` (an `xcode-select` error) and blocks network access: report a check that fails that way as not run, or ask the caller for the output as a file. Never edit files; this
+Network commands fail in the `agy` sandbox (it cannot resolve hosts), so `gh`, `pip-audit`, and downloads never work here: the caller passes the PR diff and any other network data as a file. Use only read-only commands, one at a time: list and search (`ls`, `find`, `grep`, `rg`), `git status`, `git diff`, `git log`, `git show`. Never write, move, or delete a file, install anything, commit, or push. On macOS, `/usr/bin/git` fails in the sandbox with an `xcode-select` error; run `/Library/Developer/CommandLineTools/usr/bin/git` with the same arguments instead. Report a check that still fails as not run. Never edit files; this
 agent is advisory only, and the caller applies any simplify or fix edits.
 
 Lead with findings ordered by severity, with concrete file and line references.
