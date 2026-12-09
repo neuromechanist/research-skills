@@ -341,6 +341,39 @@ def test_agy_permission_bypass_appears_only_in_the_worker_escalation_sentence():
     assert not stray, f"--dangerously-skip-permissions outside the worker-escalation sentence: {stray}"
 
 
+ANTIGRAVITY_BULLET = "- **Antigravity (`agy`):**"
+AGY_COMMAND_RE = re.compile(r"`(agy -p [^`]*)`")
+# Modes each skill's headless agy runs use; read-only reviewers and QA agents use plan mode only.
+AGY_DISPATCH_MODES = {
+    "project/pr-review-toolkit": {"plan"},
+    "project/security-audit": {"plan"},
+}
+
+
+def _antigravity_bullet(skill_md: Path) -> str:
+    lines = [line for line in skill_md.read_text().splitlines() if line.startswith(ANTIGRAVITY_BULLET)]
+    assert len(lines) == 1, f"{skill_md.relative_to(ROOT)}: expected one Antigravity dispatch bullet"
+    return lines[0]
+
+
+@pytest.mark.parametrize("skill", sorted(AGY_DISPATCH_MODES))
+def test_antigravity_dispatch_pins_tier_and_mode(skill):
+    plugin, name = skill.split("/")
+    bullet = _antigravity_bullet(PLUGINS_DIR / plugin / "skills" / name / "SKILL.md")
+    commands = AGY_COMMAND_RE.findall(bullet)
+    assert commands, f"{skill}: the Antigravity bullet documents no agy -p command"
+    modes = set()
+    for command in commands:
+        assert re.search(r"--model gemini-4-(?:neon|hydrogen|carbon) --effort (?:low|medium|high|xhigh)\b", command), (
+            f"{skill}: agy -p without a base id and separate effort: {command}"
+        )
+        mode = re.search(r"--mode (plan|accept-edits)\b", command)
+        assert mode, f"{skill}: agy -p without --mode plan or --mode accept-edits: {command}"
+        modes.add(mode.group(1))
+        assert "--settings" in command, f"{skill}: agy -p without an allow-list: {command}"
+    assert modes == AGY_DISPATCH_MODES[skill], f"{skill}: agy -p modes {modes} != {AGY_DISPATCH_MODES[skill]}"
+
+
 def test_retired_tier_names_are_gone():
     retired = re.compile(r"worker-light|worker-hard|intermediate tier|worker tier|worker-tier|Tier: worker\b")
     tracked = subprocess.run(

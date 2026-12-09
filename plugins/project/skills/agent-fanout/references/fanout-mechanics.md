@@ -110,6 +110,26 @@ always as the base id plus a separate effort (`--model gemini-4-neon --effort xh
 `gemini-4-hydrogen` at `high` for straightforward implementation and `medium` for brute-force edits;
 `gemini-4-carbon` at `high` for the opt-in frontier tier.
 
+Plugin installation in `agy` exposes skills only, and its native subagents
+(`invoke_subagent`, custom agents, `/swarm`, `/run-workflow`) take only the
+`inherit`, `flash_lite`, `flash`, and `pro` tiers, which cannot pin a family.
+So:
+
+- **Driver mode in an `agy` session**: the driver (Neon `xhigh`) delegates
+  each tier-exact role as a headless `agy -p` process from its shell,
+  read-only reviewers with `--mode plan` and editors or implementers with
+  `--mode accept-edits`, each with an allow-list naming only the commands its
+  brief needs. Run independent processes in parallel in the background, one
+  evidence directory each, and read every report from its result file.
+- **Cross-platform dispatch**: a Claude Code or Codex lead sends a card to an
+  Antigravity worker with the same headless run, in the card's worktree;
+  `project:manager-loop`'s `platforms.md` reference has the full worker
+  recipe (evidence files, model check, conversation id, fix rounds).
+
+`antigravity-dispatch.md` (next to this file) holds the flags, modes,
+allow-list rules, model check, report schema, follow-up rounds, and the macOS
+`git` caveat.
+
 ## GitHub Copilot CLI
 
 Copilot personal agents live under `~/.copilot/agents/`; project agents live

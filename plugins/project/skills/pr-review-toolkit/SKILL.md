@@ -7,7 +7,7 @@ description: "Review pull requests and recent code changes across specialized le
 
 Portable PR review skill adapted for the project plugin.
 The review lenses track Anthropic's upstream `pr-review-toolkit` plugin (see Attribution);
-this implementation keeps the procedure and rubrics in `references/` so Codex, Claude Code, and Copilot use the same source of truth.
+this implementation keeps the procedure and rubrics in `references/` so Codex, Claude Code, Copilot, and Antigravity use the same source of truth.
 
 ## Review Lenses
 
@@ -35,7 +35,8 @@ A `seam` review never uses the panel on any surface: dispatch one integration-sc
 - **Claude Code:** run `Agent(subagent_type: "project:pr-review-toolkit", ...)` if the bundled agent is available; otherwise follow the fallback branch.
 - **Codex CLI:** invoke the `project-preflight` skill's bundled `<project-plugin-root>/scripts/project-preflight --format json` executable by absolute path first (`<project-plugin-root>` is the parent of the `skills/` directory that contains this skill); plugin helpers are not on `PATH`. When the scope is `all` (default) or the caller requests a pre-merge review, `native_agent_status=available`, and no `single`/`inline` opt-out is present, dispatch the bounded panel in `references/review-panel-protocol.md` through the current native subagent surface. Use `gpt-6.2-sol` at `medium` effort by default, cap the panel at three reviewers, require structured accounting, synthesize and verify findings, and close completed agents. If native subagents are unavailable, or the caller selects a single/inline review, use the existing inline procedure. The copied `agents/templates/pr-review-toolkit.toml` remains an opt-in configured-agent path when the current Codex surface lacks direct native dispatch.
 - **Copilot CLI:** plugin installation exposes this skill and, through `.github/plugin/plugin.json`, the `.agent.md` reviewer in `agents/templates/`. Invoke that configured agent when the current Copilot surface supports custom agents. If running outside a plugin install, copy `agents/templates/pr-review-toolkit.agent.md` to `.github/agents/` or `~/.copilot/agents/`. If no custom agent is available, use the fallback branch.
-- **Fallback:** run the review inline in the current context after reading both reference files. This is the portable default path when preflight reports no native subagents or the caller opts out.
+- **Antigravity (`agy`):** plugin installation exposes this skill but not the reviewer agent, so dispatch a headless read-only reviewer from the repository: `agy -p "<brief>" --model gemini-4-neon --effort medium --mode plan --settings '{"permissions":{"allow":["read_file(<skill dir>)","command(git diff)","command(git log)","command(git show)","command(gh pr view)","command(gh pr diff)"]}}' --output-format stream-json`, where `<skill dir>` is this skill's absolute directory and the brief names the scope, the lenses, and the files to read first (`references/review-procedure.md` and `references/review-rubrics.md`, plus `references/seam-review.md` for lens `seam`). Dispatch one reviewer by default; run a panel only when the caller asks, at most three reviewers grouped as in `references/review-panel-protocol.md`. `project:agent-fanout`'s `antigravity-dispatch.md` reference covers the model check, the conversation id, and the signs of a failed run.
+- **Fallback:** run the review inline in the current context after reading both reference files. This is the portable default path when preflight reports no native subagents or the caller opts out, and inside an interactive `agy` session that does not run a headless reviewer.
 
 ## Inputs To Collect
 
