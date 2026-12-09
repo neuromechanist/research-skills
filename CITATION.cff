@@ -18,8 +18,8 @@ authors:
       ror: "https://ror.org/01bt2qm76"
 repository-code: "https://github.com/neuromechanist/research-skills"
 license: BSD-3-Clause
-version: 0.16.24
-date-released: "2026-12-02"
+version: 0.17.0
+date-released: "2026-12-09"
 keywords:
   - claude-code
   - codex
