@@ -402,6 +402,10 @@ AGY_PLAN_READ_ONLY_RE = re.compile(
 )
 AGY_BRIEF_RULE = "run only the listed commands"
 AGY_FAILURE_RULE = "a non-empty `denied_actions` in the result is a failed run"
+AGY_HOOK_FAILURE_RULE = (
+    "a `step_update` event with state `ERROR` whose message starts with `tool call denied by pre-tool hook` "
+    "is also a failed run (hook denials never appear in `denied_actions`)"
+)
 
 
 def _agy_allow_list(command: str) -> list[str]:
@@ -442,6 +446,7 @@ def test_antigravity_dispatch_pins_tier_mode_and_read_only_rules(skill):
     assert modes == AGY_DISPATCH_MODES[skill], f"{skill}: agy -p modes {modes} != {AGY_DISPATCH_MODES[skill]}"
     assert AGY_BRIEF_RULE in bullet, f"{skill}: the brief must say to {AGY_BRIEF_RULE!r}"
     assert AGY_FAILURE_RULE in bullet, f"{skill}: the bullet must say how to recognize a failed run"
+    assert AGY_HOOK_FAILURE_RULE in bullet, f"{skill}: the bullet must say a pre-tool hook denial is a failed run"
 
 
 def test_antigravity_shared_reference_and_worker_recipe():
