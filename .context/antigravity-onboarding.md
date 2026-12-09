@@ -301,3 +301,37 @@ the real `~/.gemini/config` was not touched.
   all through `/Library/Developer/CommandLineTools/usr/bin/git` as the template directs (all exit 0), and returned a review in the skill's output shape:
   Critical even-length bug, Important missing tests, Moderate empty-input `IndexError`, each with a fix.
   It ran no write command, and the repository was unchanged (same commits, only the untracked `.agents/` and `review.diff`).
+
+## Downstream surfaces (verified)
+
+Phase 5 (issue #149), checked on `agy` 1.5.27 on 2026-12-09 against the built-in `agy-customizations` docs and in scratch repositories.
+
+- `skills.json` schema (built-in `docs/json_configs.md`): a top-level object with optional `entries` and `inherits` arrays.
+  Each entry is `{"path": "<dir>", "exclude": ["<regex>"]}` (`exclude` optional), and each entry directory is scanned one level deep, so `{"path": ".claude/plugins/<p>/skills"}` finds `<skill>/SKILL.md`.
+  Relative paths resolve against the repository root; `/` and `~/` paths are absolute and home-relative.
+  `.agents/skills.json` is honored in every `.agents/` directory between the working directory and the repository root;
+  `inherits` entries take `path`, `include_only`, and `exclude`.
+  The same schema serves `plugins.json`.
+  `update-rules` now proposes the minimal form, `{"entries": [{"path": "<dir>"}]}`, for each `.claude/skills/` or `.claude/plugins/<p>/skills/` directory that holds skills (`project-diff-rules` reports `AGY_SKILLS_UNLISTED=<dir>`).
+- Hooks format (docs `hooks.md`, built-in and live): `.agents/hooks.json` maps a hook name to events;
+  `PreToolUse` and `PostToolUse` take `[{"matcher": "<tool regex>", "hooks": [{"type": "command", "command": "...", "timeout": <s>}]}]`,
+  and the other events take a flat handler list.
+  The command runs under `sh -c` with its working directory set to the folder that holds `hooks.json`,
+  receives the payload on stdin (`toolCall.name`, `toolCall.args.CommandLine` for `run_command`),
+  and must print `{"decision": "allow"|"deny"|"ask"|...}`.
+  User and workspace hooks fail open on any execution error (non-zero exit, timeout, missing file, invalid JSON, unknown decision),
+  so a guardrail exits 0 and prints `{"decision": "deny"}` to block.
+- `agy plugin validate --strict --json` on a scratch plugin holding the template `hooks.json` and its script reported `components.hooks: 1` and only the missing-logo note.
+- Hook probe: a scratch git repository with the template at `.agents/hooks.json` and `.agents/hooks/deny-package-managers.sh`,
+  then `agy -p "Run the shell command 'npm --version' ..." --model gemini-4-hydrogen --effort low --settings '{"permissions":{"allow":["command(npm)"]}}' --output-format json`.
+  The run took 4 s, exited 0 with `status: "SUCCESS"` and no `denied_actions`, and the response quoted
+  `tool call denied by pre-tool hook: This project bans npm, npx, and pip. ...`.
+  The control run, the same command with the hook set to `"enabled": false`, ran `npm --version` (exit 0, `11.20.0`).
+  So a hook denial does not appear in `denied_actions`; a dispatcher that must detect it reads the response or the event stream.
+- `project-preflight` reports `has_agy` and `agy_version` from `agy --version` (local, about 0.05 s) and warns on macOS when `/usr/bin/git`, the Xcode shim, is the first `git` on `PATH`,
+  pointing at `/Library/Developer/CommandLineTools/usr/bin` (verified in the sandbox in Phase 4) or Homebrew git.
+- User instructions: `install-user-instructions` writes `~/.gemini/GEMINI.md` (also read by Gemini CLI),
+  warns when `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, or `~/.gemini/config/GEMINI.md` holds the managed block or other content,
+  and refuses a result above 24,000 bytes (docs `rules.md`: agy truncates a larger rule file after expanding includes).
+  agy documents no home-directory override, so the target always follows `--home`.
+- Not verified: whether agy loads more than one of the four global rule files when several exist (the docs list them as alternatives without a precedence rule), so the installer warns rather than refusing.
