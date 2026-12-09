@@ -411,21 +411,20 @@ def _check_agy_command(label: str, command: str) -> str:
 
 
 @pytest.mark.parametrize("skill", sorted(AGY_DISPATCH_MODES))
-def test_antigravity_dispatch_pins_tier_and_mode(skill):
+def test_antigravity_dispatch_pins_tier_mode_and_read_only_rules(skill):
     plugin, name = skill.split("/")
     bullet = _antigravity_bullet(PLUGINS_DIR / plugin / "skills" / name / "SKILL.md")
     commands = AGY_COMMAND_RE.findall(bullet)
     assert commands, f"{skill}: the Antigravity bullet documents no agy -p command"
     modes = set()
     for command in commands:
-        assert re.search(r"--model gemini-4-(?:neon|hydrogen|carbon) --effort (?:low|medium|high|xhigh)\b", command), (
-            f"{skill}: agy -p without a base id and separate effort: {command}"
+        assert "--model gemini-4-neon --effort medium " in command, (
+            f"{skill}: reviewer, QA, and collector runs use Neon at medium effort: {command}"
         )
-        mode = re.search(r"--mode (plan|accept-edits)\b", command)
-        assert mode, f"{skill}: agy -p without --mode plan or --mode accept-edits: {command}"
-        modes.add(mode.group(1))
-        assert "--settings" in command, f"{skill}: agy -p without an allow-list: {command}"
+        modes.add(_check_agy_command(skill, command))
     assert modes == AGY_DISPATCH_MODES[skill], f"{skill}: agy -p modes {modes} != {AGY_DISPATCH_MODES[skill]}"
+    assert AGY_BRIEF_RULE in bullet, f"{skill}: the brief must say to {AGY_BRIEF_RULE!r}"
+    assert AGY_FAILURE_RULE in bullet, f"{skill}: the bullet must say how to recognize a failed run"
 
 
 def test_antigravity_shared_reference_and_worker_recipe():
@@ -440,6 +439,11 @@ def test_antigravity_shared_reference_and_worker_recipe():
     block = block[block.index("```bash") : block.index("```", block.index("```bash") + 3)]
     assert _check_agy_command("platforms.md Antigravity worker", block.replace("\\\n", " ")) == "accept-edits"
     assert "jq -e '(.denied_actions // []) | length == 0'" in block
+
+
+def test_no_doc_claims_plan_mode_alone_keeps_a_run_read_only():
+    stale = [str(path.relative_to(ROOT)) for path in _tracked_docs() if "Plan mode is what keeps" in path.read_text()]
+    assert not stale, f"plan mode does not sandbox allow-listed commands; reword: {stale}"
 
 
 def test_retired_tier_names_are_gone():
