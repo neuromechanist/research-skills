@@ -347,7 +347,27 @@ AGY_COMMAND_RE = re.compile(r"`(agy -p [^`]*)`")
 AGY_DISPATCH_MODES = {
     "project/pr-review-toolkit": {"plan"},
     "project/security-audit": {"plan"},
+    "grant/grant-review": {"plan"},
+    "grant/grant-figure-qa": {"plan"},
+    "manuscript/paper-review": {"plan"},
+    "manuscript/humanizer": {"plan", "accept-edits"},
+    "manuscript/lit-review": {"accept-edits"},
+    "figures/figure-qa": {"plan"},
 }
+
+
+def test_every_copilot_dispatch_has_an_antigravity_dispatch():
+    """A skill that dispatches a Copilot agent also says how to run it headless on Antigravity."""
+    with_copilot = {
+        f"{skill.parent.parent.parent.name}/{skill.parent.name}"
+        for skill in PLUGINS_DIR.glob("*/skills/*/SKILL.md")
+        if any(line.startswith("- **Copilot CLI:**") for line in skill.read_text().splitlines())
+    }
+    assert with_copilot, "expected skills with a Copilot dispatch bullet"
+    assert with_copilot == set(AGY_DISPATCH_MODES), (
+        f"Copilot dispatch without a pinned Antigravity dispatch: {sorted(with_copilot - set(AGY_DISPATCH_MODES))}; "
+        f"stale entries: {sorted(set(AGY_DISPATCH_MODES) - with_copilot)}"
+    )
 
 
 def _antigravity_bullet(skill_md: Path) -> str:
