@@ -81,7 +81,7 @@ Skills auto-trigger on user intent (described per-plugin below). Slash commands 
 | **opencite** | 0.3.2 | Literature search, citation management, PDF retrieval | `opencite` | -- |
 | **figures** | 0.14.0 | Publication-quality figures plugin (eight skills + QA agent; explicit Atlas Cloud icon backend) | `scientific-figure`, `figure-bible`, `transparent-icons`, `svg-figure`, `svg-primitives`, `ai-full-figure`, `plot-styling`, `figure-qa` | -- |
 | **presentation** | 0.2.4 | Interactive Reveal.js presentations from JSON | `presentation-builder` | -- |
-| **neuroinformatics** | 0.3.0 | BIDS conversion/validation, HED annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design` | -- |
+| **neuroinformatics** | 0.3.0 | BIDS conversion/validation, HED annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design`, `hed-annotation` | -- |
 | **ml-training** | 0.1.0 | Cloud GPU provisioning: prebaked images, pod lifecycle scripts, GPU selection, cost control | `runpod` | -- |
 
 ## Research Plugins
@@ -149,12 +149,14 @@ Neuroscience data standards, experiment design, and dataset validation:
 
 - **BIDS conversion** -- convert EEG, EMG, and other modalities to Brain Imaging Data Structure (BIDS) format with proper file naming, JSON sidecars, and metadata
 - **Experiment design** -- scaffold PsychoPy experiments with stimulus presentation, Lab Streaming Layer (LSL) marker integration, and BIDS-compatible output
+- **HED annotation** -- validate Hierarchical Event Descriptors (HED) strings and look up schema tags, including SCORE, LANG, and MOUSE library tags, through the public HED engine at `https://hedtools.org/hed-lsp/v1`; nothing to install, network access required
 - **BIDS validator agent** -- autonomously validate datasets, diagnose errors, and apply fixes. Claude has the bundled agent shell, Codex has an agent template, and Copilot exposes the `.agent.md` template through the native plugin manifest.
 
 ```
 "Convert ./raw-data to BIDS format, modality EEG, task rest"
 "Validate the BIDS dataset at ./bids-dataset"
 "Design a visual oddball ERP paradigm with 2 conditions"
+"Validate the HED column of events.tsv"
 ```
 
 ## Development Plugins

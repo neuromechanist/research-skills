@@ -1154,3 +1154,36 @@ def test_antigravity_template_path_check_catches_a_renamed_reference():
     assert "review-procedur.md" in missing
     assert "~/.gemini/config/plugins/project/skills/pr-review-tools/references/" in missing
     assert "plugins/project/skills/pr-review-tools/references/" in missing
+
+
+def test_hed_annotation_skill_contract():
+    """The HED skill reads the served schemas, respects limits, and states its gaps."""
+    hed = PLUGINS_DIR / "neuroinformatics" / "skills" / "hed-annotation"
+    skill = (hed / "SKILL.md").read_text()
+    api = (hed / "references" / "hed-api.md").read_text()
+
+    for endpoint in ("/v1/health", "/v1/schemas", "/v1/validate", "/v1/suggest"):
+        assert endpoint in skill and endpoint in api, endpoint
+    assert "at most 100 strings" in skill
+    assert "at most 50 queries" in skill
+    assert "Retry-After" in skill and "retry once" in skill
+    assert "UNKNOWN_SCHEMA" in skill and "details.allowed" in skill
+    assert "stop and tell the user" in skill
+    assert "Definitions" in skill and "placeholders" in skill
+    # Suggestions are candidates; only validated strings are results.
+    assert "Every tag you report appeared in a string that `/v1/validate` accepted" in skill
+    assert "A suggestion is never a result until it is validated" in skill
+    # Privacy: say where strings go, and ask before sending confidential text.
+    assert "HED strings and queries are sent to `hedtools.org`" in skill
+    assert "Ask the user before sending anything identifying or confidential" in skill
+    assert "PLACEHOLDER_INVALID" in api and "PLACEHOLDER_INVALID" in skill
+    # Versions come from /v1/schemas; the skill itself never names one.
+    body = FRONTMATTER.sub("", skill)
+    assert not re.search(r"\b\d+\.\d+\.\d+\b", body), "SKILL.md hard-codes a schema version"
+    assert "references/hed-api.md" in skill
+
+
+def test_experiment_design_hed_example_has_no_invalid_key_tag():
+    """`Key/Left` is not a HED tag; the public engine rejects it with TAG_INVALID."""
+    skill = (PLUGINS_DIR / "neuroinformatics" / "skills" / "experiment-design" / "SKILL.md").read_text()
+    assert "Key/Left" not in skill
