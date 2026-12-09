@@ -251,6 +251,9 @@ if has_command "agy"; then
     # pipe, so a hung child that holds the output open cannot block preflight.
     agy_version_file="$(mktemp "${TMPDIR:-/tmp}/project-preflight-agy.XXXXXX" 2>/dev/null || true)"
     if [ -n "$agy_version_file" ]; then
+        trap 'rm -f "$agy_version_file"' EXIT
+        trap 'rm -f "$agy_version_file"; exit 130' INT
+        trap 'rm -f "$agy_version_file"; exit 143' TERM
         agy --version >"$agy_version_file" 2>/dev/null </dev/null &
         agy_pid=$!
         agy_polls=0
@@ -259,8 +262,10 @@ if has_command "agy"; then
             agy_polls=$((agy_polls + 1))
         done
         if kill -0 "$agy_pid" 2>/dev/null; then
-            kill "$agy_pid" 2>/dev/null || true
-            wait "$agy_pid" 2>/dev/null || true
+            # Hung: kill its children (pkill, where present) and then it, and
+            # do not wait for it; the version stays unknown.
+            pkill -9 -P "$agy_pid" 2>/dev/null || true
+            kill -9 "$agy_pid" 2>/dev/null || true
         else
             wait "$agy_pid" 2>/dev/null || true
             agy_version="$(head -n 1 "$agy_version_file" | tr -d '[:space:]')"

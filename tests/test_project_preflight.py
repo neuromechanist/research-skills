@@ -211,12 +211,15 @@ def test_git_ahead_of_shim_clears_the_warning(tmp_path: Path):
     assert data["agy_git_warning"] == ""
 
 
+@pytest.mark.skipif(shutil.which("pgrep") is None, reason="pgrep is not installed")
 def test_hung_agy_version_is_bounded_and_unknown(tmp_path: Path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     agy = bin_dir / "agy"
-    agy.write_text("#!/bin/sh\nsleep 30\necho 1.0.0\n")
+    agy.write_text("#!/bin/sh\nsleep 31.7\necho 1.0.0\n")
     agy.chmod(0o755)
+    tmp_dir = tmp_path / "tmpdir"
+    tmp_dir.mkdir()
 
     started = time.monotonic()
     data = _data(
@@ -224,6 +227,7 @@ def test_hung_agy_version_is_bounded_and_unknown(tmp_path: Path):
             _repo(tmp_path),
             PATH=f"{bin_dir}:/usr/bin:/bin",
             PROJECT_PREFLIGHT_OS="Linux",
+            TMPDIR=str(tmp_dir),
         )
     )
     elapsed = time.monotonic() - started
@@ -231,3 +235,13 @@ def test_hung_agy_version_is_bounded_and_unknown(tmp_path: Path):
     assert data["has_agy"] is True
     assert data["agy_version"] == "unknown"
     assert elapsed < 10
+    assert list(tmp_dir.glob("project-preflight-agy.*")) == []
+    for pattern in (f"{bin_dir}/agy", "sleep 31.7"):
+        for _ in range(20):
+            alive = subprocess.run(
+                ["pgrep", "-f", pattern], capture_output=True, text=True, check=False
+            ).stdout.strip()
+            if not alive:
+                break
+            time.sleep(0.05)
+        assert alive == "", f"left running: {pattern}"
