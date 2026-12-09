@@ -290,5 +290,14 @@ the real `~/.gemini/config` was not touched.
   after `--scope project` into a scratch repository, a headless run listed all 11 custom subagents next to `self`, `research`, and `image-generator`.
 - `agy plugin validate --strict --json` on a scratch native plugin holding the 11 templates (with and without the ownership marker)
   reported `components.agents: 11` and only a missing-logo note; the same plugin with the Claude agent files reported an error per agent ("The loader skips this agent").
-- End to end: the installed `pr-review-toolkit` agent, invoked through `invoke_subagent` on a diff file that adds a `median` with an even-length bug and no empty-input check,
+- End to end, superseded (it ran the earlier `read_file`-only template): the installed `pr-review-toolkit` agent, invoked through `invoke_subagent` on a diff file that adds a `median` with an even-length bug and no empty-input check,
   read the skill's references, found both planted defects plus the missing tests, and stated that it had no shell, list, or search tool; the repository was unchanged.
+- End to end, current template (PR #156 round 1, 2026-12-09): `project-install-agy-agents --scope project --source plugins/project/antigravity/agents` put the four project agents
+  into a scratch repository's `.agents/agents/` (`pr-review-toolkit` with `read_file`, `run_command`, `send_message`, `commandExecutionPolicy: sandbox`).
+  The repository had a `feature` branch adding the same planted `median`, and the diff was also passed as `review.diff`.
+  A headless parent run (`--model gemini-4-hydrogen --effort low --add-dir <installed references dir> --output-format stream-json`, `init.model` `gemini-4-hydrogen`)
+  invoked the agent through `invoke_subagent`; it ran 74 s, exited 0, and the result had no `denied_actions` and an empty stderr.
+  The agent read the skill's references, ran `ls -la`, `find -maxdepth 3`, and `git status --short`, `diff main...HEAD`, `log`, `diff --check main...HEAD`, and `diff --stat main...HEAD`,
+  all through `/Library/Developer/CommandLineTools/usr/bin/git` as the template directs (all exit 0), and returned a review in the skill's output shape:
+  Critical even-length bug, Important missing tests, Moderate empty-input `IndexError`, each with a fix.
+  It ran no write command, and the repository was unchanged (same commits, only the untracked `.agents/` and `review.diff`).
