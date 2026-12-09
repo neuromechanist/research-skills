@@ -36,6 +36,26 @@ apply.
   `agents` component path. Copilot custom-agent files are `.agent.md`; for this
   repo, use `agents/templates/` as the plugin `agents` path when a plugin ships
   Copilot agent templates.
+- Antigravity (`agy`) plugin installation converts the Claude plugin and copies
+  the whole plugin directory, but its loader skips the Claude agents
+  (`tools` is a comma string and `model: opus` is not a tier).
+  Native Antigravity agent templates belong in `antigravity/agents/<name>.md`,
+  never under `agents/`, which Claude Code scans recursively.
+  Every Claude agent in `agents/*.md` has a matching template, with
+  `subagent: true`, `mainAgent: false`, a `model` tier (`inherit`,
+  `flash_lite`, `flash`, or `pro`; tiers cannot pin a family or an effort),
+  and a `tools` list of custom-agent capability names (`read_file`,
+  `edit_file`, `write_file`, `run_command`, `send_message`).
+  Reviewers, QA agents, and auditors get `read_file`, `run_command`, and
+  `send_message` with `commandExecutionPolicy: sandbox`, never `edit_file` or
+  `write_file`, matching the Claude agents that hold Bash.
+  The sandbox blocks the network but not file writes, so they are read-only by
+  instruction only; enforced read-only review is the headless recipe (plan mode
+  plus an allow-list).
+  The project plugin's `scripts/project-install-agy-agents` copies the
+  templates into `~/.gemini/config/agents/` or `.agents/agents/` with an
+  ownership marker; exact family and effort work keeps the headless `agy -p`
+  recipe in `agent-fanout/references/antigravity-dispatch.md`.
 
 ### Cross-skill invocation
 

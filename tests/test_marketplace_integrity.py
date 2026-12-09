@@ -975,3 +975,173 @@ def test_project_plugin_root_placeholder_is_defined_where_used():
         and "parent of the `skills/` directory" not in p.read_text()
     ]
     assert undefined == []
+
+
+# Antigravity custom-agent capability names verified on agy 1.5.27
+# (.context/antigravity-onboarding.md, "Native agents"). An unknown name stops
+# the agent before it starts, and the init-event names list_dir, grep_search,
+# and find_by_name grant nothing, so templates use only these (manage_task is
+# implied by run_command).
+AGY_AGENT_TOOLS = {"read_file", "edit_file", "write_file", "run_command", "manage_task", "send_message"}
+AGY_AGENT_TIERS = {"inherit", "flash_lite", "flash", "pro"}
+AGY_BUILTIN_AGENTS = {"self", "browser", "research", "deepagent", "review-agent"}
+# Reviewers, QA agents, and auditors: read-only by instruction, like the Claude
+# agents that hold Bash. They may run commands in the sandbox but hold no edit tool.
+AGY_READ_ONLY_AGENTS = {
+    "pr-review-toolkit",
+    "security-audit",
+    "grant-review",
+    "grant-figure-qa",
+    "paper-review",
+    "figure-qa",
+    "dependency-auditor",
+    "release-prep",
+}
+AGY_READ_ONLY_TOOLS = {"read_file", "run_command", "manage_task", "send_message"}
+AGY_INSTALLER = PLUGINS_DIR / "project" / "scripts" / "project-install-agy-agents"
+
+
+def _agy_agent_templates() -> list[Path]:
+    return sorted(PLUGINS_DIR.glob("*/antigravity/agents/*.md"))
+
+
+def test_every_claude_agent_has_an_antigravity_template():
+    claude = {
+        f"{agent.parents[1].name}/{agent.stem}" for agent in PLUGINS_DIR.glob("*/agents/*.md")
+    }
+    native = {f"{t.parents[2].name}/{t.stem}" for t in _agy_agent_templates()}
+    assert claude, "expected Claude agents under plugins/*/agents/"
+    assert claude == native, (
+        f"missing Antigravity templates: {sorted(claude - native)}; "
+        f"templates without a Claude agent: {sorted(native - claude)}"
+    )
+    assert not list(PLUGINS_DIR.glob("*/agents/**/antigravity")), (
+        "Antigravity templates must not live under agents/, which Claude Code scans"
+    )
+
+
+@pytest.mark.parametrize("template", _agy_agent_templates(), ids=lambda p: f"{p.parents[2].name}/{p.stem}")
+def test_antigravity_agent_template_frontmatter(template: Path):
+    import yaml
+
+    rel = template.relative_to(ROOT)
+    match = FRONTMATTER.match(template.read_text())
+    assert match, f"{rel}: missing YAML frontmatter"
+    meta = yaml.safe_load(match.group("body"))
+    assert meta["name"] == template.stem, f"{rel}: name {meta['name']!r} must equal the file name"
+    assert meta["name"] not in AGY_BUILTIN_AGENTS, f"{rel}: name clashes with a built-in agy agent"
+    assert isinstance(meta.get("description"), str) and meta["description"].strip(), f"{rel}: empty description"
+    assert meta.get("subagent") is True, f"{rel}: subagent must be true"
+    assert meta.get("mainAgent") is False, f"{rel}: mainAgent must be false"
+    assert meta.get("model") in AGY_AGENT_TIERS, f"{rel}: model {meta.get('model')!r} is not an agy tier"
+    assert "effort" not in meta, f"{rel}: agy ignores effort; tiers cannot pin it"
+    tools = meta.get("tools")
+    assert isinstance(tools, list) and tools, f"{rel}: tools must be a non-empty YAML list"
+    assert set(tools) <= AGY_AGENT_TOOLS, f"{rel}: unknown tool names {sorted(set(tools) - AGY_AGENT_TOOLS)}"
+    assert "read_file" in tools and "send_message" in tools, f"{rel}: needs read_file and send_message"
+    if "run_command" in tools:
+        assert meta.get("commandExecutionPolicy") == "sandbox", f"{rel}: run_command needs the sandbox policy"
+    if meta["name"] in AGY_READ_ONLY_AGENTS:
+        assert set(tools) <= AGY_READ_ONLY_TOOLS, f"{rel}: read-only agent has edit or write tools"
+
+
+def test_antigravity_read_only_set_matches_templates():
+    names = {t.stem for t in _agy_agent_templates()}
+    assert AGY_READ_ONLY_AGENTS <= names
+
+
+def test_agy_agent_installer_is_executable_and_documented():
+    assert AGY_INSTALLER.stat().st_mode & stat.S_IXUSR, "project-install-agy-agents is not executable"
+    dispatch = (PLUGINS_DIR / "project/skills/agent-fanout/references/antigravity-dispatch.md").read_text()
+    assert "## Native agents" in dispatch and "project-install-agy-agents" in dispatch
+    rules = (ROOT / ".rules/cross-agent-compatibility.md").read_text()
+    assert "antigravity/agents/" in rules and "project-install-agy-agents" in rules
+
+
+def test_antigravity_bullets_offer_native_agents_without_replacing_headless_runs():
+    """Every skill whose plugin ships native agents mentions the opt-in installer and the tier limit."""
+    plugins_with_templates = {t.parents[2].name for t in _agy_agent_templates()}
+    checked = 0
+    for skill in PLUGINS_DIR.glob("*/skills/*/SKILL.md"):
+        plugin = skill.parents[2].name
+        if plugin not in plugins_with_templates or not any(
+            line.startswith(ANTIGRAVITY_BULLET) for line in skill.read_text().splitlines()
+        ):
+            continue
+        bullet = _antigravity_bullet(skill)
+        if "agy -p" not in bullet:
+            continue
+        rel = skill.relative_to(ROOT)
+        assert "project-install-agy-agents" in bullet, f"{rel}: Antigravity bullet omits the native-agent installer"
+        assert "(`pro`)" in bullet and "headless recipe" in bullet, f"{rel}: bullet must keep exact-tier work headless"
+        checked += 1
+    assert checked >= 8, f"expected at least 8 Antigravity dispatch bullets, checked {checked}"
+
+
+AGY_INSTALLED_PLUGINS = "~/.gemini/config/plugins/"
+BACKTICKED = re.compile(r"`([^`\s]+)`")
+
+
+def _missing_template_paths(plugin: str, body: str) -> list[str]:
+    """Paths and reference names a native template body names that do not exist in the repo.
+
+    `~/.gemini/config/plugins/<p>/...` maps to `plugins/<p>/...`; other relative paths
+    with a slash are plugin-relative; a bare `*.md` (or `references/<x>.md`) must be in
+    one of the `references/` directories the body names.
+    """
+    missing: list[str] = []
+    reference_dirs: list[Path] = []
+    bare: list[str] = []
+    for token in sorted(set(BACKTICKED.findall(body))):
+        if token.startswith(("/", "<")) or token == "references/":
+            continue
+        if token.startswith("references/") and token.endswith(".md"):
+            bare.append(token.removeprefix("references/"))
+            continue
+        if "/" not in token:
+            if token.endswith(".md"):
+                bare.append(token)
+            continue
+        if token.startswith(AGY_INSTALLED_PLUGINS):
+            path = ROOT / "plugins" / token.removeprefix(AGY_INSTALLED_PLUGINS)
+        elif token.startswith("plugins/"):
+            path = ROOT / token
+        else:
+            path = PLUGINS_DIR / plugin / token
+        if not path.exists():
+            missing.append(token)
+        elif path.is_dir() and path.name == "references":
+            reference_dirs.append(path)
+    for name in bare:
+        if not any((d / name).is_file() for d in reference_dirs):
+            missing.append(name)
+    return missing
+
+
+def _template_body(template: Path) -> str:
+    text = template.read_text()
+    match = FRONTMATTER.match(text)
+    assert match, f"{template.relative_to(ROOT)}: missing YAML frontmatter"
+    return text[match.end() :]
+
+
+@pytest.mark.parametrize("template", _agy_agent_templates(), ids=lambda p: f"{p.parents[2].name}/{p.stem}")
+def test_antigravity_template_paths_exist(template: Path):
+    missing = _missing_template_paths(template.parents[2].name, _template_body(template))
+    assert not missing, f"{template.relative_to(ROOT)} names paths that do not exist: {missing}"
+
+
+def test_antigravity_template_path_check_catches_a_renamed_reference():
+    template = PLUGINS_DIR / "project" / "antigravity" / "agents" / "pr-review-toolkit.md"
+    body = _template_body(template)
+    assert "`review-procedure.md`" in body
+    assert "`~/.gemini/config/plugins/project/skills/pr-review-toolkit/references/`" in body
+    renamed = body.replace("`review-procedure.md`", "`review-procedur.md`")
+    assert _missing_template_paths("project", renamed) == ["review-procedur.md"]
+    mutated = renamed.replace(
+        "plugins/project/skills/pr-review-toolkit/references/", "plugins/project/skills/pr-review-tools/references/"
+    )
+    missing = _missing_template_paths("project", mutated)
+    assert "review-procedur.md" in missing
+    assert "~/.gemini/config/plugins/project/skills/pr-review-tools/references/" in missing
+    assert "plugins/project/skills/pr-review-tools/references/" in missing

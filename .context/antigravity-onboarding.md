@@ -93,7 +93,8 @@ so native Antigravity agents cannot share `agents/` without showing up in Claude
 
 Tool names: the validator accepts unknown tool names such as `Bash`,
 while the docs warn that an unmapped tool name can hang the subagent.
-Native names: `read_file`, `edit_file`, `write_file`, `run_command`, `manage_task`, `search_web`, `send_message`.
+Custom-agent names (verified, see "Native agents (verified)"): `read_file`, `edit_file`, `write_file`, `run_command`, `send_message`;
+`manage_task` is added automatically, and `search_web` is available but unused here.
 
 ## LSP
 
@@ -232,3 +233,71 @@ and the "Antigravity worker" section of `plugins/project/skills/manager-loop/ref
   It read both references and `AGENTS.md`, then ran `git status`, `git diff main...HEAD`, `ls`, and `git log`.
   The result had no `denied_actions` and a 2,450-character review in the skill's output shape,
   which found both planted defects and cited the `AGENTS.md` rule; stderr was empty and the repository was unchanged.
+
+## Native agents (verified)
+
+Phase 4 (issue #148), verified on `agy` 1.5.27 on 2026-12-09 in scratch repositories and throwaway `HOME` directories;
+the real `~/.gemini/config` was not touched.
+
+- Main-agent tools (the `init` event of `agy -p "say ok" --model gemini-4-hydrogen --effort low --output-format stream-json`):
+  `ask_custom_permission`, `ask_permission`, `ask_question`, `browser_click_element`, `browser_drag_pixel_to_pixel`, `browser_get_dom`,
+  `browser_get_network_request`, `browser_input`, `browser_list_network_requests`, `browser_mouse_down`, `browser_mouse_up`,
+  `browser_move_mouse`, `browser_press_key`, `browser_refresh_page`, `browser_resize_window`, `browser_scroll`, `browser_scroll_dom`,
+  `browser_select_option`, `browser_subagent`, `call_mcp_tool`, `capture_browser_console_logs`, `capture_browser_screenshot`,
+  `click_browser_pixel`, `command_status`, `define_subagent`, `delete_knowledge`, `execute_browser_javascript`, `find_by_name`,
+  `finish`, `generate_image`, `grep_search`, `invoke_subagent`, `list_browser_pages`, `list_dir`, `list_permissions`,
+  `list_plugin_accounts`, `list_resources`, `manage_inbox`, `manage_subagents`, `manage_task`, `multi_replace_file_content`,
+  `notebook_edit`, `notebook_execution`, `open_browser_url`, `read_browser_page`, `read_resource`, `read_url_content`,
+  `replace_file_content`, `run_command`, `run_workflow`, `schedule`, `search_marketplace`, `search_web`, `sed_file`,
+  `send_command_input`, `send_message`, `view_file`, `wait`, `wait_5_seconds`, `write_to_file`.
+- A custom agent's `tools` take capability names, not these: the built-in migration skill maps Claude `Read`/`Glob`/`Grep` to `read_file`,
+  `Edit` to `edit_file`, `Write` to `write_file`, and `Bash` to `run_command` plus `manage_task`.
+  Probe agents invoked through `invoke_subagent` reported their own tools:
+  `[view_file, list_dir, grep_search, find_by_name, send_message]` gave `read_file`, `manage_task`, `send_message`,
+  and the agent could not list a directory or search;
+  `[read_file, send_message]` gave the same set;
+  `[view_file, ..., replace_file_content, multi_replace_file_content, write_to_file, run_command, send_message]` gave
+  `run_command`, `manage_task`, `read_file`, `write_file`, `edit_file`, `send_message`, and it wrote a file and ran `ls`;
+  no `tools` key gave `read_file`, `generate_image`, `search_web`, `manage_task`, `schedule`, `send_message`.
+  So `view_file`, `replace_file_content`, and `write_to_file` alias the capabilities, `list_dir`, `grep_search`, and `find_by_name` grant nothing,
+  and a custom agent without `run_command` cannot list or search: it reads only paths it is given.
+- An unknown name (`list_directory`, `search_directory`, `find_file`) did not hang:
+  the subagent failed to start with `unknown component: tool "<name>" not found in registry`.
+- The templates therefore use `read_file`, `edit_file`, `write_file`, `run_command`, and `send_message` only.
+  This deviates from the plan's "names from the init event" rule, because the init names are main-agent tools.
+- Terminal sandbox, measured with a probe subagent (`read_file`, `run_command`, `send_message`, `commandExecutionPolicy: sandbox`)
+  inside a headless Hydrogen `low` parent run with no allow-list, in a scratch repository.
+  A throwaway `HOME` cannot authenticate (`authentication required`), so these runs used the real login with a workspace agent in `.agents/agents/`; `~/.gemini/config` was not touched.
+  - `ls`: succeeded.
+  - `git diff` (`/usr/bin/git`): failed, exit 1, with the Xcode shim's `xcode-select: unable to read data link` error;
+    `/Library/Developer/CommandLineTools/usr/bin/git diff` succeeded and printed the diff.
+  - `touch probe.txt` in the workspace: succeeded (file created); `rm probe.txt` in the workspace also succeeded.
+  - `touch` in a scratch directory outside the workspace and `touch /tmp/probe-outside-agy.txt`: both succeeded (files created).
+  - `git ls-remote https://github.com/octocat/Hello-World HEAD`: failed through the shim; through the Command Line Tools git it failed with exit 128, `Could not resolve host: github.com`.
+    `curl https://github.com` failed with exit 6, `Could not resolve host`.
+  - So the sandbox blocks the network but not file writes, inside or outside the workspace.
+- Lead decision (2026-12-09): reviewers, QA agents, and auditors (pr-review-toolkit, security-audit, grant-review, grant-figure-qa, paper-review, figure-qa, dependency-auditor, release-prep)
+  get `run_command` with `commandExecutionPolicy: sandbox` and no edit tools, for parity with the Claude agents that hold Bash.
+  Given the measurement, they are read-only by instruction only; enforced read-only, exact-tier review stays on the headless recipe (plan mode plus an allow-list).
+  Network-bound checks (`pip-audit`, `gh run list`, `uv run --with` downloads, `opencite`) fail inside the sandbox, so the native lit-strand-collector cannot collect; real collection stays headless.
+- A subagent read a file outside the workspace once without a rule,
+  but the end-to-end reviewer run ended with `denied_actions: [read_file]` until the parent passed `--add-dir <references dir>`.
+- `agy plugin install <worktree>/plugins/<p>` for all five plugins with agents copied `antigravity/agents/*.md` byte for byte
+  and `scripts/project-install-agy-agents` with its executable bit; the loader still reported only the Claude agents as "installed".
+- `project-install-agy-agents` from the installed project plugin (throwaway `HOME`) installed all 11 into `~/.gemini/config/agents/`.
+  CLI limitation: `agy agents` printed nothing and exited 0, with a throwaway `HOME` and with the real one, even when workspace agents existed,
+  and running it under `script` for a pseudo-terminal printed no list either; so discovery was checked in a session instead:
+  after `--scope project` into a scratch repository, a headless run listed all 11 custom subagents next to `self`, `research`, and `image-generator`.
+- `agy plugin validate --strict --json` on a scratch native plugin holding the 11 templates (with and without the ownership marker)
+  reported `components.agents: 11` and only a missing-logo note; the same plugin with the Claude agent files reported an error per agent ("The loader skips this agent").
+- End to end, superseded (it ran the earlier `read_file`-only template): the installed `pr-review-toolkit` agent, invoked through `invoke_subagent` on a diff file that adds a `median` with an even-length bug and no empty-input check,
+  read the skill's references, found both planted defects plus the missing tests, and stated that it had no shell, list, or search tool; the repository was unchanged.
+- End to end, current template (PR #156 round 1, 2026-12-09): `project-install-agy-agents --scope project --source plugins/project/antigravity/agents` put the four project agents
+  into a scratch repository's `.agents/agents/` (`pr-review-toolkit` with `read_file`, `run_command`, `send_message`, `commandExecutionPolicy: sandbox`).
+  The repository had a `feature` branch adding the same planted `median`, and the diff was also passed as `review.diff`.
+  A headless parent run (`--model gemini-4-hydrogen --effort low --add-dir <installed references dir> --output-format stream-json`, `init.model` `gemini-4-hydrogen`)
+  invoked the agent through `invoke_subagent`; it ran 74 s, exited 0, and the result had no `denied_actions` and an empty stderr.
+  The agent read the skill's references, ran `ls -la`, `find -maxdepth 3`, and `git status --short`, `diff main...HEAD`, `log`, `diff --check main...HEAD`, and `diff --stat main...HEAD`,
+  all through `/Library/Developer/CommandLineTools/usr/bin/git` as the template directs (all exit 0), and returned a review in the skill's output shape:
+  Critical even-length bug, Important missing tests, Moderate empty-input `IndexError`, each with a fix.
+  It ran no write command, and the repository was unchanged (same commits, only the untracked `.agents/` and `review.diff`).
