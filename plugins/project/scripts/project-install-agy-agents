@@ -12,7 +12,11 @@
 #   fallback         the sibling plugins of this script's plugin
 #                    (a research-skills checkout: plugins/*/antigravity/agents/*.md)
 # Each installed file carries an ownership marker after its frontmatter. A target
-# without the marker is never overwritten unless --force is given.
+# without the marker is never overwritten unless --force is given; a marked file
+# is overwritten on every rerun, so delete its marker line to keep local edits.
+# agy identifies an agent by its frontmatter name, so another unmarked agent with
+# the same name (another file, or <name>/agent.md) is a conflict that is skipped
+# even with --force. A destination that is not a regular file is an error.
 # Call by absolute path; this script is never put on PATH.
 set -euo pipefail
 
@@ -31,6 +35,10 @@ Usage: project-install-agy-agents [--scope user|project] [--source <dir>]... [--
                     then of this checkout's plugins
   --dry-run         print the plan and write nothing
   --force           overwrite agent files that lack the ownership marker
+
+A file that carries the ownership marker is overwritten on every rerun; delete
+its marker line to keep local edits. An unmarked agent with the same name in
+another file or in <name>/agent.md is skipped as a conflict, even with --force.
 EOF
 }
 
@@ -135,10 +143,78 @@ for file in "${files[@]}"; do
     seen_files+=("$file")
 done
 
+# Print the frontmatter `name` of an agent file (quotes stripped), or nothing.
+frontmatter_name() {
+    awk '
+        NR == 1 { if ($0 != "---") exit; next }
+        $0 == "---" { exit }
+        /^name:/ {
+            sub(/^name:[ \t]*/, "")
+            sub(/[ \t]+$/, "")
+            gsub(/^["\047]|["\047]$/, "")
+            print
+            exit
+        }
+    ' "$1"
+}
+
+# Print the first unmarked agent in the target directory, other than the
+# destination file itself, whose frontmatter name is $1.
+find_conflict() {
+    local wanted="$1" own="$2" candidate
+    [ -d "$target_dir" ] || return 0
+    shopt -s nullglob
+    for candidate in "$target_dir"/*.md "$target_dir"/*/agent.md; do
+        [ "$candidate" = "$own" ] && continue
+        [ -f "$candidate" ] || continue
+        if [ "$(frontmatter_name "$candidate")" = "$wanted" ] && ! grep -qxF "$MARKER" "$candidate"; then
+            shopt -u nullglob
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    shopt -u nullglob
+    return 0
+}
+
+if [ -e "$target_dir" ] && [ ! -d "$target_dir" ]; then
+    echo "ERROR: target $target_dir exists but is not a directory" >&2
+    exit 1
+fi
+
+# Plan every agent before writing anything: a destination that is not a
+# regular file is an error; a same-name unmarked agent elsewhere is a conflict.
+actions=()
+conflicts=()
+for i in "${!seen_names[@]}"; do
+    name="${seen_names[$i]}"
+    dest="$target_dir/$name"
+    conflict=""
+    if { [ -e "$dest" ] || [ -L "$dest" ]; } && [ ! -f "$dest" ]; then
+        echo "ERROR: $dest exists but is not a regular file; move it aside and rerun" >&2
+        exit 1
+    fi
+    conflict="$(find_conflict "${name%.md}" "$dest")"
+    if [ -n "$conflict" ]; then
+        action="conflict"
+    elif [ ! -e "$dest" ]; then
+        action="install"
+    elif cmp -s "$tmp_dir/$name" "$dest"; then
+        action="unchanged"
+    elif grep -qxF "$MARKER" "$dest" || [ "$force" -eq 1 ]; then
+        action="update"
+    else
+        action="skip"
+    fi
+    actions+=("$action")
+    conflicts+=("$conflict")
+done
+
 installed=0
 updated=0
 unchanged=0
 skipped=0
+conflicted=0
 if [ "$dry_run" -eq 1 ]; then
     verb="would "
 else
@@ -148,22 +224,8 @@ echo "Target: $target_dir"
 for i in "${!seen_names[@]}"; do
     name="${seen_names[$i]}"
     file="${seen_files[$i]}"
-    rendered="$tmp_dir/$name"
     dest="$target_dir/$name"
-
-    if [ ! -e "$dest" ]; then
-        action="install"
-    elif cmp -s "$rendered" "$dest"; then
-        action="unchanged"
-    elif grep -qxF "$MARKER" "$dest"; then
-        action="update"
-    elif [ "$force" -eq 1 ]; then
-        action="update"
-    else
-        action="skip"
-    fi
-
-    case "$action" in
+    case "${actions[$i]}" in
         unchanged)
             unchanged=$((unchanged + 1))
             echo "unchanged        $name"
@@ -172,6 +234,12 @@ for i in "${!seen_names[@]}"; do
         skip)
             skipped=$((skipped + 1))
             echo "skipped-unowned  $name (exists without the ownership marker; rerun with --force to overwrite)"
+            continue
+            ;;
+        conflict)
+            conflicted=$((conflicted + 1))
+            echo "skipped-conflict $name (agent '${name%.md}' is already defined by ${conflicts[$i]}, which lacks the ownership marker; remove or rename one of them; --force does not override this)" >&2
+            echo "skipped-conflict $name"
             continue
             ;;
         install)
@@ -186,13 +254,14 @@ for i in "${!seen_names[@]}"; do
 
     if [ "$dry_run" -eq 0 ]; then
         mkdir -p "$target_dir"
-        cp "$rendered" "$dest.tmp.$$"
+        cp "$tmp_dir/$name" "$dest.tmp.$$"
         mv -f "$dest.tmp.$$" "$dest"
     fi
 done
 
+counts="updated=$updated unchanged=$unchanged skipped-unowned=$skipped skipped-conflict=$conflicted"
 if [ "$dry_run" -eq 1 ]; then
-    echo "Dry run, nothing written: install=$installed update=$updated unchanged=$unchanged skipped-unowned=$skipped"
+    echo "Dry run, nothing written: install=$installed $counts"
 else
-    echo "Done: installed=$installed updated=$updated unchanged=$unchanged skipped-unowned=$skipped"
+    echo "Done: installed=$installed $counts"
 fi

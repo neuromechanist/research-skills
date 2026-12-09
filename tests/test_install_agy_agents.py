@@ -186,3 +186,57 @@ def test_errors_are_loud(home: Path, tmp_path: Path):
     assert conflict.returncode == 1
     assert "two different templates are named humanizer.md" in conflict.stderr
     assert not _user_agents(home).exists()
+
+
+def test_destination_that_is_not_a_regular_file_is_an_error(home: Path):
+    target = _user_agents(home)
+    (target / "grant-review.md").mkdir(parents=True)
+    for args in ((), ("--force",)):
+        result = _run(home, *args)
+        assert result.returncode == 1, result.stdout
+        assert "grant-review.md exists but is not a regular file" in result.stderr
+        assert list((target / "grant-review.md").iterdir()) == []
+        assert sorted(p.name for p in target.iterdir()) == ["grant-review.md"]
+
+
+def test_target_that_is_not_a_directory_is_an_error(home: Path):
+    target = _user_agents(home)
+    target.write_text("not a directory\n")
+    result = _run(home)
+    assert result.returncode == 1
+    assert "exists but is not a directory" in result.stderr
+
+
+@pytest.mark.parametrize("layout", ["other-file", "directory-form"])
+def test_same_name_unmarked_agent_is_a_conflict_even_with_force(
+    home: Path, layout: str
+):
+    target = _user_agents(home)
+    if layout == "other-file":
+        existing = target / "my-reviewer.md"
+    else:
+        existing = target / "paper-review" / "agent.md"
+    existing.parent.mkdir(parents=True)
+    existing.write_text(
+        "---\nname: 'paper-review'\ndescription: mine\n---\nmy own agent\n"
+    )
+    for args in ((), ("--force",)):
+        result = _run(home, *args)
+        assert result.returncode == 0, result.stderr
+        assert "skipped-conflict paper-review.md" in result.stdout
+        assert str(existing) in result.stderr
+        assert "skipped-conflict=1" in result.stdout
+        assert not (target / "paper-review.md").exists()
+        assert existing.read_text().endswith("my own agent\n")
+    assert (target / "humanizer.md").exists()
+
+
+def test_same_name_marked_agent_elsewhere_is_not_a_conflict(home: Path):
+    target = _user_agents(home)
+    target.mkdir(parents=True)
+    (target / "old-copy.md").write_text(
+        f"---\nname: paper-review\ndescription: old\n---\n{MARKER}\nold\n"
+    )
+    result = _run(home)
+    assert result.returncode == 0, result.stderr
+    assert "installed=11" in result.stdout and "skipped-conflict=0" in result.stdout

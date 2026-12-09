@@ -117,6 +117,9 @@ The plugins ship native agent templates in `antigravity/agents/<name>.md`, one p
 so install them with `<project plugin root>/scripts/project-install-agy-agents`
 (user scope `~/.gemini/config/agents/` by default, `--scope project` for `.agents/agents/`, `--dry-run` to preview).
 It marks each file it writes and never overwrites an unmarked file without `--force`; rerun it after `agy plugin install` updates the plugins.
+A marked file is overwritten on every rerun, so delete its marker line to keep local edits.
+`agy` identifies an agent by its frontmatter `name`, so an unmarked agent with the same name in another file or in `<name>/agent.md` is skipped as `skipped-conflict`, even with `--force`, until the user removes or renames one of them;
+a destination that exists but is not a regular file stops the run before anything is written.
 The installed agents serve in-session delegation through `invoke_subagent`, with these limits (verified on `agy` 1.5.27):
 
 - They run on the `pro` tier, not an exact family and effort, so tier-exact reviews and workers keep the headless recipe above.
