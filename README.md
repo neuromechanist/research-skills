@@ -247,7 +247,7 @@ research-skills/
 
 ## Skills vs commands
 
-Skills are the preferred surface for agent-callable capabilities and auto-trigger from their description in Claude Code, Codex, and Copilot CLI. Commands are kept only for workflows that benefit from explicit `/command args` orchestration (epic/sprint management, project init, version bumps). Each plugin's skills are listed in the table above; describe your task in natural language and the matching skill will load.
+Skills are the preferred surface for agent-callable capabilities and auto-trigger from their description in Claude Code, Codex, Copilot CLI, and Antigravity. Commands are kept only for workflows that benefit from explicit `/command args` orchestration (epic/sprint management, project init, version bumps). Each plugin's skills are listed in the table above; describe your task in natural language and the matching skill will load.
 
 ## Cross-agent instructions
 

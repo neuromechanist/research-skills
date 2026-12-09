@@ -122,7 +122,10 @@ individual. Correct or delete entries when they become false.
 - Keep shared project and marketplace instructions in AGENTS.md; detailed
   cross-agent update rules live in `.rules/cross-agent-compatibility.md`.
 - Keep CLAUDE.md as `@AGENTS.md`, followed only by Claude Code-specific additions.
-- Any plugin update must check Claude Code, Codex, and GitHub Copilot CLI
-  manifests and install surfaces together.
+- Any plugin update must check Claude Code, Codex, GitHub Copilot CLI, and
+  Antigravity (`agy`) manifests and install surfaces together. Antigravity
+  installs by converting the Claude manifests (no native manifest ships), and
+  each plugin with agents keeps native Antigravity agent templates in
+  `antigravity/agents/`, in step with its Claude `agents/*.md`.
 - Prefer shared `skills/*/SKILL.md` directories for portable capabilities; keep
   tool-specific agent shells thin and backed by shared `references/`.

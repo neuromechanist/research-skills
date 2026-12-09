@@ -7,7 +7,7 @@ abstract: >-
   grant writing and review, manuscript preparation, publication figures,
   presentations, project lifecycle management, neuroinformatics, and cloud
   graphics processing unit (GPU) provisioning for model training. It targets
-  Claude Code, Codex, and Copilot CLI from shared skill definitions.
+  Claude Code, Codex, Copilot CLI, and Antigravity from shared skill definitions.
 type: software
 authors:
   - family-names: Shirazi
