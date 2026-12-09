@@ -1,6 +1,6 @@
 # Cross-Agent Compatibility
 
-This marketplace keeps Claude Code support while adding documented registration paths for Codex and GitHub Copilot CLI.
+This marketplace keeps Claude Code support while adding documented registration paths for Codex, GitHub Copilot CLI, and the Antigravity CLI (`agy`).
 
 ## Shared Instructions
 
@@ -84,6 +84,34 @@ The native project plugin also exposes phase-planner and
 implementation-worker Copilot profiles. They use capability-class language
 instead of hard-coded model names because available Copilot model identifiers
 vary by environment.
+
+## Antigravity
+
+The Antigravity CLI (`agy`) installs this whole marketplace from the repository URL:
+
+```bash
+agy plugin install https://github.com/neuromechanist/research-skills
+```
+
+It reads `.claude-plugin/marketplace.json`, converts each Claude plugin, and installs all eight; running it again replaces the installed copies, which is the update path.
+`agy` keeps its catalog list server-side and accepts no third-party catalog, so `name@marketplace` installs do not work.
+No native `.antigravity-plugin/plugin.json` ships, on purpose: a native manifest skips the conversion and would drop the commands.
+
+What the conversion keeps and drops:
+
+- Skills load unchanged and are invoked as `/<skill-name>`.
+- Commands become skills named `project-cmd-<name>`, such as `project-cmd-epic-dev`.
+- Plugin agents are copied but never loaded, because the Claude agent frontmatter (`tools` as a string, `model: opus`) is invalid in `agy`.
+  Each plugin with agents ships native templates in `antigravity/agents/`; install them with the project plugin's script:
+
+  ```bash
+  ~/.gemini/config/plugins/project/scripts/project-install-agy-agents --scope user
+  ```
+
+- Custom agents accept only the `inherit`, `flash_lite`, `flash`, and `pro` model tiers and cannot pin a family or effort.
+  Exact-tier reviews and workers run as headless `agy -p --model <base id> --effort <level>` processes;
+  the recipes live in the project plugin's `agent-fanout/references/antigravity-dispatch.md`.
+- `agy` has no installable Language Server Protocol (LSP) plugin surface; code intelligence comes from its built-in search or a Model Context Protocol (MCP) server.
 
 ## Model routing
 
