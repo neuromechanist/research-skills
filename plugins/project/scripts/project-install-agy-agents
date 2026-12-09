@@ -16,7 +16,16 @@
 # is overwritten on every rerun, so delete its marker line to keep local edits.
 # agy identifies an agent by its frontmatter name, so another unmarked agent with
 # the same name (another file, or <name>/agent.md) is a conflict that is skipped
-# even with --force. A destination that is not a regular file is an error.
+# even with --force; a marked copy of that agent left at the destination by an
+# earlier run is then removed (removed-stale), so two same-name agents never
+# coexist. A destination that is not a regular file is an error.
+# Exit codes: 0 every agent installed, updated, unchanged, or skipped as
+# unowned; 1 an error, found before anything is written; 2 a usage error;
+# 3 at least one skipped-conflict, after every other agent was handled (a dry
+# run that plans a conflict also exits 3).
+# Conflict detection reads the frontmatter of every *.md and */agent.md in the
+# target directory once per template, O(templates x files): fine for the tens
+# to hundreds of files an agents directory holds.
 # Call by absolute path; this script is never put on PATH.
 set -euo pipefail
 
@@ -38,7 +47,19 @@ Usage: project-install-agy-agents [--scope user|project] [--source <dir>]... [--
 
 A file that carries the ownership marker is overwritten on every rerun; delete
 its marker line to keep local edits. An unmarked agent with the same name in
-another file or in <name>/agent.md is skipped as a conflict, even with --force.
+another file or in <name>/agent.md is skipped as a conflict, even with --force;
+a marked copy of that agent from an earlier run is then removed (removed-stale)
+so two agents with one name never coexist.
+
+Exit codes:
+  0  every agent was installed, updated, unchanged, or skipped as unowned
+  1  error (bad source, template, or destination), found before any write
+  2  usage error
+  3  at least one skipped-conflict; every other agent was still handled
+     (a dry run that plans a conflict also exits 3)
+
+Conflict detection reads every *.md and */agent.md in the target directory once
+per template (O(templates x files)), which is fine for tens to hundreds of files.
 EOF
 }
 
@@ -218,6 +239,7 @@ updated=0
 unchanged=0
 skipped=0
 conflicted=0
+removed=0
 if [ "$dry_run" -eq 1 ]; then
     verb="would "
 else
@@ -243,6 +265,18 @@ for i in "${!seen_names[@]}"; do
             conflicted=$((conflicted + 1))
             echo "skipped-conflict $name (agent '${name%.md}' is already defined by ${conflicts[$i]}, which lacks the ownership marker; remove or rename one of them; --force does not override this)" >&2
             echo "skipped-conflict $name"
+            # A marked copy at the destination is this script's own earlier
+            # install; with the unmarked agent present, the two would share a
+            # name, so remove the owned copy.
+            if [ -f "$dest" ] && grep -qxF "$MARKER" "$dest"; then
+                removed=$((removed + 1))
+                if [ "$dry_run" -eq 1 ]; then
+                    echo "would remove-stale $name (marked copy from an earlier run)"
+                else
+                    rm -f "$dest"
+                    echo "removed-stale    $name (marked copy from an earlier run)"
+                fi
+            fi
             continue
             ;;
         install)
@@ -262,9 +296,13 @@ for i in "${!seen_names[@]}"; do
     fi
 done
 
-counts="updated=$updated unchanged=$unchanged skipped-unowned=$skipped skipped-conflict=$conflicted"
+counts="updated=$updated unchanged=$unchanged skipped-unowned=$skipped skipped-conflict=$conflicted removed-stale=$removed"
 if [ "$dry_run" -eq 1 ]; then
     echo "Dry run, nothing written: install=$installed $counts"
 else
     echo "Done: installed=$installed $counts"
+fi
+if [ "$conflicted" -gt 0 ]; then
+    echo "ERROR: $conflicted agent(s) skipped as conflicts; see the skipped-conflict lines above" >&2
+    exit 3
 fi

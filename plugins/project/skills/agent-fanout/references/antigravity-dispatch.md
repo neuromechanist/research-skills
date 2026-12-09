@@ -127,7 +127,11 @@ so install them with `<project plugin root>/scripts/project-install-agy-agents`
 It marks each file it writes and never overwrites an unmarked file without `--force`; rerun it after `agy plugin install` updates the plugins.
 A marked file is overwritten on every rerun, so delete its marker line to keep local edits.
 `agy` identifies an agent by its frontmatter `name`, so an unmarked agent with the same name in another file or in `<name>/agent.md` is skipped as `skipped-conflict`, even with `--force`, until the user removes or renames one of them;
-a destination that exists but is not a regular file stops the run before anything is written.
+when a marked copy of that agent from an earlier run sits at the destination, the installer removes it and reports `removed-stale`, so two agents with one name never coexist.
+A destination that exists but is not a regular file stops the run before anything is written.
+Exit codes: 0 when every agent was installed, updated, unchanged, or skipped as unowned; 1 for an error found before anything is written; 2 for a usage error;
+3 when at least one agent was skipped as a conflict, after every other agent was handled (a `--dry-run` that plans a conflict also exits 3), so treat 3 as a partial install.
+Conflict detection reads every `*.md` and `*/agent.md` in the target directory once per template, O(templates x files), which is fine for the tens to hundreds of files an agents directory holds.
 The installed agents serve in-session delegation through `invoke_subagent`, with these limits (verified on `agy` 1.5.27):
 
 - They run on the `pro` tier, not an exact family and effort, so tier-exact reviews and workers keep the headless recipe above.

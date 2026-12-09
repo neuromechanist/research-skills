@@ -230,13 +230,56 @@ def test_same_name_unmarked_agent_is_a_conflict_even_with_force(
     existing.write_bytes((header + "my own agent\n").encode())
     for args in ((), ("--force",)):
         result = _run(home, *args)
-        assert result.returncode == 0, result.stderr
+        assert result.returncode == 3, result.stderr
         assert "skipped-conflict paper-review.md" in result.stdout
         assert str(existing) in result.stderr
         assert "skipped-conflict=1" in result.stdout
+        assert "removed-stale=0" in result.stdout
         assert not (target / "paper-review.md").exists()
         assert existing.read_bytes().endswith(b"my own agent\n")
-    assert (target / "humanizer.md").exists()
+    # The conflict does not stop the other agents from installing.
+    assert sorted(path.name for path in target.glob("*.md")) == sorted(
+        [
+            *(name for name in NAMES if name != "paper-review.md"),
+            *(["my-reviewer.md"] if layout == "other-file" else []),
+        ]
+    )
+    dry = _run(home, "--dry-run")
+    assert dry.returncode == 3, dry.stderr
+    assert "skipped-conflict paper-review.md" in dry.stdout
+
+
+def test_conflict_removes_a_marked_copy_from_an_earlier_run(home: Path):
+    target = _user_agents(home)
+    assert _run(home).returncode == 0
+    owned = target / "paper-review.md"
+    assert MARKER in owned.read_text()
+    existing = target / "my-reviewer.md"
+    existing.write_text(
+        "---\nname: paper-review\ndescription: mine\n---\nmy own agent\n"
+    )
+
+    dry = _run(home, "--dry-run")
+    assert dry.returncode == 3, dry.stderr
+    assert "would remove-stale paper-review.md" in dry.stdout
+    assert "removed-stale=1" in dry.stdout
+    assert owned.exists(), "a dry run must not remove anything"
+
+    result = _run(home)
+    assert result.returncode == 3, result.stderr
+    assert "skipped-conflict paper-review.md" in result.stdout
+    assert "removed-stale    paper-review.md" in result.stdout
+    assert "skipped-conflict=1 removed-stale=1" in result.stdout
+    assert not owned.exists()
+    assert existing.read_text().endswith("my own agent\n")
+    assert "unchanged=10" in result.stdout
+
+    # An unmarked file at the destination itself is never removed.
+    owned.write_text("---\nname: other\ndescription: mine\n---\nunmarked\n")
+    rerun = _run(home)
+    assert rerun.returncode == 3, rerun.stderr
+    assert "removed-stale=0" in rerun.stdout
+    assert owned.read_text().endswith("unmarked\n")
 
 
 def test_same_name_marked_agent_elsewhere_is_not_a_conflict(home: Path):
