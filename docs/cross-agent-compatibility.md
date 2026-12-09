@@ -27,11 +27,16 @@ block while preserving surrounding content.
 | OpenAI Codex | `${CODEX_HOME:-~/.codex}/AGENTS.md` | Start a fresh Codex run and ask it to summarize current instructions |
 | GitHub Copilot CLI | `${COPILOT_HOME:-~/.copilot}/copilot-instructions.md` | `/instructions` |
 | Cursor | **Cursor Settings > Rules** (User Rules) | Inspect User Rules, then start a fresh Agent chat |
+| Antigravity | `~/.gemini/GEMINI.md` (shared with Gemini CLI) | Start a fresh `agy` session and ask it to summarize its global rules |
 
 Cursor does not document a stable editable file path for UI User Rules, so the
 installer provides a copy/paste block instead of fabricating a home-directory
 file. Repository `.cursor/rules` remains project-scoped, while `.cursorrules`
 is legacy.
+
+Antigravity also loads `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, and `~/.gemini/config/GEMINI.md` as always-on global rules.
+The installer warns when one of them already holds the managed block or other content, so the same rules do not load twice,
+and it refuses a result above Antigravity's 24,000-byte per-file cap instead of letting `agy` truncate it.
 
 ## Claude Code
 

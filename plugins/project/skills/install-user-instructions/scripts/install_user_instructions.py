@@ -13,7 +13,15 @@ from pathlib import Path
 
 START = "<!-- research-skills:global-instructions:start -->"
 END = "<!-- research-skills:global-instructions:end -->"
-SUPPORTED = ("claude", "codex", "copilot", "cursor")
+SUPPORTED = ("claude", "codex", "copilot", "cursor", "antigravity")
+# Antigravity (agy) truncates any rule file above this many bytes.
+AGY_RULE_FILE_LIMIT = 24_000
+# Other always-on global rule files agy loads next to ~/.gemini/GEMINI.md.
+AGY_ALTERNATIVES = (
+    Path(".gemini") / "AGENTS.md",
+    Path(".gemini") / "config" / "AGENTS.md",
+    Path(".gemini") / "config" / "GEMINI.md",
+)
 
 
 @dataclass(frozen=True)
@@ -21,6 +29,8 @@ class Target:
     system: str
     path: Path | None
     note: str = ""
+    warnings: tuple[str, ...] = ()
+    byte_limit: int | None = None
 
 
 def parse_systems(raw: str) -> list[str]:
@@ -62,6 +72,16 @@ def resolve_targets(systems: list[str], home: Path) -> list[Target]:
         elif system == "copilot":
             root = env_home("COPILOT_HOME", home / ".copilot")
             targets.append(Target(system, root / "copilot-instructions.md"))
+        elif system == "antigravity":
+            targets.append(
+                Target(
+                    system,
+                    home / ".gemini" / "GEMINI.md",
+                    "shared with Gemini CLI, which also reads ~/.gemini/GEMINI.md",
+                    agy_alternative_warnings(home),
+                    AGY_RULE_FILE_LIMIT,
+                )
+            )
         else:
             targets.append(
                 Target(
@@ -71,6 +91,27 @@ def resolve_targets(systems: list[str], home: Path) -> list[Target]:
                 )
             )
     return targets
+
+
+def agy_alternative_warnings(home: Path) -> tuple[str, ...]:
+    """Report other agy global rule files that would load next to GEMINI.md."""
+    warnings: list[str] = []
+    for relative in AGY_ALTERNATIVES:
+        path = home / relative
+        if not path.is_file():
+            continue
+        text = path.read_bytes().decode("utf-8", errors="replace")
+        if START in text or END in text:
+            warnings.append(
+                f"{path} already holds the managed block; agy also loads it, so "
+                "remove one copy to avoid loading the rules twice"
+            )
+        elif text.strip():
+            warnings.append(
+                f"{path} is not empty and agy also loads it; move any general "
+                "rules it repeats into the managed block to avoid double loading"
+            )
+    return tuple(warnings)
 
 
 def managed_block(template: str) -> str:
@@ -145,7 +186,7 @@ def parser() -> argparse.ArgumentParser:
         default=Path.home(),
         help=(
             "base home for default targets; CLAUDE_CONFIG_DIR, CODEX_HOME, and "
-            "COPILOT_HOME take precedence"
+            "COPILOT_HOME take precedence; Antigravity always uses <home>/.gemini"
         ),
     )
     result.add_argument("--apply", action="store_true", help="write approved changes")
@@ -169,13 +210,13 @@ def main() -> int:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
 
-    changed = False
+    # Validate every selected target before printing or writing any of them,
+    # so one failing target never leaves the others half applied.
+    plans: list[tuple[Target, str, str]] = []
     for target in targets:
         if target.path is None:
-            print(f"SYSTEM={target.system} STATUS=manual NOTE={target.note}")
-            print(block)
+            plans.append((target, "", ""))
             continue
-
         path = target.path
         try:
             if path.is_symlink():
@@ -184,10 +225,27 @@ def main() -> int:
                 )
             existing = path.read_bytes().decode("utf-8") if path.exists() else ""
             proposed = update_content(existing, block)
+            size = len(proposed.encode("utf-8"))
+            if target.byte_limit is not None and size > target.byte_limit:
+                raise ValueError(
+                    f"{path} would be {size} bytes, above the {target.byte_limit}-byte "
+                    "per-file limit (agy truncates larger rule files); shorten the "
+                    "template or the existing content, or move rules into "
+                    "~/.gemini/config/rules/*.md"
+                )
         except (OSError, ValueError) as error:
             print(f"ERROR: {target.system}: {error}", file=sys.stderr)
             return 2
+        plans.append((target, existing, proposed))
 
+    changed = False
+    for target, existing, proposed in plans:
+        if target.path is None:
+            print(f"SYSTEM={target.system} STATUS=manual NOTE={target.note}")
+            print(block)
+            continue
+
+        path = target.path
         status = (
             "current" if existing == proposed else "updated" if existing else "created"
         )
@@ -195,6 +253,8 @@ def main() -> int:
         print(f"SYSTEM={target.system} TARGET={path} STATUS={status} MODE={mode}")
         if target.note:
             print(f"NOTE={target.note}")
+        for warning in target.warnings:
+            print(f"WARNING={warning}")
         if existing == proposed:
             continue
         changed = True

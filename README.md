@@ -165,7 +165,7 @@ Complete project lifecycle toolkit combining initialization, epic/sprint workflo
 
 - **init-project** -- scaffold new projects with AGENTS.md, a Claude Code CLAUDE.md import wrapper, `.rules/`, `.context/`, `.memory/`, and config files
 - **update-rules** -- non-destructive project sync of AGENTS.md, the CLAUDE.md adapter, `.rules/`, and `.memory/` convention files against latest templates; user-level setup delegates to `install-user-instructions`
-- **install-user-instructions** -- ask which of Claude Code, Codex, Copilot CLI, and Cursor to configure; preview and install a managed global-default block at each supported user surface without duplicating it in repositories
+- **install-user-instructions** -- ask which of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity to configure; preview and install a managed global-default block at each supported user surface without duplicating it in repositories
 - **epic-dev** -- Codex-facing entrypoint for the `/epic-dev` multi-phase feature workflow with git worktrees, GitHub issues, and phased PR delivery
 - **workflow-reference** -- branch, state-file, worktree, and GitHub command reference for epic/sprint workflows
 - **pr-review-toolkit** -- PR and recent-change review across code quality, tests, error handling, comments/docs, type design, and simplification, plus a `seam` lens for integration reviews: before an epic branch merges or `dev` is promoted to `main`, it checks that the epic's goals are met end to end, that changelogs and versions match what landed, and that nothing fell between the already-reviewed PRs. Lens content is adapted from Anthropic's [`pr-review-toolkit`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit) v1.0.1 (Apache License 2.0) as a cross-agent rewrite with shared rubrics in `references/`.
@@ -185,7 +185,7 @@ Includes autonomous agents: **dependency-auditor** (package vulnerability, versi
 ```
 /init-project "Python EEG analysis package"
 /update-rules project
-"Install my user-level instructions for Claude Code, Codex, Copilot, and Cursor"
+"Install my user-level instructions for Claude Code, Codex, Copilot, Cursor, and Antigravity"
 /epic-dev "build a community dashboard"
 /release-prep --minor
 "Set up CI for this Python project with ruff and pytest"
@@ -251,7 +251,7 @@ Skills are the preferred surface for agent-callable capabilities and auto-trigge
 
 ## Cross-agent instructions
 
-Use `AGENTS.md` as the shared project instruction file. `CLAUDE.md` imports it with `@AGENTS.md`, then leaves room for Claude Code-only plugin, skill, command, or MCP notes. Use `.memory/` for durable, non-binding observations that any agent or human can review; keep `.context/decisions/` for binding ADRs and `.context/` for analysis. Use `install-user-instructions` for personal defaults across Claude Code, Codex, Copilot CLI, and Cursor; keep repository files limited to project facts and tool-specific deltas so global rules are not repeated downstream.
+Use `AGENTS.md` as the shared project instruction file. `CLAUDE.md` imports it with `@AGENTS.md`, then leaves room for Claude Code-only plugin, skill, command, or MCP notes. Use `.memory/` for durable, non-binding observations that any agent or human can review; keep `.context/decisions/` for binding ADRs and `.context/` for analysis. Use `install-user-instructions` for personal defaults across Claude Code, Codex, Copilot CLI, Cursor, and Antigravity; keep repository files limited to project facts and tool-specific deltas so global rules are not repeated downstream.
 
 ## Versioning
 

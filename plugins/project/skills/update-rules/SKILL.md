@@ -54,7 +54,7 @@ Update the current project's configuration:
 ### User Level (`/update-rules user`)
 
 Delegate to `install-user-instructions`. That skill detects and asks which of
-Claude Code, Codex, GitHub Copilot CLI, and Cursor the user wants to configure,
+Claude Code, Codex, GitHub Copilot CLI, Cursor, and Antigravity the user wants to configure,
 previews non-destructive managed-block changes, and prevents general defaults
 from being copied into downstream projects. Do not silently interpret `user`
 as Claude-only.

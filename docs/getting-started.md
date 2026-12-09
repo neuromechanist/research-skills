@@ -65,7 +65,7 @@ see [Cross-Agent Compatibility](cross-agent-compatibility.md#antigravity).
 After installing the project plugin, ask it to install user-level instructions:
 
 ```text
-Install my user instructions for Claude Code, Codex, Copilot CLI, and Cursor.
+Install my user instructions for Claude Code, Codex, Copilot CLI, Cursor, and Antigravity.
 ```
 
 The `install-user-instructions` skill asks which systems you actually want,
