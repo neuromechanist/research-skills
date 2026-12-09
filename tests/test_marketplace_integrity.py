@@ -441,7 +441,8 @@ def test_manager_loop_merge_authority_states_the_default():
     authority = pack.split("4. Merge authority:", 1)[1].split("\n5. ", 1)[0]
     assert "merges every step PR into the epic or integration branch" in authority
     assert "never merges the epic or a release into the base branch" in authority
-    assert "I ask once, before merging the epic" in authority
+    assert "step PRs auto-merge into the epic or integration branch" in authority
+    assert "I ask once, before merging into <base>" in authority
     skill = (manager / "SKILL.md").read_text()
     assert "where the owner approves each phase" not in skill
 

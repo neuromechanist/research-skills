@@ -32,7 +32,8 @@ Section 0 of the plan, "How the manager uses this plan", holds:
    The default: the manager merges every step PR into the epic or integration branch after its review gate (its own `project:pr-review-toolkit` review converged per `review-convergence.md`, every finding fixed, rejected with a reason, or filed); approving the plan pack approves those merges and each card's plan, with no per-step approval stop.
    The manager never merges the epic or a release into the base branch, nor anything in a deploying repository or outward; the final merge, after the seam review's findings are resolved, is the one owner ask.
    The plan pack's approval request ends with one line stating this default, for example:
-   "Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into <base>. Tell me if you want per-phase plan approval or a different merge rule."
+   "Default: step PRs auto-merge into the epic or integration branch after review; I ask once, before merging into <base>. Tell me if you want per-step plan approval or a different merge rule."
+   With an epic branch, the line can name it ("I ask once, before merging the epic into <base>").
    When the owner opts into per-step plan approval or another merge rule, write it here, and the manager honors it.
 5. The question classes that may take a default at their deadline (none unless listed).
 6. Routing: any frontier trigger the plan lists (for example "frontier tier when the lead tier cannot decide, or after three loops"); with none listed, the frontier tier is used only when the owner asks.
