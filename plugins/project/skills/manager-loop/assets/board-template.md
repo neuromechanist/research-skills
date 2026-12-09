@@ -43,7 +43,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | claude-worker | Claude | simple, implement, hard | 3 | gui, browser | graphical user interface (GUI) or computer use only with the owner's announced consent |
 | claude-opus | Claude | lead | 1 | gui, browser | |
 | codex | Codex | simple, implement, hard, lead | 0 | | owner opens this slot; never computer use or visible runs |
-| antigravity | Antigravity | simple, implement, hard, reviewer | 0 | | owner opens this slot; recipe in platforms.md |
+| antigravity | Antigravity | simple, implement, hard, reviewer | 0 | | owner opens this slot; headless `agy -p` runs per platforms.md "Antigravity worker"; never computer use or visible runs |
 
 ## Budget
 

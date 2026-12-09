@@ -318,6 +318,29 @@ def test_antigravity_ids_are_never_effort_suffixed():
     assert not stale, f"use the base id plus a separate effort, not a suffixed Antigravity id, in: {stale}"
 
 
+AGY_ESCALATION = "only when a worker's gate needs more than an allow-list can name"
+
+
+def _tracked_docs() -> list[Path]:
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    return [ROOT / name for name in filter(None, tracked.split("\0")) if Path(name).suffix in {".md", ".toml"}]
+
+
+def test_agy_permission_bypass_appears_only_in_the_worker_escalation_sentence():
+    """``--dangerously-skip-permissions`` is a worker escalation, never a reviewer or default flag."""
+    stray = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in _tracked_docs()
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if "--dangerously-skip-permissions" in line and AGY_ESCALATION not in line
+    ]
+    assert not stray, f"--dangerously-skip-permissions outside the worker-escalation sentence: {stray}"
+
+
 def test_retired_tier_names_are_gone():
     retired = re.compile(r"worker-light|worker-hard|intermediate tier|worker tier|worker-tier|Tier: worker\b")
     tracked = subprocess.run(
