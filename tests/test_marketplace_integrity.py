@@ -456,6 +456,10 @@ def test_antigravity_shared_reference_and_worker_recipe():
     block = block[block.index("```bash") : block.index("```", block.index("```bash") + 3)]
     assert _check_agy_command("platforms.md Antigravity worker", block.replace("\\\n", " ")) == "accept-edits"
     assert "jq -e '(.denied_actions // []) | length == 0'" in block
+    hook_check = "! grep -qF 'tool call denied by pre-tool hook' <evidence>/agy-events.jsonl"
+    assert hook_check in block, "the worker recipe must catch PreToolUse hook denials"
+    assert hook_check in reference, "the dispatch command shape must catch PreToolUse hook denials"
+    assert "absent from `denied_actions`" in reference
 
 
 def test_no_doc_claims_plan_mode_alone_keeps_a_run_read_only():

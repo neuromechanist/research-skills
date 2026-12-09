@@ -20,9 +20,10 @@ cd <dir> && agy -p "<brief>" --model <base id> --effort <level> \
   > <evidence>/agy-events.jsonl 2> <evidence>/agy-stderr.log
 jq -c 'select(.event == "result") | .result' <evidence>/agy-events.jsonl > <evidence>/agy-result.json
 jq -e '((.denied_actions // []) | length == 0) and (.response | length > 0)' <evidence>/agy-result.json
+! grep -qF 'tool call denied by pre-tool hook' <evidence>/agy-events.jsonl
 ```
 
-The last line is the success check; see "Failed runs" below.
+The last two lines are the success check; see "Failed runs" below.
 `--json-schema` is optional; use it whenever the caller has a report schema.
 `--output-format json` prints only the result object, without the events, when the model check below is not needed.
 
@@ -90,6 +91,13 @@ the run exits 0 with `status: "SUCCESS"`, an empty `response`, a non-empty `deni
 and a stderr line that starts `no output produced` and names the missing rule.
 So the primary check is `jq -e '(.denied_actions // []) | length == 0' agy-result.json`, and an empty `response` is the backup check.
 On a failure, add the rule the stderr line names if the brief needs that command, or tighten the brief if it does not, and dispatch again.
+
+A `PreToolUse` hook denial (from a repository's `.agents/hooks.json` or a user or plugin `hooks.json`) behaves differently (verified on `agy` 1.5.27):
+the denial is fed back to the model as a tool error, it is absent from `denied_actions`, and it does not end the run,
+so the run can finish with `status: "SUCCESS"`, a non-empty `response`, and a gate that never ran.
+Detect it from the event stream: the denied call is a `step_update` event with `"state": "ERROR"` and an error message that starts `tool call denied by pre-tool hook`,
+which the `grep` line in the command shape catches; with `--output-format json` there is no event stream, so check the gate results in `structured_output` instead.
+A hook-denied gate is a failed run: run the gate another way the hook allows (for example `bun` instead of `npm`), or ask the owner whether the hook should change.
 
 ## Follow-up rounds
 

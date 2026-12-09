@@ -120,6 +120,7 @@ cd <worktree> && agy -p "<preamble + card + live facts>" \
   > <evidence>/agy-events.jsonl 2> <evidence>/agy-stderr.log
 jq -c 'select(.event == "result") | .result' <evidence>/agy-events.jsonl > <evidence>/agy-result.json
 jq -e '(.denied_actions // []) | length == 0' <evidence>/agy-result.json
+! grep -qF 'tool call denied by pre-tool hook' <evidence>/agy-events.jsonl
 ```
 
 The allow-list holds the read baseline (`git status`, `ls`, `git diff`, `git log`), the card's gate commands, and the `git` and `gh` subcommands it needs.
@@ -133,6 +134,8 @@ Write the conversation id (`conversation_id` in the same event), model, and effo
 The report is the `structured_output` object in `agy-result.json`, shaped by the worker report schema.
 A denial does not change the exit code: the run exits 0 with `status: "SUCCESS"`, a non-empty `denied_actions` list, an empty `response`, and a stderr line naming the missing rule.
 So the `jq -e` line above is the success check (an empty `response` is the backup); on a failure, add the rule if the card needs that command, and dispatch again.
+A `PreToolUse` hook denial from the repository's `.agents/hooks.json` is different: it is fed back to the model, is absent from `denied_actions`, and does not end the run, so the report can claim success for a gate that never ran.
+The `grep` line catches it in the events (a `step_update` error that starts `tool call denied by pre-tool hook`); also check the gate results in `structured_output`, and treat a hook-denied gate as a failed card.
 Use `--dangerously-skip-permissions` only when a worker's gate needs more than an allow-list can name; then the preamble's rules are the only barrier, as with Codex `danger-full-access`.
 A fix round is `agy -p "<continuation line + PR number + decided findings>" --conversation <conversation id>` in the same worktree with the same flags, because `--settings` is never saved; when the conversation is gone, a new run with the continuation line works the same way.
 

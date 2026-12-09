@@ -107,5 +107,8 @@ apply.
   effort, so a review that must run at an exact tier uses the headless
   `agy -p --model <base id> --effort <level> --mode plan` recipe with an
   allow-list in `agent-fanout/references/antigravity-dispatch.md`, and its
-  result is checked for `denied_actions`. Keep both in step when a review
+  result is checked for `denied_actions`. A `PreToolUse` hook denial is fed
+  back to the model, is absent from `denied_actions`, and does not end the
+  run, so recipes also check the event stream for `tool call denied by
+  pre-tool hook` (or the gate results in `structured_output`). Keep both in step when a review
   skill's procedure or allowed commands change.
