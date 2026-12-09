@@ -146,6 +146,8 @@ For each phase, starting from the current state:
    With `approval_mode: epic`, do not ask the user; with `per-phase`, present
    the review outcome and wait for the owner's approval of this merge; with a
    rule in the state notes, follow it.
+   A single-phase PR targets the integration branch and always gets the one
+   ask (see the single-phase shortcut).
 10. Update state, remove the phase worktree, close/remove completed one-off
     agent threads, and continue to the next phase.
 

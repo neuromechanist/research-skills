@@ -176,6 +176,7 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 - Phase merge: only when `approval_mode` is `per-phase`, before each phase PR merges into the epic branch
 - Implementation plan: only when the state's `approval_mode` is `per-phase`; then the lead writes the phase plan, presents it, and waits for approval (in plan mode where the host has one); by default the lead writes the phase plan to the state notes or a plan file and proceeds
 - Unfixable Critical finding: an accepted Critical finding that cannot be fixed within the phase
+- Unnamed Heavyweight work: a phase that needs Heavyweight-register work the approved epic plan did not name
 - Final epic merge: before merging epic branch to integration
 
 **Auto-proceed (no confirmation):**

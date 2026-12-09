@@ -175,6 +175,7 @@ Update state: mark phase `in_progress`.
   - `approval_mode: epic` (default): no user prompt
   - `approval_mode: per-phase`: present the review outcome and wait for the user's approval of this merge first
   - Another rule in the state notes: follow it
+  - A single-phase PR targets the integration branch and always gets the one ask (see the single-phase shortcut)
 - Update state: mark phase `complete`, record PR number
 - Remove worktree: `git worktree remove "$PARENT/{phase-slug}"`
 - Delete local branch if still present
