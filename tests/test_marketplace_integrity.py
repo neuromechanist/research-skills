@@ -410,6 +410,17 @@ def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
         assert "I ask once, before merging the epic" in text, f"{rel} lacks the default line"
         assert "approval_mode" in text, f"{rel} lacks the approval_mode override"
 
+        assert "`per-phase` (the owner approves each phase plan and each phase merge" in text, (
+            f"{rel} does not define per-phase as plan and merge approval"
+        )
+        assert "a missing value means `epic`" in text or "missing means epic" in text, (
+            f"{rel} does not default a missing approval_mode"
+        )
+
+    for path in [project / "commands" / "epic-dev.md", project / "skills" / "epic-dev" / "SKILL.md"]:
+        merge = path.read_text().split("Squash merge", 1)[1][:400]
+        assert "per-phase" in merge, f"{path.relative_to(ROOT)}: phase merge ignores approval_mode"
+
     workflow = (project / "skills" / "workflow-reference" / "SKILL.md").read_text()
     assert "EnterPlanMode" not in workflow, "shared skill names a Claude-only tool"
     plan_mode = next(line for line in workflow.splitlines() if "**Plan mode**" in line)

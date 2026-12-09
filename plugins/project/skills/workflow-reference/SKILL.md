@@ -89,7 +89,7 @@ phases:
     status: pending
     pr: null
 current_phase: 2
-approval_mode: epic        # epic (default) | per-phase
+approval_mode: epic        # epic (default) | per-phase; missing means epic
 created_at: "2026-02-02T12:00:00Z"
 ---
 
@@ -98,6 +98,8 @@ Running notes about the epic, decisions made, blockers encountered.
 ```
 
 Status transitions: `pending` -> `in_progress` -> `complete`
+
+Approval modes: `approval_mode` takes two values: `epic` (the default; phase plans and phase merges proceed after review) and `per-phase` (the owner approves each phase plan and each phase merge into the epic branch). Any other rule the owner sets is written in the state notes and followed.
 
 ## Git Worktree Operations
 
@@ -171,6 +173,7 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 
 **Confirm (pause and ask):**
 - Epic plan: before creating issues and branches, present the full plan, ending with the default line ("Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into {integration_branch}. Tell me if you want per-phase plan approval or a different merge rule."); approving it also approves each phase plan and each reviewed phase merge
+- Phase merge: only when `approval_mode` is `per-phase`, before each phase PR merges into the epic branch
 - Implementation plan: only when the state's `approval_mode` is `per-phase`; then the lead writes the phase plan, presents it, and waits for approval (in plan mode where the host has one); by default the lead writes the phase plan to the state notes or a plan file and proceeds
 - Unfixable Critical finding: an accepted Critical finding that cannot be fixed within the phase
 - Final epic merge: before merging epic branch to integration
@@ -182,7 +185,7 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 - State file updates
 - Running tests
 - Phase implementation plans (default `approval_mode: epic`)
-- Review fixes, the delta review, and phase merges (per `pr-review-toolkit` `review-convergence.md` reference)
+- Review fixes, the delta review, and phase merges under the default `approval_mode: epic` (per `pr-review-toolkit` `review-convergence.md` reference)
 - Recovery from CI failures, conflicts, and silent agents (per `engineering-loop` `unblock-rules.md` reference)
 - Worktree cleanup after merge
 - PR creation

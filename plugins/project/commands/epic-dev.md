@@ -13,7 +13,7 @@ Orchestrate multi-phase feature development using git worktrees, GitHub issues w
 - **Full automation**: Execute all git, gh, and worktree commands automatically
 - **Approval model (default)**: approving the epic plan also approves each phase's implementation plan (the lead writes it and the implementer follows it without a separate approval stop) and the squash merge of each phase PR into the epic branch once its `project:pr-review-toolkit` review converges per `review-convergence.md` with every finding fixed, rejected with a reason, or filed
 - **Confirm only at strategic points**: the epic plan, then once at the end, before merging the epic into the integration branch (all phases merged, seam review findings resolved); never merge the epic without that approval. Exceptional stops: an accepted Critical finding that cannot be fixed within the phase, and the Error Handling cases
-- **Owner can change the default**: if the owner opts into per-phase plan approval, record `approval_mode: per-phase` in the state file and honor it (default `approval_mode: epic`)
+- **Owner can change the default**, recorded in the state file: `approval_mode` takes two values: `epic` (the default; phase plans and phase merges proceed after review) and `per-phase` (the owner approves each phase plan and each phase merge into the epic branch). Any other rule the owner sets is written in the state notes and followed.
 - **Never stall**: when blocked, follow `project:engineering-loop` `references/unblock-rules.md`; every wait has a limit and a next action
 - **Use absolute paths**: Bash calls do not persist `cd`; always use full worktree paths
 - **Track progress**: Use TodoWrite to track all phases and steps
@@ -171,7 +171,10 @@ Update state: mark phase `in_progress`.
 - Ask the user only if an accepted Critical finding cannot be fixed within this phase
 
 ### Step 2.5: Merge and cleanup
-- Squash merge when the convergence merge gate passes (no user prompt): run from phase worktree `gh pr merge --squash --delete-branch`
+- Squash merge when the convergence merge gate passes: run from phase worktree `gh pr merge --squash --delete-branch`
+  - `approval_mode: epic` (default): no user prompt
+  - `approval_mode: per-phase`: present the review outcome and wait for the user's approval of this merge first
+  - Another rule in the state notes: follow it
 - Update state: mark phase `complete`, record PR number
 - Remove worktree: `git worktree remove "$PARENT/{phase-slug}"`
 - Delete local branch if still present
@@ -252,4 +255,4 @@ Update state: mark phase `in_progress`.
 - **Worktree already exists**: Detect and reuse existing worktree instead of creating new one.
 - **Worktree cleanup failures**: If `git worktree remove` fails (dirty tree, locked), warn the user and suggest `git worktree remove --force` only after confirming no uncommitted work.
 - **State file missing on resume**: Report error, ask user to start fresh or provide details.
-- **State file corruption**: After reading `.claude/epic.local.md`, validate that required fields (`epic_issue`, `epic_branch`, `integration_branch`, `phases`, `current_phase`) are present and have valid values. If validation fails, show what was read and ask the user to fix or start fresh.
+- **State file corruption**: After reading `.claude/epic.local.md`, validate that required fields (`epic_issue`, `epic_branch`, `integration_branch`, `phases`, `current_phase`) are present and have valid values. `approval_mode` must be `epic` or `per-phase`; a missing value means `epic`. If validation fails, show what was read and ask the user to fix or start fresh.

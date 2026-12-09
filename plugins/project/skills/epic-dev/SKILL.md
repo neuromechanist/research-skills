@@ -16,7 +16,7 @@ variation details, then follow this procedure as the execution contract.
 - Approval model (default): approving the epic plan also approves each phase's implementation plan, which the lead writes and the implementer follows without a separate approval stop, and the squash merge of each phase PR into the epic branch once its `pr-review-toolkit` review converges per `review-convergence.md` with every finding fixed, rejected with a reason, or filed.
 - The one default ask comes at the end: all phases merged into the epic branch, the seam review run and its findings resolved, and the epic ready to merge into the integration branch. Never merge the epic into the integration branch without that approval.
 - Other stops are exceptional: an accepted Critical finding that cannot be fixed within the phase, and the cases under Error Handling.
-- The owner can change the default. When the owner opts into per-phase plan approval, record `approval_mode: per-phase` in the state file and ask for approval of each phase plan before implementation; the default is `approval_mode: epic`.
+- The owner can change the default, recorded in the state file. `approval_mode` takes two values: `epic` (the default; phase plans and phase merges proceed after review) and `per-phase` (the owner approves each phase plan and each phase merge into the epic branch). Any other rule the owner sets is written in the state notes and followed.
 - When anything blocks progress, follow the `project:engineering-loop` skill's `unblock-rules.md` reference: every wait has a limit and a next action.
 - Use absolute paths in shell commands. Do not rely on a previous `cd`.
 - Track progress with the active planning tool when available.
@@ -75,7 +75,8 @@ Interpret the user request:
 | Empty request | New epic | Ask for the epic description. |
 
 For resume modes, validate state fields before acting: `epic_issue`,
-`epic_branch`, `integration_branch`, `phases`, and `current_phase`.
+`epic_branch`, `integration_branch`, `phases`, and `current_phase`; read
+`approval_mode` too, where a missing value means `epic`.
 
 ## Phase 1: Epic Setup
 
@@ -137,8 +138,10 @@ For each phase, starting from the current state:
    round only if round 1 was substantial, no third
    round. Send security, concurrency, authorization, data-integrity, or
    architectural findings to Sol before fixing them.
-9. Squash merge the phase PR when the convergence merge gate passes. Do not
-   ask the user.
+9. Squash merge the phase PR when the convergence merge gate passes.
+   With `approval_mode: epic`, do not ask the user; with `per-phase`, present
+   the review outcome and wait for the owner's approval of this merge; with a
+   rule in the state notes, follow it.
 10. Update state, remove the phase worktree, close/remove completed one-off
     agent threads, and continue to the next phase.
 
