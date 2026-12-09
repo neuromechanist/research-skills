@@ -247,7 +247,7 @@ def test_claude_routing_has_no_sonnet_tier():
     ]
     assert claude_cells and not any("Sonnet" in cell for cell in claude_cells), claude_cells
     manager = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "SKILL.md").read_text()
-    assert "| Manager | lead tier" in manager, "the loop manager is a driver and runs on the lead tier"
+    assert "| Manager | manager tier" in manager, "the loop manager is mechanical and runs below the lead"
 
 
 # The owner's tier ladder: tier -> (Claude model and effort, Codex model id and effort).
@@ -273,7 +273,7 @@ def _table_rows(text: str, header: str) -> dict[str, list[str]]:
 
 def test_routing_tables_follow_the_tier_ladder():
     board = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "board-template.md").read_text()
-    parity = _table_rows(board, "| Tier | Claude | Codex | Copilot | Notes |")
+    parity = _table_rows(board, "| Tier | Claude | Codex | Antigravity | Copilot | Notes |")
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
     routing = _table_rows(fanout, "| Tier | Claude Code | OpenAI Codex |")
     for tier, (claude, codex) in TIER_LADDER.items():

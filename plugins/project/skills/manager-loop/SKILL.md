@@ -28,13 +28,14 @@ If it does not, stop and plan first.
 | --- | --- | --- | --- |
 | Owner | person | approves the plan, and with it the defaults for Parity, Slots, budgets, and merge authority; answers questions; takes outward actions | |
 | Lead | lead tier; frontier tier only when the owner asks, for long-horizon planning the owner names, or a frontier trigger the approved plan lists | writes the plan pack and cards, completes outline cards at checkpoints, decides design and contested findings | dispatch, merge |
-| Manager | lead tier (Opus or Sol `xhigh`) | runs the tick: dispatch, verify, review, merge, board, questions, proposals | design, product code, change the plan, a card, or a gate |
+| Manager | manager tier (Opus, Sol, or Neon `medium`) | runs the tick: dispatch, verify, review, merge, board, questions, proposals | design, product code, change the plan, a card, or a gate |
 | Advisor | lead tier; frontier tier on the same conditions as for the lead | one read-only consult per escalation, from a brief | edit anything |
 | Implementer | by the card's tier and the parity table | one card, one branch, one PR | merge, change scope |
 | Reviewer | `project:pr-review-toolkit`, a different model family from the implementer when possible | | edit |
 
 Tier names map to models in the board's Parity table.
 The lead tier is the default for every lead role, including project initiation and planning.
+The manager is mechanical, so it runs on the manager tier, below the lead; judgment it cannot make goes up the advisor ladder.
 The lead and the manager may be one agent only when the owner says so; that agent then records every judgment call with `decide`.
 
 ## Setup (once, before the first tick)
