@@ -81,7 +81,7 @@ Skills auto-trigger on user intent (described per-plugin below). Slash commands 
 | **opencite** | 0.3.2 | Literature search, citation management, PDF retrieval | `opencite` | -- |
 | **figures** | 0.14.0 | Publication-quality figures plugin (eight skills + QA agent; explicit Atlas Cloud icon backend) | `scientific-figure`, `figure-bible`, `transparent-icons`, `svg-figure`, `svg-primitives`, `ai-full-figure`, `plot-styling`, `figure-qa` | -- |
 | **presentation** | 0.2.4 | Interactive Reveal.js presentations from JSON | `presentation-builder` | -- |
-| **neuroinformatics** | 0.3.0 | BIDS conversion/validation, HED annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design`, `hed-annotation` | -- |
+| **neuroinformatics** | 0.4.0 | BIDS conversion/validation, HED annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design`, `hed-annotation` | -- |
 | **ml-training** | 0.1.0 | Cloud GPU provisioning: prebaked images, pod lifecycle scripts, GPU selection, cost control | `runpod` | -- |
 
 ## Research Plugins
