@@ -19,8 +19,10 @@ SUPPORTED = ("claude", "codex", "copilot", "cursor", "antigravity")
 # Antigravity (agy) truncates any rule file above this many bytes, counted after
 # it expands `@[label](path)` includes.
 AGY_RULE_FILE_LIMIT = 24_000
-# Other always-on global rule files agy loads next to ~/.gemini/GEMINI.md.
+# An `@[label](path)` include, which agy expands before applying that limit.
 AGY_INCLUDE = re.compile(r"@\[[^\]]*\]\([^)]+\)")
+# Other global rule files agy may load next to ~/.gemini/GEMINI.md; its docs
+# list them as alternatives without a precedence rule.
 AGY_ALTERNATIVES = (
     Path(".gemini") / "AGENTS.md",
     Path(".gemini") / "config" / "AGENTS.md",
