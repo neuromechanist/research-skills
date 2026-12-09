@@ -411,6 +411,17 @@ def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
         assert "approval_mode" in text, f"{rel} lacks the approval_mode override"
 
 
+def test_manager_loop_merge_authority_states_the_default():
+    manager = PLUGINS_DIR / "project" / "skills" / "manager-loop"
+    pack = (manager / "references" / "plan-pack.md").read_text()
+    authority = pack.split("4. Merge authority:", 1)[1].split("\n5. ", 1)[0]
+    assert "merges every step PR into the epic or integration branch" in authority
+    assert "never merges the epic or a release into the base branch" in authority
+    assert "I ask once, before merging the epic" in authority
+    skill = (manager / "SKILL.md").read_text()
+    assert "where the owner approves each phase" not in skill
+
+
 def test_pr_workflows_cap_review_rounds_and_link_unblock_rules():
     project = PLUGINS_DIR / "project"
     convergence = (
