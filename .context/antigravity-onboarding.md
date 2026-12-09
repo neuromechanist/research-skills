@@ -126,7 +126,7 @@ Each rule file is capped at 24 KB, and always-on rules share a 20,000-token budg
 - Ladder, all platforms: the manager runs at medium, separate from the lead at `xhigh`
   (Claude Opus medium and xhigh; Codex Sol medium and xhigh; Antigravity Neon medium and xhigh).
   This changes the existing Claude and Codex routing, which put the manager on the lead tier.
-- Hydrogen is the Terra-level family; the Haiku or Luna `max` brute-force tier maps to Hydrogen `xhigh`.
+- Hydrogen is the Terra-level family; the Haiku or Luna `max` brute-force tier maps to Hydrogen `medium`, below straightforward implementation on Hydrogen `high` (owner, 2026-12-09).
 - Reviewers and workers dispatch headless with exact family and effort, plus native agent templates, as Codex does.
 - Delivered as an epic with a marketplace minor bump; the install path covers the whole marketplace.
 
@@ -135,7 +135,7 @@ Each rule file is capped at 24 KB, and always-on rules share a 20,000-token budg
 1. **Routing.** Add an Antigravity column to every tier table:
    lead and planning on Neon `xhigh`; manager on Neon `medium`; hard implementation on Neon `high`;
    review on Neon `medium`; straightforward implementation on Hydrogen `high` (Terra `high` level);
-   simple brute-force edits on Hydrogen `xhigh`;
+   simple brute-force edits on Hydrogen `medium` (one family, so effort separates it from straightforward work);
    frontier advisor (opt-in only) on Carbon `high`.
    Move the Claude and Codex manager to Opus and Sol `medium`.
 2. **Dispatch.** Add an "Antigravity worker" and an "Antigravity manager host" recipe to
