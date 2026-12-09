@@ -265,13 +265,28 @@ the real `~/.gemini/config` was not touched.
   the subagent failed to start with `unknown component: tool "<name>" not found in registry`.
 - The templates therefore use `read_file`, `edit_file`, `write_file`, `run_command`, and `send_message` only.
   This deviates from the plan's "names from the init event" rule, because the init names are main-agent tools.
-- A subagent with `run_command` and `commandExecutionPolicy: sandbox` ran `ls` inside a headless parent run with no allow-list.
+- Terminal sandbox, measured with a probe subagent (`read_file`, `run_command`, `send_message`, `commandExecutionPolicy: sandbox`)
+  inside a headless Hydrogen `low` parent run with no allow-list, in a scratch repository.
+  A throwaway `HOME` cannot authenticate (`authentication required`), so these runs used the real login with a workspace agent in `.agents/agents/`; `~/.gemini/config` was not touched.
+  - `ls`: succeeded.
+  - `git diff` (`/usr/bin/git`): failed, exit 1, with the Xcode shim's `xcode-select: unable to read data link` error;
+    `/Library/Developer/CommandLineTools/usr/bin/git diff` succeeded and printed the diff.
+  - `touch probe.txt` in the workspace: succeeded (file created); `rm probe.txt` in the workspace also succeeded.
+  - `touch` in a scratch directory outside the workspace and `touch /tmp/probe-outside-agy.txt`: both succeeded (files created).
+  - `git ls-remote https://github.com/octocat/Hello-World HEAD`: failed through the shim; through the Command Line Tools git it failed with exit 128, `Could not resolve host: github.com`.
+    `curl https://github.com` failed with exit 6, `Could not resolve host`.
+  - So the sandbox blocks the network but not file writes, inside or outside the workspace.
+- Lead decision (2026-12-09): reviewers, QA agents, and auditors (pr-review-toolkit, security-audit, grant-review, grant-figure-qa, paper-review, figure-qa, dependency-auditor, release-prep)
+  get `run_command` with `commandExecutionPolicy: sandbox` and no edit tools, for parity with the Claude agents that hold Bash.
+  Given the measurement, they are read-only by instruction only; enforced read-only, exact-tier review stays on the headless recipe (plan mode plus an allow-list).
+  Network-bound checks (`pip-audit`, `gh run list`, `uv run --with` downloads, `opencite`) fail inside the sandbox, so the native lit-strand-collector cannot collect; real collection stays headless.
 - A subagent read a file outside the workspace once without a rule,
   but the end-to-end reviewer run ended with `denied_actions: [read_file]` until the parent passed `--add-dir <references dir>`.
 - `agy plugin install <worktree>/plugins/<p>` for all five plugins with agents copied `antigravity/agents/*.md` byte for byte
   and `scripts/project-install-agy-agents` with its executable bit; the loader still reported only the Claude agents as "installed".
 - `project-install-agy-agents` from the installed project plugin (throwaway `HOME`) installed all 11 into `~/.gemini/config/agents/`.
-  `agy agents` printed nothing (exit 0) with a throwaway `HOME` and with the real one, so discovery was checked in a session instead:
+  CLI limitation: `agy agents` printed nothing and exited 0, with a throwaway `HOME` and with the real one, even when workspace agents existed,
+  and running it under `script` for a pseudo-terminal printed no list either; so discovery was checked in a session instead:
   after `--scope project` into a scratch repository, a headless run listed all 11 custom subagents next to `self`, `research`, and `image-generator`.
 - `agy plugin validate --strict --json` on a scratch native plugin holding the 11 templates (with and without the ownership marker)
   reported `components.agents: 11` and only a missing-logo note; the same plugin with the Claude agent files reported an error per agent ("The loader skips this agent").
