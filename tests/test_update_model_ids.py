@@ -339,3 +339,87 @@ def test_openai_credential_prefers_key_then_federation(tmp_path):
         updater.UpdateError, match="cannot read OPENAI_IDENTITY_TOKEN_FILE"
     ):
         updater.openai_credential(federation)
+
+
+# `agy models` prints a banner, then one tab-separated row per model and effort,
+# including rows outside the Gemini families.
+AGY_MODELS = (
+    "Fetching available models...\n"
+    "gemini-4-zeta-high\tGemini 4 Zeta (High)\n"
+    "gemini-4-zeta-xhigh\tGemini 4 Zeta (XHigh)\n"
+    "gemini-4-zeta-medium\tGemini 4 Zeta (Medium)\n"
+    "gemini-pro-orchestrator-zeta\tOrchestrator (Zeta)\n"
+    "claude-zeta-5-5-low\tClaude Zeta 5.5 (Low)\n"
+)
+
+
+def with_google(repo: Path) -> None:
+    """Add an optional google provider, as the real registry has, to the fixture registry."""
+    path = repo / "scripts/model_registry.json"
+    registry = json.loads(path.read_text())
+    registry["providers"]["google"] = {
+        "credentials": "the agy CLI on PATH, signed in",
+        "optional": True,
+        "families": {
+            "zeta": {
+                "pattern": r"^gemini-(\d+(?:\.\d+)?)-zeta$",
+                "current": "gemini-4-zeta",
+            }
+        },
+    }
+    path.write_text(json.dumps(registry, indent=2))
+
+
+def test_ids_from_listing_reads_agy_text_as_base_ids():
+    assert updater.ids_from_listing(AGY_MODELS) == [
+        "gemini-4-zeta",
+        "gemini-pro-orchestrator-zeta",
+        "claude-zeta-5-5",
+    ]
+
+
+def test_google_without_agy_is_a_note_that_does_not_fail_strict(
+    repo, tmp_path, no_keys, monkeypatch, capsys
+):
+    with_google(repo)
+    empty = tmp_path / "empty-bin"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    output = tmp_path / "gh_output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    claude = listing(tmp_path, "claude", {"data": [{"id": "claude-zeta-5-5"}]})
+    openai = listing(tmp_path, "openai", {"data": [{"id": "gpt-6-zeta"}]})
+
+    code = updater.main(
+        [
+            "--strict",
+            "--root",
+            str(repo),
+            "--from-file",
+            f"anthropic={claude}",
+            "--from-file",
+            f"openai={openai}",
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert code == 0, captured.err
+    assert (
+        "google: no credential (the agy CLI on PATH, signed in); skipped."
+        in captured.out
+    )
+    assert "google" not in captured.err
+    assert output.read_text() == "changed=false\nincomplete=false\n"
+
+
+def test_google_text_listing_picks_the_newest_base_id(repo, tmp_path, no_keys, capsys):
+    with_google(repo)
+    saved = tmp_path / "agy-models.txt"
+    saved.write_text(AGY_MODELS + "gemini-5-zeta-medium\tGemini 5 Zeta (Medium)\n")
+
+    assert updater.main(["--root", str(repo), "--from-file", f"google={saved}"]) == 0
+
+    assert (
+        "| google | zeta | `gemini-4-zeta` | `gemini-5-zeta` |"
+        in capsys.readouterr().out
+    )
