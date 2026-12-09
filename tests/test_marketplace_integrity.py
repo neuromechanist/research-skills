@@ -1076,3 +1076,72 @@ def test_antigravity_bullets_offer_native_agents_without_replacing_headless_runs
         assert "(`pro`)" in bullet and "headless recipe" in bullet, f"{rel}: bullet must keep exact-tier work headless"
         checked += 1
     assert checked >= 8, f"expected at least 8 Antigravity dispatch bullets, checked {checked}"
+
+
+AGY_INSTALLED_PLUGINS = "~/.gemini/config/plugins/"
+BACKTICKED = re.compile(r"`([^`\s]+)`")
+
+
+def _missing_template_paths(plugin: str, body: str) -> list[str]:
+    """Paths and reference names a native template body names that do not exist in the repo.
+
+    `~/.gemini/config/plugins/<p>/...` maps to `plugins/<p>/...`; other relative paths
+    with a slash are plugin-relative; a bare `*.md` (or `references/<x>.md`) must be in
+    one of the `references/` directories the body names.
+    """
+    missing: list[str] = []
+    reference_dirs: list[Path] = []
+    bare: list[str] = []
+    for token in sorted(set(BACKTICKED.findall(body))):
+        if token.startswith(("/", "<")) or token == "references/":
+            continue
+        if token.startswith("references/") and token.endswith(".md"):
+            bare.append(token.removeprefix("references/"))
+            continue
+        if "/" not in token:
+            if token.endswith(".md"):
+                bare.append(token)
+            continue
+        if token.startswith(AGY_INSTALLED_PLUGINS):
+            path = ROOT / "plugins" / token.removeprefix(AGY_INSTALLED_PLUGINS)
+        elif token.startswith("plugins/"):
+            path = ROOT / token
+        else:
+            path = PLUGINS_DIR / plugin / token
+        if not path.exists():
+            missing.append(token)
+        elif path.is_dir() and path.name == "references":
+            reference_dirs.append(path)
+    for name in bare:
+        if not any((d / name).is_file() for d in reference_dirs):
+            missing.append(name)
+    return missing
+
+
+def _template_body(template: Path) -> str:
+    text = template.read_text()
+    match = FRONTMATTER.match(text)
+    assert match, f"{template.relative_to(ROOT)}: missing YAML frontmatter"
+    return text[match.end() :]
+
+
+@pytest.mark.parametrize("template", _agy_agent_templates(), ids=lambda p: f"{p.parents[2].name}/{p.stem}")
+def test_antigravity_template_paths_exist(template: Path):
+    missing = _missing_template_paths(template.parents[2].name, _template_body(template))
+    assert not missing, f"{template.relative_to(ROOT)} names paths that do not exist: {missing}"
+
+
+def test_antigravity_template_path_check_catches_a_renamed_reference():
+    template = PLUGINS_DIR / "project" / "antigravity" / "agents" / "pr-review-toolkit.md"
+    body = _template_body(template)
+    assert "`review-procedure.md`" in body
+    assert "`~/.gemini/config/plugins/project/skills/pr-review-toolkit/references/`" in body
+    renamed = body.replace("`review-procedure.md`", "`review-procedur.md`")
+    assert _missing_template_paths("project", renamed) == ["review-procedur.md"]
+    mutated = renamed.replace(
+        "plugins/project/skills/pr-review-toolkit/references/", "plugins/project/skills/pr-review-tools/references/"
+    )
+    missing = _missing_template_paths("project", mutated)
+    assert "review-procedur.md" in missing
+    assert "~/.gemini/config/plugins/project/skills/pr-review-tools/references/" in missing
+    assert "plugins/project/skills/pr-review-tools/references/" in missing
