@@ -239,13 +239,34 @@ if [ "$child_shell_status" = "available" ] && [ "$gh_command_status" = "availabl
     fi
 fi
 
-# Antigravity CLI (agy): presence and version only; `agy --version` is local.
+# Antigravity CLI (agy): presence and version only; `agy --version` is local
+# and bounded, and a run that does not return leaves the version unknown.
 has_agy="false"
 agy_version="unknown"
 agy_git_warning=""
 if has_command "agy"; then
     has_agy="true"
-    agy_version="$(agy --version 2>/dev/null | head -n 1 | tr -d '[:space:]' || true)"
+    # Bound the call to about 2 s (bash 3.2 has no `timeout`): write to a
+    # temporary file, poll, and kill a run that has not returned. A file, not a
+    # pipe, so a hung child that holds the output open cannot block preflight.
+    agy_version_file="$(mktemp "${TMPDIR:-/tmp}/project-preflight-agy.XXXXXX" 2>/dev/null || true)"
+    if [ -n "$agy_version_file" ]; then
+        agy --version >"$agy_version_file" 2>/dev/null </dev/null &
+        agy_pid=$!
+        agy_polls=0
+        while kill -0 "$agy_pid" 2>/dev/null && [ "$agy_polls" -lt 20 ]; do
+            sleep 0.1
+            agy_polls=$((agy_polls + 1))
+        done
+        if kill -0 "$agy_pid" 2>/dev/null; then
+            kill "$agy_pid" 2>/dev/null || true
+            wait "$agy_pid" 2>/dev/null || true
+        else
+            wait "$agy_pid" 2>/dev/null || true
+            agy_version="$(head -n 1 "$agy_version_file" | tr -d '[:space:]')"
+        fi
+        rm -f "$agy_version_file"
+    fi
     agy_version="${agy_version:-unknown}"
     # On macOS /usr/bin/git is the Xcode shim, which fails inside agy's
     # terminal sandbox with `xcode-select: unable to read data link`.

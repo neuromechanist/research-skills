@@ -30,8 +30,8 @@ operation, inspect `has_gh`, `gh_command_status`, `gh_network_status`,
 review panel, inspect `native_agent_status`, `native_agent_surface`,
 `agent_model`, `agent_effort`, and `agent_max_reviewers`.
 
-`has_agy` and `agy_version` report the Antigravity CLI (`agy`) from a local
-`agy --version` call; nothing networked runs. On macOS, when `agy` is present
+`has_agy` and `agy_version` report the Antigravity CLI (`agy`) from a local, 2-second-bounded
+`agy --version` call (a run that does not return leaves `agy_version` as `unknown`); nothing networked runs. On macOS, when `agy` is present
 and the first `git` on `PATH` is `/usr/bin/git` (the Xcode shim),
 `agy_git_warning` says so: inside agy's terminal sandbox the shim fails with
 `xcode-select: unable to read data link`. Relay the warning and suggest putting

@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -208,3 +209,25 @@ def test_git_ahead_of_shim_clears_the_warning(tmp_path: Path):
 
     assert data["has_agy"] is True
     assert data["agy_git_warning"] == ""
+
+
+def test_hung_agy_version_is_bounded_and_unknown(tmp_path: Path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    agy = bin_dir / "agy"
+    agy.write_text("#!/bin/sh\nsleep 30\necho 1.0.0\n")
+    agy.chmod(0o755)
+
+    started = time.monotonic()
+    data = _data(
+        _run(
+            _repo(tmp_path),
+            PATH=f"{bin_dir}:/usr/bin:/bin",
+            PROJECT_PREFLIGHT_OS="Linux",
+        )
+    )
+    elapsed = time.monotonic() - started
+
+    assert data["has_agy"] is True
+    assert data["agy_version"] == "unknown"
+    assert elapsed < 10
