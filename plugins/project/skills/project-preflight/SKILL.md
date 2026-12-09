@@ -1,6 +1,6 @@
 ---
 name: project-preflight
-description: "Use when starting work in an existing repository or before a review, planning, or GitHub operation to identify the repository, worktree, shell, terminal, GitHub CLI, credential inheritance, and native-agent surfaces."
+description: "Use when starting work in an existing repository or before a review, planning, or GitHub operation to identify the repository, worktree, shell, terminal, GitHub CLI, credential inheritance, native-agent, and Antigravity CLI surfaces."
 version: 0.1.0
 ---
 
@@ -29,6 +29,15 @@ operation, inspect `has_gh`, `gh_command_status`, `gh_network_status`,
 `gh_auth_status`, `gh_token_status`, and `gh_child_credential_status`; before a
 review panel, inspect `native_agent_status`, `native_agent_surface`,
 `agent_model`, `agent_effort`, and `agent_max_reviewers`.
+
+`has_agy` and `agy_version` report the Antigravity CLI (`agy`) from a local
+`agy --version` call; nothing networked runs. On macOS, when `agy` is present
+and the first `git` on `PATH` is `/usr/bin/git` (the Xcode shim),
+`agy_git_warning` says so: inside agy's terminal sandbox the shim fails with
+`xcode-select: unable to read data link`. Relay the warning and suggest putting
+`/Library/Developer/CommandLineTools/usr/bin` or Homebrew git ahead of
+`/usr/bin` on `PATH` before dispatching agy workers. The text format prints the
+same fields as `HAS_AGY`, `AGY_VERSION`, and `AGY_GIT_WARNING` (only when set).
 
 If the executable cannot be resolved, report that the project plugin is
 partially installed instead of substituting a different detector or inferring
