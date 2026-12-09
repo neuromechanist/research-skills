@@ -497,3 +497,11 @@ def test_failing_or_empty_agy_skips_google_and_keeps_other_providers(
     assert "Checked: anthropic, openai." in captured.out
     assert f"- google: {reason}" in captured.out and "Skipped." in captured.out
     assert output.read_text() == "changed=false\nincomplete=false\n"
+
+
+def test_non_json_listing_fails_for_a_json_provider(repo, tmp_path, no_keys, capsys):
+    corrupt = tmp_path / "models_cache.json"
+    corrupt.write_text("gpt-7-zeta\tnot json\n")
+
+    assert updater.main(["--root", str(repo), "--from-file", f"openai={corrupt}"]) == 1
+    assert f"openai: --from-file {corrupt} is not valid JSON" in capsys.readouterr().err

@@ -480,13 +480,26 @@ def bump_versions(root: Path, changed: list[Path]) -> dict[str, tuple[str, str]]
 # --- driver -------------------------------------------------------------------
 
 
-def read_listing(path: Path) -> dict | list | str:
-    """A saved listing: JSON when it parses, else the plain text of ``agy models``."""
-    text = path.expanduser().read_text()
+# Providers whose saved listing may be the plain text of their CLI rather than JSON.
+TEXT_LISTINGS = {"google"}
+
+
+def read_listing(provider: str, path: Path) -> dict | list | str:
+    """A saved listing: JSON, or for a TEXT_LISTINGS provider the plain text of ``agy models``."""
+    try:
+        text = path.expanduser().read_text()
+    except OSError as error:
+        raise UpdateError(
+            f"{provider}: cannot read --from-file {path}: {error}"
+        ) from error
     try:
         return json.loads(text)
-    except json.JSONDecodeError:
-        return text
+    except json.JSONDecodeError as error:
+        if provider in TEXT_LISTINGS:
+            return text
+        raise UpdateError(
+            f"{provider}: --from-file {path} is not valid JSON ({error})"
+        ) from error
 
 
 def collect_listings(
@@ -504,7 +517,7 @@ def collect_listings(
             raise UpdateError(
                 f"--from-file expects PROVIDER=PATH with PROVIDER in {sorted(registry['providers'])}"
             )
-        listings[provider] = ids_from_listing(read_listing(Path(path)))
+        listings[provider] = ids_from_listing(read_listing(provider, Path(path)))
     for provider, spec in registry["providers"].items():
         if provider in listings:
             continue
