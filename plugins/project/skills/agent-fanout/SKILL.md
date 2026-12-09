@@ -54,10 +54,13 @@ under review. Compute the count first.
 ## Roles and model routing
 
 Keep the lead/orchestrator, including the session driver and the phase
-planner, on the lead tier (Claude Opus `xhigh`, Codex Sol `xhigh`).
+planner, on the lead tier (Claude Opus `xhigh`, Codex Sol `xhigh`,
+Antigravity Neon `xhigh`).
+The loop manager of `project:manager-loop` is mechanical and runs one tier
+below, on the manager tier (Opus, Sol, or Neon at `medium`).
 Every lead role defaults to the lead tier, including project initiation,
 architecture, and planning.
-The frontier tier (Claude Fable, Codex Astra) is opt-in: use it only when the
+The frontier tier (Claude Fable, Codex Astra, Antigravity Carbon) is opt-in: use it only when the
 user explicitly asks for it, or for long-horizon jobs or planning the user
 names.
 Never promote a role to the frontier tier on your own judgment.
@@ -73,31 +76,34 @@ the result. If any control is missing, keep the work on the hard or lead tier.
 
 ### Ecosystem routing
 
-| Tier | Claude Code | OpenAI Codex | Copilot CLI and other systems | Use for |
-| --- | --- | --- | --- | --- |
-| frontier (opt-in only) | Fable `high` or `xhigh` | Astra (`gpt-6.2-astra`) `high` or `xhigh` | a frontier model only if the user names one | long-horizon advice the user asks for or names |
-| lead | Opus `xhigh` | Sol (`gpt-6.2-sol`) `xhigh` | strongest available model | session driver, requirements, architecture, phase planning, supervision, synthesis |
-| hard | Opus `high` | Sol (`gpt-6.2-sol`) `high` | strong reasoning model | hard implementation: high-risk invariants, repeated non-mechanical failures |
-| implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
-| reviewer | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | strong reasoning model | PR review lenses, QA, and validation agents |
-| simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | fastest model that passes the gates | brute-force, simple, fully specified changes |
+| Tier | Claude Code | OpenAI Codex | Antigravity | Copilot CLI and other systems | Use for |
+| --- | --- | --- | --- | --- | --- |
+| frontier (opt-in only) | Fable `high` or `xhigh` | Astra (`gpt-6.2-astra`) `high` or `xhigh` | Carbon (`gemini-4-carbon`) `high` | a frontier model only if the user names one | long-horizon advice the user asks for or names |
+| lead | Opus `xhigh` | Sol (`gpt-6.2-sol`) `xhigh` | Neon (`gemini-4-neon`) `xhigh` | strongest available model | session driver, requirements, architecture, phase planning, supervision, synthesis |
+| manager | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | the mechanical loop manager of `project:manager-loop`: dispatch, verify, review, merge |
+| hard | Opus `high` | Sol (`gpt-6.2-sol`) `high` | Neon (`gemini-4-neon`) `high` | strong reasoning model | hard implementation: high-risk invariants, repeated non-mechanical failures |
+| implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | Hydrogen (`gemini-4-hydrogen`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
+| reviewer | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | PR review lenses, QA, and validation agents |
+| simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | Hydrogen (`gemini-4-hydrogen`) `medium` | fastest model that passes the gates | brute-force, simple, fully specified changes |
 
 Use an exact alias only when the current runtime exposes it; otherwise apply
 the capability class in the Copilot column.
+Antigravity (`agy`) takes the base model id plus a separate effort
+(`--model gemini-4-neon --effort high`), never an effort-suffixed id.
 The frontier tier is never a default.
 Use it only when the user explicitly asks for it, or for long-horizon jobs or
 planning the user names.
 
 **Driver mode (the usual session).** The session driver is the lead tier:
-Opus `xhigh` (Claude) or Sol `xhigh` (Codex). It keeps architecture, phase
+Opus `xhigh` (Claude), Sol `xhigh` (Codex), or Neon `xhigh` (Antigravity). It keeps architecture, phase
 plans, contested findings, and synthesis, and delegates by tier, passing the
 model and effort explicitly on every delegation:
 
-- brute-force, simple, fully specified changes (mechanical edits, bounded scouts, checklist validation): Haiku `max` or Luna `max`;
-- straightforward implementation from an approved plan: Opus `medium` or Terra `high`; computer-use cards go to Opus `medium`;
-- hard implementation (high-risk invariants, repeated non-mechanical failures): Opus `high` or Sol `high`;
-- PR and focused review: Opus `medium` or Sol `medium`;
-- long-horizon advice: Fable or Astra at `high` or `xhigh`, only when the user asks or names the job.
+- brute-force, simple, fully specified changes (mechanical edits, bounded scouts, checklist validation): Haiku `max`, Luna `max`, or Hydrogen `medium`;
+- straightforward implementation from an approved plan: Opus `medium`, Terra `high`, or Hydrogen `high`; computer-use cards go to Opus `medium`;
+- hard implementation (high-risk invariants, repeated non-mechanical failures): Opus `high`, Sol `high`, or Neon `high`;
+- PR and focused review: Opus `medium`, Sol `medium`, or Neon `medium`;
+- long-horizon advice: Fable or Astra at `high` or `xhigh`, or Carbon at `high`, only when the user asks or names the job.
 
 On FrontierCode 1.1, Opus at `medium` scores higher than Sonnet at `xhigh` for about half the cost per task, so Claude routing no longer uses Sonnet.
 
@@ -108,7 +114,7 @@ or another high-risk invariant.
 
 | Role | Agent type | Default tier | Notes |
 | --- | --- | --- | --- |
-| Lead/orchestrator | main session | lead tier (Opus or Sol `xhigh`) | Preserve requirements, approve architecture, supervise, verify, and synthesize; the driver is this lead. |
+| Lead/orchestrator | main session | lead tier (Opus, Sol, or Neon `xhigh`) | Preserve requirements, approve architecture, supervise, verify, and synthesize; the driver is this lead. |
 | Explorer/scout | read-only explorer | simple or implement | One-shot for bounded facts; the lead re-verifies the keystone fact. |
 | Architect | plan agent | lead | Owns macro design and open judgment calls. |
 | Frontier consult | advisor | frontier (opt-in) | Only when the user asks, or for long-horizon jobs or planning the user names. |

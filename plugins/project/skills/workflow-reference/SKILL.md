@@ -32,12 +32,12 @@ unclear reasons).
 ## Model handoff by phase
 
 Follow `agent-fanout` driver mode. The session driver is the lead tier
-(Claude Opus or Codex Sol at `xhigh`) and keeps epic decomposition,
-architecture, phase plans, and contested findings (Fable or Astra only when
+(Claude Opus, Codex Sol, or Antigravity Neon at `xhigh`) and keeps epic decomposition,
+architecture, phase plans, and contested findings (Fable, Astra, or Carbon only when
 the user asks or for long-horizon planning the user names). Named workers
-implement the approved brief in the isolated worktree: Opus `medium` or Terra
-`high` by default, Opus `high` or Sol `high` for hard phases, Haiku `max` or
-Luna `max` for brute-force simple edits. Fresh Opus `medium` or Sol `medium`
+implement the approved brief in the isolated worktree: Opus `medium`, Terra
+`high`, or Hydrogen `high` by default, Opus, Sol, or Neon `high` for hard phases, Haiku `max`,
+Luna `max`, or Hydrogen `medium` for brute-force simple edits. Fresh Opus, Sol, or Neon `medium`
 reviewers review each phase per the review-convergence rules (two rounds at most). Close/remove
 one-off agents after their reports are incorporated.
 
