@@ -60,7 +60,7 @@ function normalize(s,    out, k, c, q, tq, seg) {
         if (c == "\"" || c == "'\''") {
             seg = out
             sub(/.*;/, "", seg)
-            if (tq == "" && seg ~ /(^|[[:space:]\/])(ba|z|da|k)?sh[[:space:]]+(-[A-Za-z]+[[:space:]]+)*-[A-Za-z]*c[A-Za-z]*[[:space:]]*$/) {
+            if (tq == "" && seg ~ /(^|[[:space:]\/])(bash|sh|zsh|dash|ksh)[[:space:]]+(-[A-Za-z]+[[:space:]]+)*-[A-Za-z]*c[A-Za-z]*[[:space:]]*$/) {
                 tq = c
                 out = out ";"
                 continue
@@ -92,7 +92,7 @@ function normalize(s,    out, k, c, q, tq, seg) {
                 while (i <= n && (words[i] ~ /^-/ || words[i] ~ /^[0-9]+$/)) i++
                 continue
             }
-            if (base ~ /^(ba|z|da|k)?sh$/ && i < n && words[i + 1] ~ /^-[A-Za-z]*c[A-Za-z]*$/) {
+            if (base ~ /^(bash|sh|zsh|dash|ksh)$/ && i < n && words[i + 1] ~ /^-[A-Za-z]*c[A-Za-z]*$/) {
                 i += 2
                 continue
             }
