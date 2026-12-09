@@ -4,7 +4,11 @@
 Reads ``scripts/model_registry.json``: one entry per model family with a version
 pattern and the id the repository currently uses. For each provider whose key is
 set (or whose list is given with ``--from-file``), finds the highest version that
-matches each family's pattern. When a family has a newer id, ``--apply``:
+matches each family's pattern. The ``google`` provider has no API key: its list
+comes from ``agy models`` (the Antigravity CLI, signed in), whose plain-text rows
+carry effort-suffixed ids that are reduced to base ids. A provider marked
+``optional`` in the registry (``google``, since CI has no ``agy``) is skipped with
+a note when unavailable, and that skip does not make the check incomplete. When a family has a newer id, ``--apply``:
 
 1. replaces every exact occurrence of the old id with the new one in the tracked
    files the registry's ``scan`` globs match (fnmatch, so ``plugins/*.md`` matches
@@ -14,8 +18,8 @@ matches each family's pattern. When a family has a newer id, ``--apply``:
    ``tests/`` directory, the marketplace version once, and ``CITATION.cff``.
 
 Without ``--apply`` it only reports. Writes a Markdown summary with ``--summary``,
-and ``changed`` and ``incomplete`` (a provider skipped or a family unmatched) to
-``$GITHUB_OUTPUT`` when that variable is set; ``--strict`` exits 1 when incomplete.
+and ``changed`` and ``incomplete`` (a required provider skipped or a family
+unmatched) to ``$GITHUB_OUTPUT`` when that variable is set; ``--strict`` exits 1 when incomplete.
 
 Usage:
   update_model_ids.py [--apply] [--strict] [--summary PATH] [--from-file PROVIDER=PATH ...]
@@ -29,6 +33,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -179,7 +184,16 @@ def openai_credential(env: dict[str, str]) -> str | None:
         ) from error
 
 
-CREDENTIALS = {"anthropic": anthropic_credential, "openai": openai_credential}
+def google_credential(env: dict[str, str]) -> str | None:
+    """Path to the ``agy`` CLI on ``PATH``, or None; ``agy`` uses its own signed-in session."""
+    return shutil.which("agy", path=env.get("PATH"))
+
+
+CREDENTIALS = {
+    "anthropic": anthropic_credential,
+    "openai": openai_credential,
+    "google": google_credential,
+}
 
 
 def fetch_anthropic(key: str) -> list[str]:
@@ -201,11 +215,49 @@ def fetch_openai(key: str) -> list[str]:
     return [model["id"] for model in page["data"]]
 
 
-FETCHERS = {"anthropic": fetch_anthropic, "openai": fetch_openai}
+def fetch_google(agy: str) -> list[str]:
+    try:
+        result = subprocess.run(
+            [agy, "models"], capture_output=True, text=True, timeout=120, check=True
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        stderr = getattr(error, "stderr", None) or ""
+        raise UpdateError(
+            f"google: `agy models` failed ({error}); sign in with an interactive `agy` run. {stderr.strip()}"
+        ) from error
+    return ids_from_listing(result.stdout)
 
 
-def ids_from_listing(listing: dict | list) -> list[str]:
-    """Model ids from an API response (``data[].id``) or a Codex models cache (``models[].slug``)."""
+FETCHERS = {
+    "anthropic": fetch_anthropic,
+    "openai": fetch_openai,
+    "google": fetch_google,
+}
+
+EFFORT_SUFFIX = re.compile(r"-(?:low|medium|high|xhigh|max)$")
+
+
+def ids_from_text(text: str) -> list[str]:
+    """Base model ids from ``agy models`` output: the first tab-separated field per row.
+
+    Rows without a tab (the ``Fetching available models...`` banner) are skipped, and a
+    trailing effort suffix is dropped, so ``gemini-4-neon-high`` yields ``gemini-4-neon``.
+    """
+    ids: list[str] = []
+    for line in text.splitlines():
+        if "\t" not in line:
+            continue
+        model_id = EFFORT_SUFFIX.sub("", line.split("\t", 1)[0].strip())
+        if model_id and model_id not in ids:
+            ids.append(model_id)
+    return ids
+
+
+def ids_from_listing(listing: dict | list | str) -> list[str]:
+    """Model ids from an API response (``data[].id``), a Codex models cache
+    (``models[].slug``), or the plain-text output of ``agy models``."""
+    if isinstance(listing, str):
+        return ids_from_text(listing)
     if isinstance(listing, dict):
         listing = listing.get("data", listing.get("models", []))
     ids = []
@@ -413,27 +465,38 @@ def bump_versions(root: Path, changed: list[Path]) -> dict[str, tuple[str, str]]
 # --- driver -------------------------------------------------------------------
 
 
+def read_listing(path: Path) -> dict | list | str:
+    """A saved listing: JSON when it parses, else the plain text of ``agy models``."""
+    text = path.expanduser().read_text()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return text
+
+
 def collect_listings(
     registry: dict, from_files: list[str]
-) -> tuple[dict[str, list[str]], list[str]]:
-    listings, warnings = {}, []
+) -> tuple[dict[str, list[str]], list[str], list[str]]:
+    """Return (listings, warnings, skipped).
+
+    ``warnings`` name required providers that were skipped and make the check
+    incomplete; ``skipped`` names optional providers that were skipped and do not.
+    """
+    listings, warnings, skipped = {}, [], []
     for item in from_files:
         provider, _, path = item.partition("=")
         if provider not in registry["providers"] or not path:
             raise UpdateError(
                 f"--from-file expects PROVIDER=PATH with PROVIDER in {sorted(registry['providers'])}"
             )
-        listings[provider] = ids_from_listing(
-            json.loads(Path(path).expanduser().read_text())
-        )
+        listings[provider] = ids_from_listing(read_listing(Path(path)))
     for provider, spec in registry["providers"].items():
         if provider in listings:
             continue
         key = CREDENTIALS[provider](dict(os.environ))
         if not key:
-            warnings.append(
-                f"{provider}: no credential ({spec['credentials']}); skipped."
-            )
+            message = f"{provider}: no credential ({spec['credentials']}); skipped."
+            (skipped if spec.get("optional") else warnings).append(message)
             continue
         try:
             listings[provider] = FETCHERS[provider](key)
@@ -443,9 +506,9 @@ def collect_listings(
             ) from error
     if not listings:
         raise UpdateError(
-            "no provider list available: set ANTHROPIC_API_KEY and/or OPENAI_API_KEY, or pass --from-file"
+            "no provider list available: set ANTHROPIC_API_KEY and/or OPENAI_API_KEY, put a signed-in agy on PATH, or pass --from-file"
         )
-    return listings, warnings
+    return listings, warnings, skipped
 
 
 def summarize(updates, notes, warnings, bumps, changed, root, checked) -> str:
@@ -492,7 +555,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="fail when a provider is skipped or a family matches no listed model",
+        help="fail when a required provider is skipped or a family matches no listed model",
     )
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
@@ -501,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
     registry_path = root / REGISTRY
     registry = json.loads(registry_path.read_text())
     try:
-        listings, warnings = collect_listings(registry, args.from_file)
+        listings, warnings, skipped = collect_listings(registry, args.from_file)
         updates, notes, unmatched = plan(registry, listings)
         changed, bumps = [], {}
         if args.apply and updates:
@@ -519,7 +582,9 @@ def main(argv: list[str] | None = None) -> int:
 
     for warning in warnings:
         print(f"::warning::{warning}", file=sys.stderr)
-    summary = summarize(updates, notes, warnings, bumps, changed, root, listings)
+    summary = summarize(
+        updates, notes + skipped, warnings, bumps, changed, root, listings
+    )
     print(summary)
     if args.summary:
         args.summary.write_text(summary)

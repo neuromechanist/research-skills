@@ -42,6 +42,24 @@
           "current": "gpt-6-luna"
         }
       }
+    },
+    "google": {
+      "credentials": "the agy CLI on PATH, signed in",
+      "optional": true,
+      "families": {
+        "neon": {
+          "pattern": "^gemini-(\\d+(?:\\.\\d+)?)-neon$",
+          "current": "gemini-4-neon"
+        },
+        "carbon": {
+          "pattern": "^gemini-(\\d+(?:\\.\\d+)?)-carbon$",
+          "current": "gemini-4-carbon"
+        },
+        "hydrogen": {
+          "pattern": "^gemini-(\\d+(?:\\.\\d+)?)-hydrogen$",
+          "current": "gemini-4-hydrogen"
+        }
+      }
     }
   },
   "scan": [
