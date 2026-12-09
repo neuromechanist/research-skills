@@ -145,13 +145,16 @@ done
 
 # Print the frontmatter `name` of an agent file (quotes stripped), or nothing.
 frontmatter_name() {
+    # Tolerates CRLF line endings, quoted values, and an unquoted trailing comment.
     awk '
+        { sub(/\r$/, "") }
         NR == 1 { if ($0 != "---") exit; next }
         $0 == "---" { exit }
         /^name:/ {
             sub(/^name:[ \t]*/, "")
-            sub(/[ \t]+$/, "")
-            gsub(/^["\047]|["\047]$/, "")
+            if ($0 ~ /^"/) { sub(/^"/, ""); sub(/".*$/, "") }
+            else if ($0 ~ /^\047/) { sub(/^\047/, ""); sub(/\047.*$/, "") }
+            else { sub(/[ \t]+#.*$/, ""); sub(/[ \t]+$/, "") }
             print
             exit
         }

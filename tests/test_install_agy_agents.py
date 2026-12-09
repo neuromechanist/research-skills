@@ -207,9 +207,19 @@ def test_target_that_is_not_a_directory_is_an_error(home: Path):
     assert "exists but is not a directory" in result.stderr
 
 
+@pytest.mark.parametrize(
+    "header",
+    [
+        "---\nname: 'paper-review'\ndescription: mine\n---\n",
+        "---\r\nname: paper-review\r\ndescription: mine\r\n---\r\n",
+        "---\nname: paper-review # mine\ndescription: mine\n---\n",
+        '---\nname:   "paper-review"  \ndescription: mine\n---\n',
+    ],
+    ids=["single-quoted", "crlf", "inline-comment", "double-quoted-padded"],
+)
 @pytest.mark.parametrize("layout", ["other-file", "directory-form"])
 def test_same_name_unmarked_agent_is_a_conflict_even_with_force(
-    home: Path, layout: str
+    home: Path, layout: str, header: str
 ):
     target = _user_agents(home)
     if layout == "other-file":
@@ -217,9 +227,7 @@ def test_same_name_unmarked_agent_is_a_conflict_even_with_force(
     else:
         existing = target / "paper-review" / "agent.md"
     existing.parent.mkdir(parents=True)
-    existing.write_text(
-        "---\nname: 'paper-review'\ndescription: mine\n---\nmy own agent\n"
-    )
+    existing.write_bytes((header + "my own agent\n").encode())
     for args in ((), ("--force",)):
         result = _run(home, *args)
         assert result.returncode == 0, result.stderr
@@ -227,7 +235,7 @@ def test_same_name_unmarked_agent_is_a_conflict_even_with_force(
         assert str(existing) in result.stderr
         assert "skipped-conflict=1" in result.stdout
         assert not (target / "paper-review.md").exists()
-        assert existing.read_text().endswith("my own agent\n")
+        assert existing.read_bytes().endswith(b"my own agent\n")
     assert (target / "humanizer.md").exists()
 
 
