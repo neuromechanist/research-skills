@@ -26,14 +26,15 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 
 ## Parity
 
-| Tier | Claude | Codex | Copilot | Notes |
-|---|---|---|---|---|
-| simple | Haiku max | gpt-6-luna max | fastest coding model | brute-force, fully specified cards |
-| implement | Opus medium | gpt-6.1-terra high | balanced coding model | straightforward cards from a detailed plan, including computer use |
-| hard | Opus high | gpt-6.2-sol high | strong reasoning model | protocol, concurrency, security, contract work |
-| lead | Opus xhigh | gpt-6.2-sol xhigh | strongest model | manager, planning, design, first-level advice |
-| frontier | Fable xhigh | gpt-6.2-astra xhigh | frontier model the owner names | only when the owner asks, for long-horizon planning, or a frontier trigger the plan lists |
-| reviewer | Opus medium | gpt-6.2-sol medium | strong reasoning model | a different model family from the implementer when possible |
+| Tier | Claude | Codex | Antigravity | Copilot | Notes |
+|---|---|---|---|---|---|
+| simple | Haiku max | gpt-6-luna max | gemini-4-hydrogen medium | fastest coding model | brute-force, fully specified cards |
+| implement | Opus medium | gpt-6.1-terra high | gemini-4-hydrogen high | balanced coding model | straightforward cards from a detailed plan, including computer use |
+| hard | Opus high | gpt-6.2-sol high | gemini-4-neon high | strong reasoning model | protocol, concurrency, security, contract work |
+| manager | Opus medium | gpt-6.2-sol medium | gemini-4-neon medium | strong reasoning model | the mechanical tick: dispatch, verify, review, merge |
+| lead | Opus xhigh | gpt-6.2-sol xhigh | gemini-4-neon xhigh | strongest model | planning, design, first-level advice |
+| frontier | Fable xhigh | gpt-6.2-astra xhigh | gemini-4-carbon high | frontier model the owner names | only when the owner asks, for long-horizon planning, or a frontier trigger the plan lists |
+| reviewer | Opus medium | gpt-6.2-sol medium | gemini-4-neon medium | strong reasoning model | a different model family from the implementer when possible |
 
 ## Slots
 
@@ -42,6 +43,7 @@ In Steps and Questions, the first column holds each row's identifier (ID); in St
 | claude-worker | Claude | simple, implement, hard | 3 | gui, browser | graphical user interface (GUI) or computer use only with the owner's announced consent |
 | claude-opus | Claude | lead | 1 | gui, browser | |
 | codex | Codex | simple, implement, hard, lead | 0 | | owner opens this slot; never computer use or visible runs |
+| antigravity | Antigravity | simple, implement, hard, reviewer | 0 | | owner opens this slot; recipe in platforms.md |
 
 ## Budget
 

@@ -50,10 +50,11 @@ TEMPLATE_HTML = SKILL_DIR / "assets" / "board.html"
 
 # Default headers, used when a command has to create a missing section.
 # Parity is open-ended: its first column is Tier, its last is Notes, and every
-# column between is a platform the owner has added (Claude, Codex, Copilot, ...).
+# column between is a platform the owner has added (Claude, Codex, Antigravity,
+# Copilot, ...).
 SCHEMA: dict[str, list[str]] = {
     "now": ["Key", "Value"],
-    "parity": ["Tier", "Claude", "Codex", "Copilot", "Notes"],
+    "parity": ["Tier", "Claude", "Codex", "Antigravity", "Copilot", "Notes"],
     "slots": ["Slot", "Platform", "Tiers", "Max", "Can", "Notes"],
     "budget": ["Item", "Limit", "Used", "Resets", "Notes"],
     "waves": ["Wave", "Goal", "Agents", "State", "Exit gate"],

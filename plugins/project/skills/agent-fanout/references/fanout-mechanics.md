@@ -81,6 +81,7 @@ agents. Put standalone TOML agent files under `~/.codex/agents/` (personal) or
 Route roles explicitly when the current account exposes the aliases:
 
 - lead, driver, architect, phase planner, synthesizer: `gpt-6.2-sol` at `xhigh`;
+- loop manager (`project:manager-loop`): `gpt-6.2-sol` at `medium`;
 - hard implementation: `gpt-6.2-sol` at `high`;
 - straightforward implementation, including computer use: `gpt-6.1-terra` at `high`;
 - PR review and validation: `gpt-6.2-sol` at `medium`;
@@ -100,6 +101,14 @@ preserve the tier from the agent-fanout table. This plugin ships opt-in
 `phase-planner.toml` (Sol `xhigh`) and `implementation-worker.toml` (Terra
 `high`) under `agents/templates/`; copy them to the Codex user or project agent
 directory before use.
+
+## Antigravity
+
+On Antigravity (`agy`), the same tiers map to Gemini families,
+always as the base id plus a separate effort (`--model gemini-4-neon --effort xhigh`):
+`gemini-4-neon` at `xhigh` for the lead, `medium` for the loop manager and review, and `high` for hard implementation;
+`gemini-4-hydrogen` at `high` for straightforward implementation and `medium` for brute-force edits;
+`gemini-4-carbon` at `high` for the opt-in frontier tier.
 
 ## GitHub Copilot CLI
 

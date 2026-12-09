@@ -21,6 +21,8 @@ Orchestrate multi-phase feature development using git worktrees, GitHub issues w
   named Opus (`medium`) agents implement, validate, and review; Opus (`high`)
   takes hard or high-risk phases; Haiku (`max`) only brute-force simple edits;
   Fable only when the user asks or for long-horizon planning the user names.
+  Codex and Antigravity drivers follow the same tiers (Sol or Neon `xhigh`
+  lead; see the agent-fanout routing table).
 - **GitHub prose**: Semantic line breaks remain the prose-source default, but
   text posted to GitHub (issue and PR bodies, comments, reviews, and
   discussions) is the exception. Keep each paragraph and list item on one

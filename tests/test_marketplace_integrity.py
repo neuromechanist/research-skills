@@ -247,16 +247,19 @@ def test_claude_routing_has_no_sonnet_tier():
     ]
     assert claude_cells and not any("Sonnet" in cell for cell in claude_cells), claude_cells
     manager = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "SKILL.md").read_text()
-    assert "| Manager | lead tier" in manager, "the loop manager is a driver and runs on the lead tier"
+    assert "| Manager | manager tier" in manager, "the loop manager is mechanical and runs below the lead"
 
 
-# The owner's tier ladder: tier -> (Claude model and effort, Codex model id and effort).
+# The owner's tier ladder: tier -> (Claude, Codex, Antigravity), each a model and effort.
+# Antigravity names the base id plus a separate effort, never an effort-suffixed id.
 TIER_LADDER = {
-    "simple": ("Haiku max", "gpt-6-luna max"),
-    "implement": ("Opus medium", "gpt-6.1-terra high"),
-    "hard": ("Opus high", "gpt-6.2-sol high"),
-    "reviewer": ("Opus medium", "gpt-6.2-sol medium"),
-    "lead": ("Opus xhigh", "gpt-6.2-sol xhigh"),
+    "simple": ("Haiku max", "gpt-6-luna max", "gemini-4-hydrogen medium"),
+    "implement": ("Opus medium", "gpt-6.1-terra high", "gemini-4-hydrogen high"),
+    "hard": ("Opus high", "gpt-6.2-sol high", "gemini-4-neon high"),
+    "reviewer": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
+    "manager": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
+    "lead": ("Opus xhigh", "gpt-6.2-sol xhigh", "gemini-4-neon xhigh"),
+    "frontier": ("Fable xhigh", "gpt-6.2-astra xhigh", "gemini-4-carbon high"),
 }
 
 
@@ -273,19 +276,46 @@ def _table_rows(text: str, header: str) -> dict[str, list[str]]:
 
 def test_routing_tables_follow_the_tier_ladder():
     board = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "board-template.md").read_text()
-    parity = _table_rows(board, "| Tier | Claude | Codex | Copilot | Notes |")
+    parity = _table_rows(board, "| Tier | Claude | Codex | Antigravity | Copilot | Notes |")
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
     routing = _table_rows(fanout, "| Tier | Claude Code | OpenAI Codex |")
-    for tier, (claude, codex) in TIER_LADDER.items():
-        assert parity[tier][1:3] == [claude, codex], f"board Parity {tier}: {parity[tier][1:3]}"
-        model, effort = codex.split()
-        assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
-        assert model in routing[tier][2] and f"`{effort}`" in routing[tier][2], f"agent-fanout {tier}: {routing[tier][2]}"
+    routing["frontier"] = routing["frontier (opt-in only)"]
+    for tier, (claude, codex, antigravity) in TIER_LADDER.items():
+        assert parity[tier][1:4] == [claude, codex, antigravity], f"board Parity {tier}: {parity[tier][1:4]}"
+        if tier == "frontier":
+            # agent-fanout offers Fable and Astra at `high` or `xhigh`; the board pins one effort.
+            assert "Fable" in routing[tier][1] and "gpt-6.2-astra" in routing[tier][2]
+        else:
+            assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
+            model, effort = codex.split()
+            assert model in routing[tier][2] and f"`{effort}`" in routing[tier][2], (
+                f"agent-fanout {tier}: {routing[tier][2]}"
+            )
+        model, effort = antigravity.split()
+        assert model in routing[tier][3] and f"`{effort}`" in routing[tier][3], (
+            f"agent-fanout {tier} Antigravity: {routing[tier][3]}"
+        )
+    assert "manager" not in parity["lead"][-1], "the manager runs on the manager tier, not the lead"
     assert "frontier (opt-in only)" in routing and "frontier" in parity
 
     card = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "card-template.md").read_text()
     card_tier = re.search(r"^Tier: (\S+)", card, re.MULTILINE)
     assert card_tier and card_tier.group(1) in parity, "card template tier must be a board Parity tier"
+
+
+def test_antigravity_ids_are_never_effort_suffixed():
+    suffixed = re.compile(r"gemini-\d+(?:\.\d+)?-(?:neon|carbon|hydrogen)-(?:low|medium|high|xhigh|max)\b")
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    stale = [
+        name
+        for name in filter(None, tracked.split("\0"))
+        if Path(name).suffix in {".md", ".toml", ".json", ".py", ".sh"} and suffixed.search((ROOT / name).read_text())
+    ]
+    assert not stale, f"use the base id plus a separate effort, not a suffixed Antigravity id, in: {stale}"
 
 
 def test_retired_tier_names_are_gone():

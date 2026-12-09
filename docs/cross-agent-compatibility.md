@@ -59,7 +59,7 @@ Codex custom subagents are separate from plugin skills. Current Codex docs defin
 
 The project workflow routes Codex roles by tier: Sol at `xhigh` for the
 driver, architecture, phase planning, supervision, and synthesis; Sol at
-`high` for hard implementation; Terra at `high` for straightforward
+`medium` for the loop manager; Sol at `high` for hard implementation; Terra at `high` for straightforward
 implementation; Sol at `medium` for review; and Luna at `max` only for
 brute-force, fully specified edits. Exact aliases are used only when the
 current account exposes them. The project plugin ships opt-in
@@ -87,17 +87,19 @@ vary by environment.
 
 ## Model routing
 
-Every lead role defaults to the lead tier: Claude Opus at `xhigh` and Codex Sol (`gpt-6.2-sol`).
+Every lead role defaults to the lead tier: Claude Opus at `xhigh`, Codex Sol (`gpt-6.2-sol`), and Antigravity Neon (`gemini-4-neon`) at `xhigh`.
 That covers project initiation, architecture, planning, observation, supervision, and synthesis.
-The frontier tier, Claude Fable and Codex Astra (`gpt-6.2-astra`), is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
-The session driver, the loop manager, and the phase planner are also the lead tier, at `xhigh`.
-Hard implementation goes to Opus or Sol at `high`.
-Straightforward implementation from an approved plan, including computer use, goes to Opus `medium` or Codex Terra (`gpt-6.1-terra`) `high`.
-PR review runs on Opus `medium` (Sol `medium` on Codex).
-Brute-force simple edits go to Claude Haiku or Codex Luna (`gpt-6-luna`) at `max`.
+The frontier tier, Claude Fable, Codex Astra (`gpt-6.2-astra`), and Antigravity Carbon (`gemini-4-carbon`) at `high`, is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
+The session driver and the phase planner are also the lead tier, at `xhigh`.
+The loop manager is mechanical and is not the lead: it runs on the manager tier, Opus, Sol, or Neon at `medium`.
+Hard implementation goes to Opus, Sol, or Neon at `high`.
+Straightforward implementation from an approved plan, including computer use, goes to Opus `medium`, Codex Terra (`gpt-6.1-terra`) `high`, or Antigravity Hydrogen (`gemini-4-hydrogen`) `high`.
+PR review runs on Opus `medium` (Sol `medium` on Codex, Neon `medium` on Antigravity).
+Brute-force simple edits go to Claude Haiku or Codex Luna (`gpt-6-luna`) at `max`, or Antigravity Hydrogen at `medium`.
+Antigravity takes the base model id plus a separate effort (`--model gemini-4-neon --effort high`), never an effort-suffixed id.
 Sonnet is retired from Claude routing: on FrontierCode 1.1, Opus at `medium` outscores Sonnet at `xhigh` for about half the cost per task.
 Any unresolved architecture or high-risk invariant escalates back to the lead tier.
-Copilot CLI and other systems keep the same tiers (lead, hard, implement, review, simple) with whatever models the environment exposes.
+Copilot CLI and other systems keep the same tiers (lead, manager, hard, implement, review, simple) with whatever models the environment exposes.
 
 ## Agent lifecycle
 
