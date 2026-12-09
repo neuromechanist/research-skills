@@ -391,6 +391,62 @@ def test_manager_loop_requires_a_pr_review_before_every_merge():
     assert "only after the PR's own `project:pr-review-toolkit` review" in preamble
 
 
+def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
+    project = PLUGINS_DIR / "project"
+    for path in [
+        project / "commands" / "epic-dev.md",
+        project / "skills" / "epic-dev" / "SKILL.md",
+        project / "skills" / "workflow-reference" / "SKILL.md",
+    ]:
+        text = path.read_text()
+        rel = path.relative_to(ROOT)
+        for stop in (
+            "per-phase implementation plan approval",
+            "Ask for approval of the",
+            "Wait for user to approve the plan",
+            "produces the plan, wait for approval",
+        ):
+            assert stop not in text, f"{rel} still stops for each phase plan: {stop!r}"
+        assert "I ask once, before merging the epic" in text, f"{rel} lacks the default line"
+        assert "approval_mode" in text, f"{rel} lacks the approval_mode override"
+
+        assert "`per-phase` (the owner approves each phase plan and each phase merge" in text, (
+            f"{rel} does not define per-phase as plan and merge approval"
+        )
+        assert "a missing value means `epic`" in text or "missing means epic" in text, (
+            f"{rel} does not default a missing approval_mode"
+        )
+
+        assert "Heavyweight-register work the approved epic plan did not name" in text, (
+            f"{rel} lacks the unnamed Heavyweight-work stop"
+        )
+        assert "I ask once, before merging this PR into" in text, (
+            f"{rel} lets a single-phase PR merge without the one ask"
+        )
+
+    for path in [project / "commands" / "epic-dev.md", project / "skills" / "epic-dev" / "SKILL.md"]:
+        merge = path.read_text().split("Squash merge", 1)[1][:400]
+        assert "per-phase" in merge, f"{path.relative_to(ROOT)}: phase merge ignores approval_mode"
+        assert "single-phase PR" in merge, f"{path.relative_to(ROOT)}: phase merge skips the single-phase ask"
+
+    workflow = (project / "skills" / "workflow-reference" / "SKILL.md").read_text()
+    assert "EnterPlanMode" not in workflow, "shared skill names a Claude-only tool"
+    plan_mode = next(line for line in workflow.splitlines() if "**Plan mode**" in line)
+    assert "per-phase" in plan_mode and "proceeds" in plan_mode
+
+
+def test_manager_loop_merge_authority_states_the_default():
+    manager = PLUGINS_DIR / "project" / "skills" / "manager-loop"
+    pack = (manager / "references" / "plan-pack.md").read_text()
+    authority = pack.split("4. Merge authority:", 1)[1].split("\n5. ", 1)[0]
+    assert "merges every step PR into the epic or integration branch" in authority
+    assert "never merges the epic or a release into the base branch" in authority
+    assert "step PRs auto-merge into the epic or integration branch" in authority
+    assert "I ask once, before merging into <base>" in authority
+    skill = (manager / "SKILL.md").read_text()
+    assert "where the owner approves each phase" not in skill
+
+
 def test_pr_workflows_cap_review_rounds_and_link_unblock_rules():
     project = PLUGINS_DIR / "project"
     convergence = (

@@ -105,6 +105,11 @@ default for other prose source.
    If a question times out unanswered, proceed with the recommended option
    and disclose that at the next checkpoint the user will read ("approving
    this plan also approves X").
+   For an epic, approving the epic plan approves its phase plans and its
+   reviewed phase merges by default; only the epic's merge into the base
+   branch asks again (see `project:epic-dev`).
+   That covers Heavyweight-register work the epic plan names; a phase that
+   needs Heavyweight work the epic plan did not name stops for approval.
 6. **Persist the plan-of-record outside chat.** GitHub epic/issue plus a
    Definition of Done with measurable criteria; make gates self-enforcing
    where possible (a strict expected-failure test on the exact metric beats

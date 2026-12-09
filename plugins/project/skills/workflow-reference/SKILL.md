@@ -62,7 +62,7 @@ Determine the integration branch and branching model:
 4. **Single-phase shortcut:**
    - If only one phase, skip the epic branch layer
    - Create feature branch directly from integration branch
-   - Merge directly to integration branch
+   - Merge directly to integration branch, after the one ask (that PR is the final merge)
 
 ## State File Format
 
@@ -89,6 +89,7 @@ phases:
     status: pending
     pr: null
 current_phase: 2
+approval_mode: epic        # epic (default) | per-phase; missing means epic
 created_at: "2026-02-02T12:00:00Z"
 ---
 
@@ -97,6 +98,8 @@ Running notes about the epic, decisions made, blockers encountered.
 ```
 
 Status transitions: `pending` -> `in_progress` -> `complete`
+
+Approval modes: `approval_mode` takes two values: `epic` (the default; phase plans and phase merges proceed after review) and `per-phase` (the owner approves each phase plan and each phase merge into the epic branch). Any other rule the owner sets is written in the state notes and followed.
 
 ## Git Worktree Operations
 
@@ -169,9 +172,11 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 ## Confirmation Points
 
 **Confirm (pause and ask):**
-- Epic plan: before creating issues and branches, present the full plan
-- Implementation plan: after plan mode (EnterPlanMode) produces the plan, wait for approval
+- Epic plan: before creating issues and branches, present the full plan, ending with the default line ("Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into {integration_branch}. Tell me if you want per-phase plan approval or a different merge rule."); approving it also approves each phase plan and each reviewed phase merge
+- Phase merge: only when `approval_mode` is `per-phase`, before each phase PR merges into the epic branch
+- Implementation plan: only when the state's `approval_mode` is `per-phase`; then the lead writes the phase plan, presents it, and waits for approval (in plan mode where the host has one); by default the lead writes the phase plan to the state notes or a plan file and proceeds
 - Unfixable Critical finding: an accepted Critical finding that cannot be fixed within the phase
+- Unnamed Heavyweight work: a phase that needs Heavyweight-register work the approved epic plan did not name
 - Final epic merge: before merging epic branch to integration
 
 **Auto-proceed (no confirmation):**
@@ -180,7 +185,8 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 - Issue and sub-issue creation (after plan confirmed)
 - State file updates
 - Running tests
-- Review fixes, the delta review, and phase merges (per `pr-review-toolkit` `review-convergence.md` reference)
+- Phase implementation plans (default `approval_mode: epic`)
+- Review fixes, the delta review, and phase merges under the default `approval_mode: epic` (per `pr-review-toolkit` `review-convergence.md` reference)
 - Recovery from CI failures, conflicts, and silent agents (per `engineering-loop` `unblock-rules.md` reference)
 - Worktree cleanup after merge
 - PR creation
@@ -196,6 +202,8 @@ When the user describes only one phase or says "just one phase":
 - Create feature branch directly from integration branch: `feature/issue-{N}-{short-name}`
 - Create single issue (no sub-issues needed)
 - PR targets integration branch directly
+- That PR is the final merge: after its review converges, it gets the one ask before merging; no seam review, since there is no epic branch
+- The presented plan's default line becomes: "Default: I ask once, before merging this PR into {integration_branch}. Tell me if you want plan approval or a different merge rule."
 
 ### Resume interrupted epic
 When invoked with `--resume`:
@@ -216,7 +224,7 @@ When invoked with `--finalize`:
 
 ## Integration with Other Skills/Commands
 
-- **EnterPlanMode**: Invoke at the start of each phase for implementation planning (Codex and Copilot: write the plan before editing)
+- **Plan mode**: by default the lead writes each phase plan to the state notes or a plan file and proceeds without a plan-mode stop; only when `approval_mode` is `per-phase`, use plan mode where the host has one (Claude Code's plan mode; on Codex, Copilot, and Antigravity, present the written plan and wait for approval)
 - **`project:pr-review-toolkit`**: Invoke before merging each phase PR and the final epic PR; its `review-convergence.md` reference caps review at two rounds. The final epic PR, and any promotion of an integration branch into a release branch (for example `develop` to `main`), uses lens `seam` (mode `epic` or `promotion`) per its `seam-review.md` reference
 - **`project:engineering-loop`**: Optionally follow within a phase for the single-PR change workflow (user decides)
 - **TodoWrite**: Track all phases and steps throughout
