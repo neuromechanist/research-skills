@@ -378,12 +378,27 @@ def _antigravity_bullet(skill_md: Path) -> str:
 
 AGY_SETTINGS_RE = re.compile(r"--settings '(\{.*?\})'")
 AGY_READ_BASELINE = {"command(git status)", "command(ls)"}
-# Rules a read-only (plan-mode) run must never hold: allow-listed commands run unsandboxed.
-AGY_PLAN_FORBIDDEN_RE = re.compile(
-    r"^command\((?:git|gh|python3?|uv run|uvx|find|rg|bash|sh)\)$"
-    r"|^command\((?:git (?:push|commit|add|merge|rebase|reset|checkout|tag)|gh pr (?:merge|create|edit|close|comment|review)"
-    r"|gh (?:api|repo|release|issue)|uvx opencite convert)\b"
-    r"|-c\)$"
+# Rules a read-only (plan-mode) run may hold: allow-listed commands run unsandboxed,
+# so plan mode accepts only known read-only prefixes and exact check-script paths;
+# anything new fails by default.
+AGY_PLAN_READ_ONLY = {
+    "command(git status)",
+    "command(ls)",
+    "command(git diff)",
+    "command(git log)",
+    "command(git show)",
+    "command(git grep)",
+    "command(git ls-files)",
+    "command(git check-ignore)",
+    "command(gh pr view)",
+    "command(gh pr diff)",
+    "command(identify)",
+    "command(uvx opencite search)",
+    "command(uvx opencite canonical)",
+}
+AGY_PLAN_READ_ONLY_RE = re.compile(
+    r"^read_file\([^)]+\)$"
+    r"|^command\(uv run --no-project (?:--with \S+ )*python <[^>]+>/\S+\.py\)$"
 )
 AGY_BRIEF_RULE = "run only the listed commands"
 AGY_FAILURE_RULE = "a non-empty `denied_actions` in the result is a failed run"
@@ -405,7 +420,9 @@ def _check_agy_command(label: str, command: str) -> str:
     missing = AGY_READ_BASELINE - set(allow)
     assert not missing, f"{label}: allow-list lacks the read baseline {sorted(missing)}"
     if mode.group(1) == "plan":
-        unsafe = [rule for rule in allow if AGY_PLAN_FORBIDDEN_RE.search(rule)]
+        unsafe = [
+            rule for rule in allow if rule not in AGY_PLAN_READ_ONLY and not AGY_PLAN_READ_ONLY_RE.match(rule)
+        ]
         assert not unsafe, f"{label}: plan-mode allow-list holds write- or code-capable rules {unsafe}"
     return mode.group(1)
 
