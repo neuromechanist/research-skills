@@ -417,6 +417,10 @@ def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
             f"{rel} does not default a missing approval_mode"
         )
 
+        if "epic-dev" in path.parts or path.name == "epic-dev.md":
+            assert "Heavyweight-register work the approved epic plan did not name" in text, (
+                f"{rel} lacks the unnamed Heavyweight-work stop"
+            )
         assert "I ask once, before merging this PR into" in text, (
             f"{rel} lets a single-phase PR merge without the one ask"
         )
