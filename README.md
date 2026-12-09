@@ -58,11 +58,14 @@ The Antigravity CLI (`agy`) converts the Claude marketplace on install and insta
 agy plugin install https://github.com/neuromechanist/research-skills
 ```
 
-The converter drops plugin agents, so install the native review and QA agents separately (optional):
+The converter copies plugin agents, but `agy`'s loader skips them because their Claude frontmatter is not valid `agy` agent frontmatter,
+so install the native review and QA agents with the installer (optional):
 
 ```bash
 ~/.gemini/config/plugins/project/scripts/project-install-agy-agents --scope user
 ```
+
+Rerun `project-install-agy-agents` after `agy plugin install` updates the plugins, so the installed agents match the new templates.
 
 Limits: commands become skills named `project-cmd-<name>` (for example `project-cmd-epic-dev`), and the custom agents cannot pin a model family or effort.
 Exact-tier reviews and workers run as headless `agy -p` processes, as described in the project plugin's `agent-fanout/references/antigravity-dispatch.md`.
