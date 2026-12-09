@@ -71,6 +71,7 @@ bun test         # Run tests
 - Never leave empty catch blocks or silent failures
 - Never add backward-compatibility shims; replace directly
 - Never add TODO without a linked issue
+- Never write Claude slash commands in shared rules; name the skill portably ("the `project:epic-dev` skill"), because Antigravity, Codex, and Copilot do not resolve Claude commands
 
 ## Think Like a Senior Developer
 - Keep the big picture in mind

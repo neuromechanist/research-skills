@@ -1,0 +1,16 @@
+{
+  "deny-package-managers": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/deny-package-managers.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

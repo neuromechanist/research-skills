@@ -45,9 +45,31 @@ Update the current project's configuration:
 
 3. **`AGENTS.md` section comparison** -- Extract H2 headers from both template and project AGENTS.md. Identify missing sections. For matching sections, compare content and suggest updates. Preserve all project-specific customizations (replaced placeholders, custom guidelines, architecture maps). If the project only has CLAUDE.md, offer to migrate shared content into AGENTS.md and leave CLAUDE.md as the Claude adapter.
 
-4. **What gets compared:**
+4. **Antigravity surfaces** -- Antigravity (`agy`) loads `AGENTS.md` and
+   scans `.agents/skills/`, but not Claude locations. From the script output:
+   - `AGY_SKILLS_UNLISTED=<dir>` -- a `.claude/skills/` or
+     `.claude/plugins/<p>/skills/` directory with skills that agy does not
+     see. Propose a root `.agents/skills.json` that lists it, so agy discovers
+     the skills without copies:
+     `{"entries": [{"path": "<dir>"}]}` (relative paths resolve against the
+     repository root; each entry is scanned one level deep). When
+     `HAS_AGY_SKILLS_JSON=true`, propose adding only the missing entry to the
+     existing file. `AGY_SKILLS_LISTED=<dir>` is already covered.
+   - `AGENTS_SLASH_COMMAND=<line>:<command>` -- `AGENTS.md` names a Claude
+     plugin slash command, which agy, Codex, and Copilot do not resolve.
+     Propose the portable rewrite: `/project:epic-dev` becomes "the
+     `project:epic-dev` skill". Keep host slash syntax only in `CLAUDE.md`.
+   - `HAS_AGY_HOOKS=false` -- mention the opt-in guardrail template
+     (`templates/agents/hooks.json` plus
+     `templates/agents/hooks/deny-package-managers.sh`, copied to `.agents/`)
+     only if the project uses agy; never add it unasked. When
+     `HAS_AGY_HOOKS=true`, the file belongs to the project: preview a merge,
+     never overwrite it.
+
+5. **What gets compared:**
    - Template `rules/*.md` vs `.rules/*.md`
    - Template `memory/*.md` vs `./.memory/*.md`, while preserving project fact files
+   - Claude skill directories vs `.agents/skills.json` entries, AGENTS.md slash commands, and `.agents/hooks.json` presence (Antigravity)
    - Template `AGENTS.md` sections vs `./AGENTS.md` sections (script emits `PROJECT_SECTION_SOURCE=agents|claude` so a CLAUDE.md fallback is never silently treated as AGENTS.md)
    - The CLAUDE.md adapter check is performed as an LLM read step (verify it begins with `@AGENTS.md` and contains only Claude-specific additions), not part of the script output
 
@@ -103,6 +125,8 @@ Show preview of what will change for each item. Ask user to confirm which change
   README/INDEX; merge a changed template only after explicit approval.
 - For AGENTS.md sections: use Edit to insert or update specific sections.
 - For CLAUDE.md: use Edit to keep the adapter import (`@AGENTS.md`) and preserve Claude-only additions.
+- For `.agents/skills.json`: create it only when absent; otherwise add the approved entries with Edit and keep every existing entry.
+- For slash-command lines in AGENTS.md: rewrite only the approved lines with Edit.
 - For retired rules: delete the old `.rules/` file only after the user approved its `[REMOVE]` item.
 
 ### Step 5: Verify
