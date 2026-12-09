@@ -288,3 +288,16 @@ def test_antigravity_byte_cap_allows_a_file_at_the_limit(tmp_path: Path):
     over = run_installer(tmp_path, "antigravity", "--template", str(template))
     assert over.returncode == 2
     assert "24001 bytes" in over.stderr
+
+
+def test_antigravity_warns_when_includes_can_exceed_the_cap(tmp_path: Path):
+    target = tmp_path / ".gemini" / "GEMINI.md"
+    target.parent.mkdir(parents=True)
+    target.write_text("# Mine\n\n@[shared](~/rules/shared.md)\n")
+
+    result = run_installer(tmp_path, "antigravity")
+    plain = run_installer(tmp_path / "other", "antigravity")
+
+    assert result.returncode == 0
+    assert "uses @[label](path) includes" in result.stdout
+    assert "includes" not in plain.stdout

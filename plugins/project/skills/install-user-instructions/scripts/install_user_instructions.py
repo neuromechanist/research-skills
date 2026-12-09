@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import difflib
 import os
+import re
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -14,9 +16,11 @@ from pathlib import Path
 START = "<!-- research-skills:global-instructions:start -->"
 END = "<!-- research-skills:global-instructions:end -->"
 SUPPORTED = ("claude", "codex", "copilot", "cursor", "antigravity")
-# Antigravity (agy) truncates any rule file above this many bytes.
+# Antigravity (agy) truncates any rule file above this many bytes, counted after
+# it expands `@[label](path)` includes.
 AGY_RULE_FILE_LIMIT = 24_000
 # Other always-on global rule files agy loads next to ~/.gemini/GEMINI.md.
+AGY_INCLUDE = re.compile(r"@\[[^\]]*\]\([^)]+\)")
 AGY_ALTERNATIVES = (
     Path(".gemini") / "AGENTS.md",
     Path(".gemini") / "config" / "AGENTS.md",
@@ -236,13 +240,23 @@ def main() -> int:
             if target.byte_limit is not None and size > target.byte_limit:
                 raise ValueError(
                     f"{path} would be {size} bytes, above the {target.byte_limit}-byte "
-                    "per-file limit (agy truncates larger rule files); shorten the "
+                    "per-file limit (agy truncates larger rule files, counting them "
+                    "after expanding @[label](path) includes); shorten the "
                     "template or the existing content, or move rules into "
                     "~/.gemini/config/rules/*.md"
                 )
         except (OSError, ValueError) as error:
             print(f"ERROR: {target.system}: {error}", file=sys.stderr)
             return 2
+        if target.byte_limit is not None and AGY_INCLUDE.search(proposed):
+            include_warning = (
+                f"{path} uses @[label](path) includes; agy counts the "
+                f"{target.byte_limit}-byte limit after expanding them, so check "
+                "the included files' sizes too"
+            )
+            target = dataclasses.replace(
+                target, warnings=(*target.warnings, include_warning)
+            )
         plans.append((target, existing, proposed))
 
     changed = False
