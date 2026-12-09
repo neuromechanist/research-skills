@@ -7,6 +7,7 @@ model update, which rewrites ids across ``tests/*.py``, never edits this file.
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -423,3 +424,76 @@ def test_google_text_listing_picks_the_newest_base_id(repo, tmp_path, no_keys, c
         "| google | zeta | `gemini-4-zeta` | `gemini-5-zeta` |"
         in capsys.readouterr().out
     )
+
+
+def agy_on_path(tmp_path: Path, monkeypatch, body: str) -> None:
+    """Prepend a bin dir holding a real `agy` executable that runs ``body`` as sh.
+
+    This stands in for the external Antigravity CLI at its process boundary only;
+    the updater's own fetch, parse, and skip logic runs unchanged.
+    """
+    bin_dir = tmp_path / "agy-bin"
+    bin_dir.mkdir()
+    agy = bin_dir / "agy"
+    agy.write_text(f"#!/bin/sh\n{body}\n")
+    agy.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}")
+
+
+def run_with_google(repo, tmp_path, *extra: str) -> int:
+    claude = listing(tmp_path, "claude", {"data": [{"id": "claude-zeta-5-5"}]})
+    openai = listing(tmp_path, "openai", {"data": [{"id": "gpt-6-zeta"}]})
+    return updater.main(
+        [
+            *extra,
+            "--root",
+            str(repo),
+            "--from-file",
+            f"anthropic={claude}",
+            "--from-file",
+            f"openai={openai}",
+        ]
+    )
+
+
+def test_fetch_google_runs_agy_and_yields_base_ids(
+    repo, tmp_path, no_keys, monkeypatch, capsys
+):
+    with_google(repo)
+    rows = AGY_MODELS + "gemini-5-zeta-high\tGemini 5 Zeta (High)\n"
+    agy_on_path(tmp_path, monkeypatch, f"printf '%s' '{rows}'")
+
+    assert updater.fetch_google(updater.google_credential(dict(os.environ))) == [
+        "gemini-4-zeta",
+        "gemini-pro-orchestrator-zeta",
+        "claude-zeta-5-5",
+        "gemini-5-zeta",
+    ]
+    assert run_with_google(repo, tmp_path, "--strict") == 0
+    out = capsys.readouterr().out
+    assert "Checked: anthropic, google, openai." in out
+    assert "| google | zeta | `gemini-4-zeta` | `gemini-5-zeta` |" in out
+
+
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        ("echo 'not signed in' >&2; exit 1", "`agy models` failed"),
+        ("exit 0", "`agy models` listed no models"),
+    ],
+)
+def test_failing_or_empty_agy_skips_google_and_keeps_other_providers(
+    repo, tmp_path, no_keys, monkeypatch, capsys, body, reason
+):
+    with_google(repo)
+    agy_on_path(tmp_path, monkeypatch, body)
+    output = tmp_path / "gh_output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+
+    code = run_with_google(repo, tmp_path, "--strict")
+
+    captured = capsys.readouterr()
+    assert code == 0, captured.err
+    assert "Checked: anthropic, openai." in captured.out
+    assert f"- google: {reason}" in captured.out and "Skipped." in captured.out
+    assert output.read_text() == "changed=false\nincomplete=false\n"

@@ -8,7 +8,8 @@ matches each family's pattern. The ``google`` provider has no API key: its list
 comes from ``agy models`` (the Antigravity CLI, signed in), whose plain-text rows
 carry effort-suffixed ids that are reduced to base ids. A provider marked
 ``optional`` in the registry (``google``, since CI has no ``agy``) is skipped with
-a note when unavailable, and that skip does not make the check incomplete. When a family has a newer id, ``--apply``:
+a note when unavailable (``agy`` not on ``PATH``, or ``agy models`` failing, timing
+out, or listing nothing), and that skip does not make the check incomplete. When a family has a newer id, ``--apply``:
 
 1. replaces every exact occurrence of the old id with the new one in the tracked
    files the registry's ``scan`` globs match (fnmatch, so ``plugins/*.md`` matches
@@ -216,16 +217,30 @@ def fetch_openai(key: str) -> list[str]:
 
 
 def fetch_google(agy: str) -> list[str]:
+    """Base ids from ``agy models``; UpdateError when it fails or lists nothing.
+
+    stdin is closed so a signed-out ``agy`` cannot block on a login prompt.
+    """
     try:
         result = subprocess.run(
-            [agy, "models"], capture_output=True, text=True, timeout=120, check=True
+            [agy, "models"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=True,
         )
     except (OSError, subprocess.SubprocessError) as error:
         stderr = getattr(error, "stderr", None) or ""
         raise UpdateError(
             f"google: `agy models` failed ({error}); sign in with an interactive `agy` run. {stderr.strip()}"
         ) from error
-    return ids_from_listing(result.stdout)
+    ids = ids_from_listing(result.stdout)
+    if not ids:
+        raise UpdateError(
+            "google: `agy models` listed no models; sign in with an interactive `agy` run."
+        )
+    return ids
 
 
 FETCHERS = {
@@ -500,6 +515,10 @@ def collect_listings(
             continue
         try:
             listings[provider] = FETCHERS[provider](key)
+        except UpdateError as error:
+            if not spec.get("optional"):
+                raise
+            skipped.append(f"{error} Skipped.")
         except (urllib.error.URLError, KeyError, ValueError) as error:
             raise UpdateError(
                 f"{provider}: model list request failed: {error}"
