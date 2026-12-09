@@ -110,6 +110,24 @@ Its native `invoke_subagent` cannot pin a family, so exact-tier delegation runs 
 `/swarm` and `/run-workflow` take only the `inherit`, `flash_lite`, `flash`, and `pro` tiers, so they are not used for tier-exact work.
 When no headless run is possible, the skill's inline fallback applies in the session itself.
 
+## Native agents
+
+The plugins ship native agent templates in `antigravity/agents/<name>.md`, one per Claude agent.
+`agy plugin install` copies them but does not load them,
+so install them with `<project plugin root>/scripts/project-install-agy-agents`
+(user scope `~/.gemini/config/agents/` by default, `--scope project` for `.agents/agents/`, `--dry-run` to preview).
+It marks each file it writes and never overwrites an unmarked file without `--force`; rerun it after `agy plugin install` updates the plugins.
+The installed agents serve in-session delegation through `invoke_subagent`, with these limits (verified on `agy` 1.5.27):
+
+- They run on the `pro` tier, not an exact family and effort, so tier-exact reviews and workers keep the headless recipe above.
+- Their `tools` are capability names: `read_file`, `edit_file`, `write_file`, `run_command`, and `send_message` (`manage_task` is added automatically).
+  The init-event names `view_file`, `replace_file_content`, and `write_to_file` map to the same capabilities,
+  while `list_dir`, `grep_search`, and `find_by_name` grant nothing, so a custom agent without `run_command` cannot list or search:
+  give a read-only reviewer the diff, file list, or paths as files.
+- A name outside the registry stops the agent before it starts (`unknown component: tool ... not found in registry`).
+- A subagent with `run_command` and `commandExecutionPolicy: sandbox` ran `ls` inside a headless parent run with no allow-list.
+- Reading a plugin's `references/` from a headless parent run needed `--add-dir <references dir>`; an interactive session asks instead.
+
 ## Review panels
 
 One reviewer per dispatch by default.

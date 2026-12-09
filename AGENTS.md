@@ -21,8 +21,9 @@ research-skills/
 │   │   ├── skills/{init-project,project-preflight,update-rules,install-user-instructions,workflow-reference,epic-dev,pr-review-toolkit,codebase-onboarding,implementation-planning,engineering-loop,manager-loop,debugging,agent-fanout,ci-scaffolding,docker-packaging,security-audit,document-processing}/
 │   │   ├── agents/{dependency-auditor,release-prep,pr-review-toolkit,security-audit}.md
 │   │   ├── agents/templates/{pr-review-toolkit,security-audit,phase-planner,implementation-worker}.{toml,agent.md}
+│   │   ├── antigravity/agents/      # native Antigravity agent templates (every plugin with agents has one)
 │   │   ├── templates/               # AGENTS, Claude, Cursor, context, memory, config, CI/CD
-│   │   └── scripts/                 # project-preflight, project-init-templates, project-init-labels, project-diff-rules, project-templates-path, project-bump-version (never a top-level bin/, which claude.ai chat and Cowork reject)
+│   │   └── scripts/                 # project-preflight, project-init-templates, project-init-labels, project-diff-rules, project-templates-path, project-bump-version, project-install-agy-agents (never a top-level bin/, which claude.ai chat and Cowork reject)
 │   ├── grant/                        # Grant proposal toolkit
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── .codex-plugin/plugin.json
