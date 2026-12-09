@@ -27,8 +27,9 @@ repository.
 6. Show every destination and diff. For Cursor, show the copy/paste block for
    **Cursor Settings > Rules**; do not invent a filesystem destination.
    For Antigravity, relay every `NOTE=` and `WARNING=` line:
-   `~/.gemini/GEMINI.md` is shared with Gemini CLI, and another global rule
-   file that agy also loads would duplicate the rules.
+   `~/.gemini/GEMINI.md` is shared with Gemini CLI, and agy may also load
+   another global rule file (its docs list them as alternatives without a
+   precedence rule), which would duplicate the rules.
 7. Ask for confirmation of the exact selected destinations and changes.
 8. After confirmation, rerun with `--apply`. Writing outside the workspace may
    require the runtime's normal filesystem approval.

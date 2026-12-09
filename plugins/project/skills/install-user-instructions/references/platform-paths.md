@@ -66,11 +66,13 @@ all of them at the isolated tree explicitly.
 - Target: `~/.gemini/GEMINI.md`, an always-on global rule file of the
   Antigravity CLI (`agy`). Gemini CLI reads the same file, so the managed
   block applies to both tools.
-- Alternatives: agy also loads `~/.gemini/AGENTS.md`,
+- Alternatives: agy's docs also list `~/.gemini/AGENTS.md`,
   `~/.gemini/config/AGENTS.md`, `~/.gemini/config/GEMINI.md`, and modular
-  `~/.gemini/config/rules/*.md`. The installer warns when one of the first
-  three holds the managed block or other content, because every one of them
-  loads, and the same rules would load twice.
+  `~/.gemini/config/rules/*.md` as global rules, as alternatives without a
+  precedence rule; whether agy loads several at once is not verified. The
+  installer warns, and does not refuse, when one of the first three holds the
+  managed block or other content, because agy may load it too and the same
+  rules would then load twice.
 - Limits: agy truncates any rule file above 24,000 bytes, and always-on rules
   share a 20,000-token budget. The installer refuses a result above the
   byte cap instead of writing it.

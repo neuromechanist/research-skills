@@ -34,8 +34,9 @@ installer provides a copy/paste block instead of fabricating a home-directory
 file. Repository `.cursor/rules` remains project-scoped, while `.cursorrules`
 is legacy.
 
-Antigravity also loads `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, and `~/.gemini/config/GEMINI.md` as always-on global rules.
-The installer warns when one of them already holds the managed block or other content, so the same rules do not load twice,
+Antigravity may also load `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, or `~/.gemini/config/GEMINI.md`;
+its docs list these files as alternatives without a precedence rule.
+The installer warns, without refusing, when one of them already holds the managed block or other content, so the same rules do not load twice,
 and it refuses a result above Antigravity's 24,000-byte per-file cap instead of letting `agy` truncate it.
 
 ## Claude Code

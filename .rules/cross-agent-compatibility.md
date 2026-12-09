@@ -85,7 +85,9 @@ apply.
 - Antigravity: `~/.gemini/GEMINI.md`, shared with Gemini CLI. Warn when
   `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, or
   `~/.gemini/config/GEMINI.md` already holds the managed block or other
-  content, because agy loads all of them; refuse a file above agy's
+  content: agy may also load it (its docs list these files as alternatives
+  without a precedence rule), so keep warning rather than refusing; refuse a
+  file above agy's
   24,000-byte per-file cap instead of letting agy truncate it.
 - Preview every change and preserve unowned content. Keep general personal
   defaults at user scope, shared repository rules in `AGENTS.md`, and

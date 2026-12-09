@@ -94,7 +94,11 @@ def resolve_targets(systems: list[str], home: Path) -> list[Target]:
 
 
 def agy_alternative_warnings(home: Path) -> tuple[str, ...]:
-    """Report other agy global rule files that would load next to GEMINI.md."""
+    """Report other agy global rule files that may load next to GEMINI.md.
+
+    agy's docs list these files as alternatives without a precedence rule, so
+    whether several load at once is unverified: warn, never refuse.
+    """
     warnings: list[str] = []
     for relative in AGY_ALTERNATIVES:
         path = home / relative
@@ -103,13 +107,16 @@ def agy_alternative_warnings(home: Path) -> tuple[str, ...]:
         text = path.read_bytes().decode("utf-8", errors="replace")
         if START in text or END in text:
             warnings.append(
-                f"{path} already holds the managed block; agy also loads it, so "
-                "remove one copy to avoid loading the rules twice"
+                f"{path} already holds the managed block; agy may also load it "
+                "(its docs list these files as alternatives without a precedence "
+                "rule), so remove one copy to avoid loading the rules twice"
             )
         elif text.strip():
             warnings.append(
-                f"{path} is not empty and agy also loads it; move any general "
-                "rules it repeats into the managed block to avoid double loading"
+                f"{path} is not empty and agy may also load it (its docs list "
+                "these files as alternatives without a precedence rule); move any "
+                "general rules it repeats into the managed block to avoid double "
+                "loading"
             )
     return tuple(warnings)
 
