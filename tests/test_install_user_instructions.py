@@ -204,3 +204,100 @@ def test_template_encodes_routing_cleanup_and_github_exception():
         "Text posted to GitHub (issue and pull-request bodies, comments, reviews, "
         "and discussions) is the exception" in text
     )
+
+
+def test_antigravity_targets_gemini_md_and_notes_gemini_cli(tmp_path: Path):
+    preview = run_installer(tmp_path, "antigravity")
+    target = tmp_path / ".gemini" / "GEMINI.md"
+
+    assert preview.returncode == 0
+    assert f"SYSTEM=antigravity TARGET={target} STATUS=created" in preview.stdout
+    assert "Gemini CLI" in preview.stdout
+    assert "WARNING=" not in preview.stdout
+    assert not target.exists()
+
+    applied = run_installer(tmp_path, "antigravity", "--apply")
+    again = run_installer(tmp_path, "antigravity", "--check")
+
+    assert applied.returncode == 0
+    assert target.read_text().count(START) == 1
+    assert again.returncode == 0
+    assert "STATUS=current" in again.stdout
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [".gemini/AGENTS.md", ".gemini/config/AGENTS.md", ".gemini/config/GEMINI.md"],
+)
+def test_antigravity_warns_on_alternative_rule_file_with_managed_block(
+    tmp_path: Path, relative: str
+):
+    alternative = tmp_path / relative
+    alternative.parent.mkdir(parents=True, exist_ok=True)
+    original = f"# Mine\n\n{START}\nold rules\n{END}\n"
+    alternative.write_text(original)
+
+    result = run_installer(tmp_path, "antigravity", "--apply")
+
+    assert result.returncode == 0
+    assert f"WARNING={alternative} already holds the managed block" in result.stdout
+    assert alternative.read_text() == original
+    assert (tmp_path / ".gemini" / "GEMINI.md").exists()
+
+
+def test_antigravity_warns_on_nonempty_alternative_and_ignores_empty(tmp_path: Path):
+    config = tmp_path / ".gemini" / "config"
+    config.mkdir(parents=True)
+    (config / "AGENTS.md").write_text("Always use uv.\n")
+    (tmp_path / ".gemini" / "AGENTS.md").write_text("  \n")
+
+    result = run_installer(tmp_path, "antigravity")
+
+    assert result.returncode == 0
+    assert f"WARNING={config / 'AGENTS.md'} is not empty" in result.stdout
+    assert str(tmp_path / ".gemini" / "AGENTS.md") not in result.stdout
+
+
+def test_antigravity_byte_cap_fails_before_any_write(tmp_path: Path):
+    target = tmp_path / ".gemini" / "GEMINI.md"
+    target.parent.mkdir(parents=True)
+    original = "# Existing\n\n" + ("x" * 79 + "\n") * 280
+    target.write_text(original)
+
+    result = run_installer(tmp_path, "claude,antigravity", "--apply")
+
+    assert result.returncode == 2
+    assert "24000-byte per-file limit" in result.stderr
+    assert target.read_text() == original
+    assert not (tmp_path / ".claude" / "CLAUDE.md").exists()
+
+
+def test_antigravity_byte_cap_allows_a_file_at_the_limit(tmp_path: Path):
+    template = tmp_path / "template.md"
+    target = tmp_path / ".gemini" / "GEMINI.md"
+    overhead = len(f"{START}\n\n{END}\n".encode())
+    template.write_text("y" * (24_000 - overhead))
+
+    at_limit = run_installer(
+        tmp_path, "antigravity", "--template", str(template), "--apply"
+    )
+    assert at_limit.returncode == 0
+    assert len(target.read_bytes()) == 24_000
+
+    template.write_text("y" * (24_000 - overhead + 1))
+    over = run_installer(tmp_path, "antigravity", "--template", str(template))
+    assert over.returncode == 2
+    assert "24001 bytes" in over.stderr
+
+
+def test_antigravity_warns_when_includes_can_exceed_the_cap(tmp_path: Path):
+    target = tmp_path / ".gemini" / "GEMINI.md"
+    target.parent.mkdir(parents=True)
+    target.write_text("# Mine\n\n@[shared](~/rules/shared.md)\n")
+
+    result = run_installer(tmp_path, "antigravity")
+    plain = run_installer(tmp_path / "other", "antigravity")
+
+    assert result.returncode == 0
+    assert "uses @[label](path) includes" in result.stdout
+    assert "includes" not in plain.stdout

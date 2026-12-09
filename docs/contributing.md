@@ -45,7 +45,7 @@ documentation with strict link validation. The separate CI typo job still uses
 
 ## Cross-agent compatibility
 
-Any plugin update must check Claude Code, Codex, and GitHub Copilot CLI manifests and install paths together; see [Cross-Agent Compatibility](cross-agent-compatibility.md) for the researched registration paths, and `.rules/cross-agent-compatibility.md` for the update policy itself.
+Any plugin update must check Claude Code, Codex, GitHub Copilot CLI, and Antigravity manifests and install paths together; see [Cross-Agent Compatibility](cross-agent-compatibility.md) for the researched registration paths, and `.rules/cross-agent-compatibility.md` for the update policy itself.
 
 ## Building these docs locally
 

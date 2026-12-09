@@ -49,6 +49,24 @@ copilot plugin marketplace browse research-skills
 copilot plugin install project@research-skills
 ```
 
+### Antigravity
+
+The Antigravity CLI (`agy`) converts the Claude marketplace on install and installs all eight plugins at once; rerun the same command to update.
+`agy` cannot register a third-party catalog, so `name@marketplace` installs do not work here.
+
+```bash
+agy plugin install https://github.com/neuromechanist/research-skills
+```
+
+The converter drops plugin agents, so install the native review and QA agents separately (optional):
+
+```bash
+~/.gemini/config/plugins/project/scripts/project-install-agy-agents --scope user
+```
+
+Limits: commands become skills named `project-cmd-<name>` (for example `project-cmd-epic-dev`), and the custom agents cannot pin a model family or effort.
+Exact-tier reviews and workers run as headless `agy -p` processes, as described in the project plugin's `agent-fanout/references/antigravity-dispatch.md`.
+
 See [docs/cross-agent-compatibility.md](docs/cross-agent-compatibility.md) for the researched registration paths and source links.
 
 ## Plugins
@@ -147,7 +165,7 @@ Complete project lifecycle toolkit combining initialization, epic/sprint workflo
 
 - **init-project** -- scaffold new projects with AGENTS.md, a Claude Code CLAUDE.md import wrapper, `.rules/`, `.context/`, `.memory/`, and config files
 - **update-rules** -- non-destructive project sync of AGENTS.md, the CLAUDE.md adapter, `.rules/`, and `.memory/` convention files against latest templates; user-level setup delegates to `install-user-instructions`
-- **install-user-instructions** -- ask which of Claude Code, Codex, Copilot CLI, and Cursor to configure; preview and install a managed global-default block at each supported user surface without duplicating it in repositories
+- **install-user-instructions** -- ask which of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity to configure; preview and install a managed global-default block at each supported user surface without duplicating it in repositories
 - **epic-dev** -- Codex-facing entrypoint for the `/epic-dev` multi-phase feature workflow with git worktrees, GitHub issues, and phased PR delivery
 - **workflow-reference** -- branch, state-file, worktree, and GitHub command reference for epic/sprint workflows
 - **pr-review-toolkit** -- PR and recent-change review across code quality, tests, error handling, comments/docs, type design, and simplification, plus a `seam` lens for integration reviews: before an epic branch merges or `dev` is promoted to `main`, it checks that the epic's goals are met end to end, that changelogs and versions match what landed, and that nothing fell between the already-reviewed PRs. Lens content is adapted from Anthropic's [`pr-review-toolkit`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit) v1.0.1 (Apache License 2.0) as a cross-agent rewrite with shared rubrics in `references/`.
@@ -167,7 +185,7 @@ Includes autonomous agents: **dependency-auditor** (package vulnerability, versi
 ```
 /init-project "Python EEG analysis package"
 /update-rules project
-"Install my user-level instructions for Claude Code, Codex, Copilot, and Cursor"
+"Install my user-level instructions for Claude Code, Codex, Copilot, Cursor, and Antigravity"
 /epic-dev "build a community dashboard"
 /release-prep --minor
 "Set up CI for this Python project with ruff and pytest"
@@ -229,11 +247,11 @@ research-skills/
 
 ## Skills vs commands
 
-Skills are the preferred surface for agent-callable capabilities and auto-trigger from their description in Claude Code, Codex, and Copilot CLI. Commands are kept only for workflows that benefit from explicit `/command args` orchestration (epic/sprint management, project init, version bumps). Each plugin's skills are listed in the table above; describe your task in natural language and the matching skill will load.
+Skills are the preferred surface for agent-callable capabilities and auto-trigger from their description in Claude Code, Codex, Copilot CLI, and Antigravity. Commands are kept only for workflows that benefit from explicit `/command args` orchestration (epic/sprint management, project init, version bumps). Each plugin's skills are listed in the table above; describe your task in natural language and the matching skill will load.
 
 ## Cross-agent instructions
 
-Use `AGENTS.md` as the shared project instruction file. `CLAUDE.md` imports it with `@AGENTS.md`, then leaves room for Claude Code-only plugin, skill, command, or MCP notes. Use `.memory/` for durable, non-binding observations that any agent or human can review; keep `.context/decisions/` for binding ADRs and `.context/` for analysis. Use `install-user-instructions` for personal defaults across Claude Code, Codex, Copilot CLI, and Cursor; keep repository files limited to project facts and tool-specific deltas so global rules are not repeated downstream.
+Use `AGENTS.md` as the shared project instruction file. `CLAUDE.md` imports it with `@AGENTS.md`, then leaves room for Claude Code-only plugin, skill, command, or MCP notes. Use `.memory/` for durable, non-binding observations that any agent or human can review; keep `.context/decisions/` for binding ADRs and `.context/` for analysis. Use `install-user-instructions` for personal defaults across Claude Code, Codex, Copilot CLI, Cursor, and Antigravity; keep repository files limited to project facts and tool-specific deltas so global rules are not repeated downstream.
 
 ## Versioning
 

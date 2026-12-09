@@ -27,6 +27,7 @@ or customer data is printed.
 Deterministic test probes can set PROJECT_PREFLIGHT_NETWORK_PROBE_COMMAND to a
 real zero-argument command such as true or false, and can set
 PROJECT_PREFLIGHT_CHILD_GH_TOKEN_PRESENT or PROJECT_PREFLIGHT_AGENT_STATUS.
+PROJECT_PREFLIGHT_OS replaces `uname -s` for the macOS git-shim check.
 These overrides are intended for contract tests, not normal workflow use.
 EOF
         exit 0
@@ -238,6 +239,48 @@ if [ "$child_shell_status" = "available" ] && [ "$gh_command_status" = "availabl
     fi
 fi
 
+# Antigravity CLI (agy): presence and version only; `agy --version` is local
+# and bounded, and a run that does not return leaves the version unknown.
+has_agy="false"
+agy_version="unknown"
+agy_git_warning=""
+if has_command "agy"; then
+    has_agy="true"
+    # Bound the call to about 2 s (bash 3.2 has no `timeout`): write to a
+    # temporary file, poll, and kill a run that has not returned. A file, not a
+    # pipe, so a hung child that holds the output open cannot block preflight.
+    agy_version_file="$(mktemp "${TMPDIR:-/tmp}/project-preflight-agy.XXXXXX" 2>/dev/null || true)"
+    if [ -n "$agy_version_file" ]; then
+        trap 'rm -f "$agy_version_file"' EXIT
+        trap 'rm -f "$agy_version_file"; exit 130' INT
+        trap 'rm -f "$agy_version_file"; exit 143' TERM
+        agy --version >"$agy_version_file" 2>/dev/null </dev/null &
+        agy_pid=$!
+        agy_polls=0
+        while kill -0 "$agy_pid" 2>/dev/null && [ "$agy_polls" -lt 20 ]; do
+            sleep 0.1
+            agy_polls=$((agy_polls + 1))
+        done
+        if kill -0 "$agy_pid" 2>/dev/null; then
+            # Hung: kill its children (pkill, where present) and then it, and
+            # do not wait for it; the version stays unknown.
+            pkill -9 -P "$agy_pid" 2>/dev/null || true
+            kill -9 "$agy_pid" 2>/dev/null || true
+        else
+            wait "$agy_pid" 2>/dev/null || true
+            agy_version="$(head -n 1 "$agy_version_file" | tr -d '[:space:]')"
+        fi
+        rm -f "$agy_version_file"
+    fi
+    agy_version="${agy_version:-unknown}"
+    # On macOS /usr/bin/git is the Xcode shim, which fails inside agy's
+    # terminal sandbox with `xcode-select: unable to read data link`.
+    host_os="${PROJECT_PREFLIGHT_OS:-$(uname -s 2>/dev/null || printf unknown)}"
+    if [ "$host_os" = "Darwin" ] && [ "$(command -v git 2>/dev/null || true)" = "/usr/bin/git" ]; then
+        agy_git_warning="the first git on PATH is /usr/bin/git, the Xcode shim, which fails inside the agy sandbox (xcode-select: unable to read data link); put /Library/Developer/CommandLineTools/usr/bin or Homebrew git ahead of it on PATH"
+    fi
+fi
+
 agent_status_override="${PROJECT_PREFLIGHT_AGENT_STATUS:-}"
 agent_surface="${PROJECT_PREFLIGHT_AGENT_SURFACE:-none}"
 if [ -n "$agent_status_override" ]; then
@@ -251,7 +294,7 @@ elif [ "${CLAUDE_NATIVE_AGENTS:-}" = "true" ]; then
 elif [ "${COPILOT_NATIVE_AGENTS:-}" = "true" ]; then
     agent_status="available"
     agent_surface="copilot"
-elif has_command "codex" || has_command "claude" || has_command "copilot"; then
+elif has_command "codex" || has_command "claude" || has_command "copilot" || has_command "agy"; then
     agent_status="unknown"
 else
     agent_status="unavailable"
@@ -293,6 +336,9 @@ if [ "$FORMAT" = "kv" ]; then
     printf 'AGENT_MODEL=%s\n' "$agent_model"
     printf 'AGENT_EFFORT=%s\n' "$agent_effort"
     printf 'AGENT_MAX_REVIEWERS=%s\n' "$agent_max_reviewers"
+    printf 'HAS_AGY=%s\n' "$has_agy"
+    printf 'AGY_VERSION=%s\n' "$agy_version"
+    [ -n "$agy_git_warning" ] && printf 'AGY_GIT_WARNING=%s\n' "$agy_git_warning"
     exit 0
 fi
 
@@ -321,5 +367,8 @@ printf '  "native_agent_status": "%s",\n' "$(json_escape "$agent_status")"
 printf '  "native_agent_surface": "%s",\n' "$(json_escape "$agent_surface")"
 printf '  "agent_model": "%s",\n' "$(json_escape "$agent_model")"
 printf '  "agent_effort": "%s",\n' "$(json_escape "$agent_effort")"
-printf '  "agent_max_reviewers": %s\n' "$agent_max_reviewers"
+printf '  "agent_max_reviewers": %s,\n' "$agent_max_reviewers"
+printf '  "has_agy": %s,\n' "$has_agy"
+printf '  "agy_version": "%s",\n' "$(json_escape "$agy_version")"
+printf '  "agy_git_warning": "%s"\n' "$(json_escape "$agy_git_warning")"
 printf '}\n'

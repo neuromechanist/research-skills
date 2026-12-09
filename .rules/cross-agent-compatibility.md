@@ -1,7 +1,7 @@
 # Cross-Agent Compatibility
 
 Every marketplace or plugin update must consider all supported surfaces:
-Claude Code, Codex, and GitHub Copilot CLI. Do not update one surface's
+Claude Code, Codex, GitHub Copilot CLI, and the Antigravity CLI (`agy`). Do not update one surface's
 manifest, skill, command, agent, documentation, or version without checking the
 equivalent surfaces and either updating them or documenting why they do not
 apply.
@@ -14,6 +14,12 @@ apply.
 - Keep per-plugin manifests in sync where they exist:
   `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and
   `.github/plugin/plugin.json`.
+- Antigravity ships no native manifest. `agy plugin install
+  https://github.com/neuromechanist/research-skills` reads
+  `.claude-plugin/marketplace.json` and converts every Claude plugin, so the
+  Claude manifests are the Antigravity install surface. Do not add
+  `.antigravity-plugin/plugin.json`: a native manifest skips the conversion,
+  and the commands (converted to `project-cmd-<name>` skills) would be lost.
 - Adding a skill or another backward-compatible capability to an existing
   plugin requires a plugin minor bump across every per-plugin manifest and
   marketplace entry. Compatible fixes and updates to existing capabilities use
@@ -76,6 +82,13 @@ apply.
 - Copilot CLI: `${COPILOT_HOME:-~/.copilot}/copilot-instructions.md`.
 - Cursor: User Rules in **Cursor Settings > Rules**. Do not invent an
   undocumented user-level file path.
+- Antigravity: `~/.gemini/GEMINI.md`, shared with Gemini CLI. Warn when
+  `~/.gemini/AGENTS.md`, `~/.gemini/config/AGENTS.md`, or
+  `~/.gemini/config/GEMINI.md` already holds the managed block or other
+  content: agy may also load it (its docs list these files as alternatives
+  without a precedence rule), so keep warning rather than refusing; refuse a
+  file above agy's
+  24,000-byte per-file cap instead of letting agy truncate it.
 - Preview every change and preserve unowned content. Keep general personal
   defaults at user scope, shared repository rules in `AGENTS.md`, and
   tool-specific project files limited to deltas so instructions are not
@@ -90,3 +103,15 @@ apply.
   the skill's trigger description.
 - If a fresh-context agent is not available in the current tool, the skill must
   provide an inline fallback that follows the same reference procedure.
+- Antigravity: every Claude review or QA agent has a native template in the
+  plugin's `antigravity/agents/`, installed by
+  `scripts/project-install-agy-agents`. Those agents cannot pin a family or
+  effort, so a review that must run at an exact tier uses the headless
+  `agy -p --model <base id> --effort <level> --mode plan` recipe with an
+  allow-list in `agent-fanout/references/antigravity-dispatch.md`, and its
+  result is checked for `denied_actions`. A `PreToolUse` hook denial is fed
+  back to the model, is absent from `denied_actions`, and does not end the
+  run, so recipes also check the `step_update` error events (not the whole
+  stream, which can quote the text) for `tool call denied by pre-tool hook`,
+  or the gate results in `structured_output`. Keep both in step when a
+  review skill's procedure or allowed commands change.

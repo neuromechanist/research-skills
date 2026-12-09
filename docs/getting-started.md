@@ -42,12 +42,30 @@ copilot plugin marketplace browse research-skills
 copilot plugin install project@research-skills
 ```
 
+### Antigravity
+
+The Antigravity CLI (`agy`) converts the Claude marketplace on install and installs all eight plugins at once; rerun the same command to update.
+`agy` cannot register a third-party catalog, so `name@marketplace` installs do not work here.
+
+```bash
+agy plugin install https://github.com/neuromechanist/research-skills
+```
+
+The converter drops plugin agents, so install the native review and QA agents separately (optional):
+
+```bash
+~/.gemini/config/plugins/project/scripts/project-install-agy-agents --scope user
+```
+
+Commands become skills named `project-cmd-<name>`, and exact-tier reviews run as headless `agy -p` processes;
+see [Cross-Agent Compatibility](cross-agent-compatibility.md#antigravity).
+
 ### Optional personal defaults
 
 After installing the project plugin, ask it to install user-level instructions:
 
 ```text
-Install my user instructions for Claude Code, Codex, Copilot CLI, and Cursor.
+Install my user instructions for Claude Code, Codex, Copilot CLI, Cursor, and Antigravity.
 ```
 
 The `install-user-instructions` skill asks which systems you actually want,
