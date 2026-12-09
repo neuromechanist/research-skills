@@ -105,6 +105,13 @@ model and effort explicitly on every delegation:
 - PR and focused review: Opus `medium`, Sol `medium`, or Neon `medium`;
 - long-horizon advice: Fable or Astra at `high` or `xhigh`, or Carbon at `high`, only when the user asks or names the job.
 
+On an Antigravity host, the native `invoke_subagent` cannot pin a family or
+effort, so every tier-exact delegation above runs as a headless
+`agy -p --model <base id> --effort <level>` process
+(`references/antigravity-dispatch.md`).
+`/swarm` and `/run-workflow` take only the `inherit`, `flash_lite`, `flash`,
+and `pro` tiers, so they are not used for tier-exact work.
+
 On FrontierCode 1.1, Opus at `medium` scores higher than Sonnet at `xhigh` for about half the cost per task, so Claude routing no longer uses Sonnet.
 
 Escalate a worker one tier (simple to implement, implement to hard, hard to
@@ -134,8 +141,10 @@ full, one delta); see `project:pr-review-toolkit` `review-convergence.md` refere
 Read `references/fanout-mechanics.md` for tool-by-tool instructions: spawning
 (agent tool parameters, naming, model selection, background execution),
 messaging (follow-ups, corrections, stand-downs), task boards, worktree
-commands, and what to do on platforms without subagent support (run the same
-role prompts sequentially in fresh contexts). If you have never spawned an
+commands, headless Antigravity runs, and what to do on platforms without
+subagent support (run the same role prompts sequentially in fresh contexts).
+The headless `agy -p` flags, modes, allow-lists, and model check are in
+`references/antigravity-dispatch.md`. If you have never spawned an
 agent in the current tool, read that file first.
 
 ## Briefing rules (what goes in every prompt)

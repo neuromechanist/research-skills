@@ -318,6 +318,151 @@ def test_antigravity_ids_are_never_effort_suffixed():
     assert not stale, f"use the base id plus a separate effort, not a suffixed Antigravity id, in: {stale}"
 
 
+AGY_ESCALATION = "only when a worker's gate needs more than an allow-list can name"
+
+
+def _tracked_docs() -> list[Path]:
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    return [ROOT / name for name in filter(None, tracked.split("\0")) if Path(name).suffix in {".md", ".toml"}]
+
+
+def test_agy_permission_bypass_appears_only_in_the_worker_escalation_sentence():
+    """``--dangerously-skip-permissions`` is a worker escalation, never a reviewer or default flag."""
+    stray = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in _tracked_docs()
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if "--dangerously-skip-permissions" in line and AGY_ESCALATION not in line
+    ]
+    assert not stray, f"--dangerously-skip-permissions outside the worker-escalation sentence: {stray}"
+
+
+ANTIGRAVITY_BULLET = "- **Antigravity (`agy`):**"
+AGY_COMMAND_RE = re.compile(r"`(agy -p [^`]*)`")
+# Modes each skill's headless agy runs use; read-only reviewers and QA agents use plan mode only.
+AGY_DISPATCH_MODES = {
+    "project/pr-review-toolkit": {"plan"},
+    "project/security-audit": {"plan"},
+    "grant/grant-review": {"plan"},
+    "grant/grant-figure-qa": {"plan"},
+    "manuscript/paper-review": {"plan"},
+    "manuscript/humanizer": {"plan", "accept-edits"},
+    "manuscript/lit-review": {"accept-edits"},
+    "figures/figure-qa": {"plan"},
+}
+
+
+def test_every_copilot_dispatch_has_an_antigravity_dispatch():
+    """A skill that dispatches a Copilot agent also says how to run it headless on Antigravity."""
+    with_copilot = {
+        f"{skill.parent.parent.parent.name}/{skill.parent.name}"
+        for skill in PLUGINS_DIR.glob("*/skills/*/SKILL.md")
+        if any(line.startswith("- **Copilot CLI:**") for line in skill.read_text().splitlines())
+    }
+    assert with_copilot, "expected skills with a Copilot dispatch bullet"
+    assert with_copilot == set(AGY_DISPATCH_MODES), (
+        f"Copilot dispatch without a pinned Antigravity dispatch: {sorted(with_copilot - set(AGY_DISPATCH_MODES))}; "
+        f"stale entries: {sorted(set(AGY_DISPATCH_MODES) - with_copilot)}"
+    )
+
+
+def _antigravity_bullet(skill_md: Path) -> str:
+    lines = [line for line in skill_md.read_text().splitlines() if line.startswith(ANTIGRAVITY_BULLET)]
+    assert len(lines) == 1, f"{skill_md.relative_to(ROOT)}: expected one Antigravity dispatch bullet"
+    return lines[0]
+
+
+AGY_SETTINGS_RE = re.compile(r"--settings '(\{.*?\})'")
+AGY_READ_BASELINE = {"command(git status)", "command(ls)"}
+# Rules a read-only (plan-mode) run may hold: allow-listed commands run unsandboxed,
+# so plan mode accepts only known read-only prefixes and exact check-script paths;
+# anything new fails by default.
+AGY_PLAN_READ_ONLY = {
+    "command(git status)",
+    "command(ls)",
+    "command(git diff)",
+    "command(git log)",
+    "command(git show)",
+    "command(git grep)",
+    "command(git ls-files)",
+    "command(git check-ignore)",
+    "command(gh pr view)",
+    "command(gh pr diff)",
+    "command(identify)",
+    "command(uvx opencite search)",
+    "command(uvx opencite canonical)",
+}
+AGY_PLAN_READ_ONLY_RE = re.compile(
+    r"^read_file\([^)]+\)$"
+    r"|^command\(uv run --no-project (?:--with \S+ )*python <[^>]+>/\S+\.py\)$"
+)
+AGY_BRIEF_RULE = "run only the listed commands"
+AGY_FAILURE_RULE = "a non-empty `denied_actions` in the result is a failed run"
+
+
+def _agy_allow_list(command: str) -> list[str]:
+    settings = AGY_SETTINGS_RE.search(command)
+    assert settings, f"agy -p without a --settings allow-list: {command}"
+    allow = json.loads(settings.group(1))["permissions"]["allow"]
+    assert allow and all(isinstance(rule, str) for rule in allow), f"empty or malformed allow-list: {command}"
+    return allow
+
+
+def _check_agy_command(label: str, command: str) -> str:
+    assert "--dangerously-skip-permissions" not in command, f"{label}: dispatch bypasses permissions: {command}"
+    mode = re.search(r"--mode (plan|accept-edits)\b", command)
+    assert mode, f"{label}: agy -p without --mode plan or --mode accept-edits: {command}"
+    allow = _agy_allow_list(command)
+    missing = AGY_READ_BASELINE - set(allow)
+    assert not missing, f"{label}: allow-list lacks the read baseline {sorted(missing)}"
+    if mode.group(1) == "plan":
+        unsafe = [
+            rule for rule in allow if rule not in AGY_PLAN_READ_ONLY and not AGY_PLAN_READ_ONLY_RE.match(rule)
+        ]
+        assert not unsafe, f"{label}: plan-mode allow-list holds write- or code-capable rules {unsafe}"
+    return mode.group(1)
+
+
+@pytest.mark.parametrize("skill", sorted(AGY_DISPATCH_MODES))
+def test_antigravity_dispatch_pins_tier_mode_and_read_only_rules(skill):
+    plugin, name = skill.split("/")
+    bullet = _antigravity_bullet(PLUGINS_DIR / plugin / "skills" / name / "SKILL.md")
+    commands = AGY_COMMAND_RE.findall(bullet)
+    assert commands, f"{skill}: the Antigravity bullet documents no agy -p command"
+    modes = set()
+    for command in commands:
+        assert "--model gemini-4-neon --effort medium " in command, (
+            f"{skill}: reviewer, QA, and collector runs use Neon at medium effort: {command}"
+        )
+        modes.add(_check_agy_command(skill, command))
+    assert modes == AGY_DISPATCH_MODES[skill], f"{skill}: agy -p modes {modes} != {AGY_DISPATCH_MODES[skill]}"
+    assert AGY_BRIEF_RULE in bullet, f"{skill}: the brief must say to {AGY_BRIEF_RULE!r}"
+    assert AGY_FAILURE_RULE in bullet, f"{skill}: the bullet must say how to recognize a failed run"
+
+
+def test_antigravity_shared_reference_and_worker_recipe():
+    reference = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "references" / "antigravity-dispatch.md").read_text()
+    assert "| reviewer and QA | `--model gemini-4-neon --effort medium` |" in reference
+    assert "The first denied command or file read ends the whole run" in reference
+    assert "jq -e '(.denied_actions // []) | length == 0'" in reference
+    assert "does not sandbox shell commands" in reference
+    assert "Plan mode is what keeps" not in reference
+    platforms = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "references" / "platforms.md").read_text()
+    block = platforms[platforms.index("### Antigravity worker") :]
+    block = block[block.index("```bash") : block.index("```", block.index("```bash") + 3)]
+    assert _check_agy_command("platforms.md Antigravity worker", block.replace("\\\n", " ")) == "accept-edits"
+    assert "jq -e '(.denied_actions // []) | length == 0'" in block
+
+
+def test_no_doc_claims_plan_mode_alone_keeps_a_run_read_only():
+    stale = [str(path.relative_to(ROOT)) for path in _tracked_docs() if "Plan mode is what keeps" in path.read_text()]
+    assert not stale, f"plan mode does not sandbox allow-listed commands; reword: {stale}"
+
+
 def test_retired_tier_names_are_gone():
     retired = re.compile(r"worker-light|worker-hard|intermediate tier|worker tier|worker-tier|Tier: worker\b")
     tracked = subprocess.run(

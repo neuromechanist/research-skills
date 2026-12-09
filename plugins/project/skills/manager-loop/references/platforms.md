@@ -1,7 +1,7 @@
 # Platforms: Where the Manager Runs, Where Workers Run
 
 One manager is authoritative: it holds the board's lease, it alone merges, and every worker on every platform reports to it.
-Workers run wherever the parity table and the slots say: Claude locally or in the cloud, Codex, Copilot, or remote hosts.
+Workers run wherever the parity table and the slots say: Claude locally or in the cloud, Codex, Antigravity, Copilot, or remote hosts.
 The same card, the same gates, and the same report schema apply on every platform.
 
 ## Parity is live
@@ -34,6 +34,7 @@ Computer use and visible graphical user interface (GUI) runs act on the owner's 
 | Claude Code (recommended) | the start prompt prefixed with `/loop ` and no interval; the manager ends each tick by scheduling its next wake | a structured question tool; a notification to reach the owner away from the terminal | workers run in the background so a completion wakes the manager early; mechanics below |
 | Codex, interactive | the owner keeps one session open; a scheduler sends "Run one manager tick" into it with `codex queue --thread <session> --message ... --resume`, where the installed version has `codex queue` | `request_user_input` when the session lists it, else plain text; see "Codex mechanics" | verify one manual tick before scheduling; the lease stops a queued tick from overlapping a running one |
 | Codex, headless | a scheduler (cron, launchd, a systemd timer) runs `codex exec -m <model id> -s workspace-write -c sandbox_workspace_write.network_access=true -C <repo> "<start prompt>"` once per tick; add the `writable_roots` setting from "Codex worker" when the manager runs in a linked worktree, or use `-s danger-full-access` | none in `codex exec`: questions go to the board and a notification | a headless manager needs network access (`gh`, pushes) and write access to the repository (the board, commits); workers must be detached and write report files, because nothing wakes a headless manager early |
+| Antigravity (`agy`) | the owner keeps one interactive `agy` session open and ticks it, or a scheduler runs `cd <repo> && agy -p "<start prompt>" --model gemini-4-neon --effort medium --mode accept-edits --settings '{"permissions":{"allow":[...]}}'` once per tick, the allow-list naming the board script, the `git` and `gh` subcommands the runbook uses, and the worker dispatch commands | `ask_question` in an interactive session; none in `agy -p`: questions go to the board and a notification | same rules as headless Codex when run by a scheduler; see "Antigravity mechanics" |
 | Copilot command-line interface (CLI) | interactive session ticked by the owner, or a non-interactive prompt run per tick from a scheduler; verify the flags with `copilot --help` on the installed version | `ask_user` when enabled (disabled by `--no-ask-user`); verify the same way | same rules as headless Codex when non-interactive; not yet verified on a live install |
 | A cloud scheduled agent | one tick per run against a board kept on a pushed branch | board and notification only | the lease and the board's commits must go through the branch; use only when the owner wants the manager off their machines |
 
@@ -59,10 +60,16 @@ Whatever the host, record every question on the board first; the host's question
 - Model ids (read from `~/.codex/models_cache.json`; re-check on the installed version): `gpt-6.2-astra` (frontier, Fable level), `gpt-6.2-sol` (lead, Opus level), `gpt-6.2-sol` at high (hard) and medium (reviewer and manager), `gpt-6.1-terra` (implement), `gpt-6-luna` (simple).
 - Headless ticks: nothing wakes the manager early, so workers are detached and write report files; a refused tick ends the run, and the scheduler's next run retries.
 
-### Antigravity model ids
+### Antigravity mechanics
 
+The shared mechanics (modes, allow-list, model check, report schema, follow-up rounds) are in `project:agent-fanout`'s `antigravity-dispatch.md` reference.
+
+- Questions: `ask_question` works only in an interactive `agy` session; a headless `agy -p` run cannot prompt, so its questions go to the board and a notification.
 - Model ids (read from `agy models`; re-check on the installed version): `gemini-4-neon` (lead at xhigh, hard at high, reviewer and manager at medium), `gemini-4-hydrogen` (implement at high, simple at medium), `gemini-4-carbon` (frontier at high).
 - Always pass the base id with a separate effort (`--model gemini-4-neon --effort high`); `agy` also lists effort-suffixed ids, but a suffixed id conflicts with `--effort`.
+- Headless ticks: as for Codex, nothing wakes the manager early, so workers are detached and write report files; a refused tick ends the run, and the scheduler's next run retries.
+  A headless manager needs `--mode accept-edits` (the board and commits) and an allow-list; the default headless mode denies every shell command that is not allow-listed, and the first denial ends the run.
+- macOS: `/usr/bin/git` is the Xcode shim and fails inside the `agy` sandbox (`xcode-select: unable to read data link`); allow-listed `git` commands run normally, and Homebrew git ahead of `/usr/bin` on `PATH` fixes sandboxed `git`.
 
 ### Copilot CLI mechanics
 
@@ -102,6 +109,32 @@ Anything else: stop it and dispatch again.
 Write the thread id, model, and effort on the board's Agents row.
 Prefer `workspace-write` with those settings; use `-s danger-full-access` only when a gate needs more, and then the preamble's rules are the only barrier.
 A fix round is a new `codex exec` in the same worktree with the continuation line, the PR number, and the decided findings.
+
+### Antigravity worker
+
+```bash
+cd <worktree> && agy -p "<preamble + card + live facts>" \
+  --model <base id> --effort <effort> --mode accept-edits \
+  --settings '{"permissions":{"allow":["command(git status)","command(ls)","command(git diff)","command(git log)","command(<gate>)","command(git add)","command(git commit)","command(git push)","command(gh pr create)","command(gh pr view)"]}}' \
+  --json-schema <skill>/assets/report.schema.json --output-format stream-json \
+  > <evidence>/agy-events.jsonl 2> <evidence>/agy-stderr.log
+jq -c 'select(.event == "result") | .result' <evidence>/agy-events.jsonl > <evidence>/agy-result.json
+jq -e '(.denied_actions // []) | length == 0' <evidence>/agy-result.json
+```
+
+The allow-list holds the read baseline (`git status`, `ls`, `git diff`, `git log`), the card's gate commands, and the `git` and `gh` subcommands it needs.
+The first command it does not name is denied and ends the whole run, so the preamble adds: "Read, list, and search files with your built-in tools (`view_file`, `list_dir`, `grep_search`, `find_by_name`); run only the commands this card lists, one at a time, without pipes, chains, or redirection."
+Allow-listed network commands work (an allow-listed `git ls-remote` reached a public remote), and a commit in a linked worktree needs no extra setting.
+`agy` has no directory flag, so the run starts in the card's worktree.
+Run it in the background (or detached for long cards), one evidence directory per card and round.
+Right after it starts, confirm the model from the first event of `agy-events.jsonl` (`"event": "init"`): `init.model` must be the card's base id and `init.cwd` the card's worktree; anything else, stop it and dispatch again.
+Effort is not echoed, but an invalid model and effort pair fails before the run starts, so the flag is the record.
+Write the conversation id (`conversation_id` in the same event), model, and effort on the board's Agents row.
+The report is the `structured_output` object in `agy-result.json`, shaped by the worker report schema.
+A denial does not change the exit code: the run exits 0 with `status: "SUCCESS"`, a non-empty `denied_actions` list, an empty `response`, and a stderr line naming the missing rule.
+So the `jq -e` line above is the success check (an empty `response` is the backup); on a failure, add the rule if the card needs that command, and dispatch again.
+Use `--dangerously-skip-permissions` only when a worker's gate needs more than an allow-list can name; then the preamble's rules are the only barrier, as with Codex `danger-full-access`.
+A fix round is `agy -p "<continuation line + PR number + decided findings>" --conversation <conversation id>` in the same worktree with the same flags, because `--settings` is never saved; when the conversation is gone, a new run with the continuation line works the same way.
 
 ### Copilot CLI worker
 

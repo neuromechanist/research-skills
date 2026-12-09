@@ -38,7 +38,7 @@ auditable field, as with Codex `-c model_reasoning_effort=`.
 Headless caveats (docs): runs use cached credentials from one interactive login;
 the default `permission_mode` is `request-review`, which denies approval-gated tools in `-p` runs;
 `--dangerously-skip-permissions`, `--mode accept-edits|auto|plan`, and `--sandbox` change that.
-Which combination gives a read-only reviewer that can still run `gh` and `git diff` is not yet verified.
+The verified read-only and worker flag sets are in "Headless dispatch (verified)" below.
 
 ## Subagents cannot pin a Gemini family
 
@@ -164,7 +164,71 @@ Each rule file is capped at 24 KB, and always-on rules share a 20,000-token budg
 9. **CI.** Optional: an `agy plugin validate` job after conversion,
    only if the CLI installs in CI without sign-in (validate itself needs no credentials).
 
-Open checks before implementing step 2:
-the exact read-only flag set for a headless reviewer,
-whether `--add-dir` or the worktree `cwd` is enough for a worker to commit,
-and where headless runs record the model (the `init` event of `stream-json` names it).
+## Headless dispatch (verified)
+
+All verified on `agy` 1.5.27 in scratch git repositories, with `gemini-4-hydrogen` at `low` effort.
+The recipes built on them are in `plugins/project/skills/agent-fanout/references/antigravity-dispatch.md`
+and the "Antigravity worker" section of `plugins/project/skills/manager-loop/references/platforms.md`.
+
+- Default headless `agy -p` (`permission_mode` `request-review`) still writes files, so it is not read-only.
+- Shell commands in a headless run are denied unless allow-listed;
+  stderr names the missing rule (`Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>))`).
+- Plan mode: `--mode plan --settings '{"permissions":{"allow":["command(cat)","command(git diff)"]}}'`
+  ran `cat` and `git diff`, refused to create a file with its edit tools,
+  and wrote its `implementation_plan.md` only under `~/.gemini/antigravity-cli/brain/<conversation id>/`.
+- Plan mode does not sandbox shell commands (PR #155 round-1 review probe):
+  an allow-listed `command(python3 -c)` under `--mode plan` created a file.
+  A plan-mode run is read-only only as far as every allowed rule is read-only,
+  so reviewer lists hold no interpreter rules, and the brief forbids output flags on read commands that have them
+  (`git diff --output=`, `git log --output=`, `git grep -O`, `opencite search -o`).
+- Rules match by prefix on the parsed command: `command(git diff)` allowed `git diff --stat`;
+  a chain is checked part by part (`git diff; touch x` was denied with only `command(git diff)` listed);
+  an exact path works as a prefix (`command(uv run --no-project <abs path>/chk.py)` ran that script, while `uv run --no-project python -c ...` was denied).
+- Files inside the run's directory are read without a rule.
+  A file outside it (a plugin's `references/`) is denied until `read_file(<directory>)` is allow-listed;
+  `--add-dir <directory>` also works.
+- The first denied command or file read ends the whole run, and the exit code does not show it:
+  the run exits 0 with `status: "SUCCESS"`, an empty `response`,
+  a `denied_actions` list in the result (`[{"action": "command", "display_name": "Bash"}]`, or `[{"action": "read_file", "display_name": "ReadFile"}]` for a file),
+  and a stderr line starting `no output produced` that names the missing rule.
+  A successful run has no `denied_actions` key.
+  The primary check is `jq -e '(.denied_actions // []) | length == 0' agy-result.json`; an empty `response` is the backup.
+  The round-1 review's first pr-review-toolkit probe failed this way when the reviewer ran an unlisted `ls -la`,
+  so every allow-list now starts from `command(git status)` and `command(ls)`,
+  and every brief says to read, list, and search with the built-in tools and run only the listed commands.
+- Built-in tools listed in the `init` event include `view_file`, `list_dir`, `grep_search`, `find_by_name`, and `run_command`;
+  a file read appears as `read_file` in `step_update` events and in permission rules.
+- Worker: `--mode accept-edits --settings '{"permissions":{"allow":["command(git add)","command(git commit)","command(git rev-parse)","command(git ls-remote)"]}}'`
+  created a file and committed, in a plain repository and in a linked worktree, with no writable-root setting.
+- Network: an allow-listed `git ls-remote https://github.com/octocat/Hello-World HEAD` returned the remote head from a worker run,
+  so allow-listed `git push` and `gh` need no separate network setting. Nothing was pushed.
+- Structured output: `--json-schema <path>` with the manager-loop worker report schema produced a schema-shaped report.
+  With `--output-format json` the single result object carries `conversation_id`, `status`, `response` (the report as a JSON string),
+  `structured_output` (the report as an object), `json_schema`, `num_turns`, `duration_seconds`, `usage`, and, after a denial, `denied_actions`.
+  With `--output-format stream-json` the same object is the `result` field of the final `{"event": "result"}` event.
+- Model check: the first `stream-json` event is `{"event": "init", "conversation_id": ..., "init": {"model", "cwd", "tools", "permission_mode", "json_schema"}}`.
+  `init.model` echoed `gemini-4-hydrogen`; effort and `--mode` are not echoed
+  (`permission_mode` stayed `request-review` under `--mode accept-edits`).
+  Invalid model and effort pairs fail before the run starts, so the flag is the record.
+- Follow-up rounds: `agy -p "<continuation>" --conversation <id>` resumed headless with the earlier turn in context
+  (it named the file and commit message from turn 1, then committed again; `num_turns` 2, same `conversation_id`).
+  The full flag set was passed again, since `--settings` is never saved.
+- `agy` has no working-directory flag; the run's `cwd` is the shell's, and `init.cwd` echoes it.
+- macOS: in the default sandbox `/usr/bin/git` (the Xcode shim) fails with `xcode-select: unable to read data link`;
+  allow-listed `git` commands ran normally. Homebrew git is not installed on the test machine, so the `PATH` fix comes from the downstream report.
+- Native subagents and `/swarm` or `/run-workflow` take only the `inherit`, `flash_lite`, `flash`, and `pro` tiers,
+  so tier-exact delegation inside an `agy` session also shells out to `agy -p`.
+- End-to-end reviewer (2026-12-09, after the round-1 fixes): the exact `project:pr-review-toolkit` recipe at the real reviewer tier,
+  run from a scratch repository whose `feature` branch added a `median` with an even-length bug and no empty-input check:
+
+  ```bash
+  agy -p "<brief: scope git diff main...HEAD, lens all, read review-procedure.md and review-rubrics.md, built-in tools, only the listed commands>" \
+    --model gemini-4-neon --effort medium --mode plan \
+    --settings '{"permissions":{"allow":["read_file(<pr-review-toolkit dir>)","command(git status)","command(ls)","command(git diff)","command(git log)","command(git show)","command(gh pr view)","command(gh pr diff)"]}}' \
+    --output-format stream-json > agy-events.jsonl 2> agy-stderr.log
+  ```
+
+  It ran 44 s, exited 0, and `init.model` was `gemini-4-neon`.
+  It read both references and `AGENTS.md`, then ran `git status`, `git diff main...HEAD`, `ls`, and `git log`.
+  The result had no `denied_actions` and a 2,450-character review in the skill's output shape,
+  which found both planted defects and cited the `AGENTS.md` rule; stderr was empty and the repository was unchanged.
