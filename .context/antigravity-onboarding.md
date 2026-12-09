@@ -343,5 +343,8 @@ Phase 5 (issue #149), checked on `agy` 1.5.27 on 2026-12-09 against the built-in
   The first template matched the escaped text, so `cd web && npm install` and a newline-separated `npm` passed;
   the fixed script decodes the escapes, splits simple commands outside quotes, skips wrapper words (`sudo`, `env`, `command`, `exec`, `time`, `nohup`, `xargs`, `nice`, `builtin`, and `bash -c` style shells),
   and a live rerun with `cd web && npm --version` was denied by the hook.
+  Round 2 made the scan linear (a character array instead of repeated string copies; agy treats a hook that exceeds its 10 s timeout as allow),
+  skips here-document bodies, passes `command -v` and `command -V` lookups, and skips the shell keywords `if`, `then`, `do`, `else`, `elif`, `while`, `until`, and `!`.
+  On macOS awk a 200 KB here-document payload now takes about 0.24 s and 3,000 quoted arguments about 0.06 s, against 6 s for 50 KB and 146 s for 3,000 quoted arguments before.
   It remains a best-effort guardrail: aliases, functions, `eval`, and script files evade it.
 - Not verified: whether agy loads more than one of the four global rule files when several exist (the docs list them as alternatives without a precedence rule), so the installer warns rather than refusing.

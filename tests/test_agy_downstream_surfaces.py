@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -236,6 +237,13 @@ def test_agy_encoding_matches_the_probe():
         "sh -c 'cd web && npm ci'",
         'zsh -lc "pip install x"',
         "npm install > log.txt 2>&1",
+        "if true; then npm i; fi",
+        "for p in a b; do pip install $p; done",
+        "if ! npm test; then echo failed; fi",
+        "while true; do npx x; done",
+        "command -p npm i",
+        "cat <<EOF\nhello\nEOF\nnpm i",
+        "cat <<-'EOF'\n\tnpm i\n\tEOF\nnpm ci",
     ],
 )
 def test_hook_denies_package_managers(command_line: str):
@@ -266,6 +274,12 @@ def test_hook_denies_package_managers(command_line: str):
         "cat package.json && bun test",
         "python3 -m pytest",
         'bash -c "echo npm"',
+        "command -v npm",
+        "command -V pip3",
+        "if command -v npm; then echo found; fi",
+        "cat > notes.md <<EOF\nnpm i\npip install x\nEOF\necho done",
+        "cat <<'END'\nnpx tsc\nEND",
+        "cat <<< 'npm i'",
     ],
 )
 def test_hook_allows_other_commands(command_line: str):
@@ -286,3 +300,37 @@ def test_hook_allows_payload_without_command_line():
 
     assert result.returncode == 0
     assert json.loads(result.stdout) == {"decision": "allow"}
+
+
+def _timed(command_line: str) -> tuple[dict, float]:
+    started = time.monotonic()
+    result = _decide(command_line)
+    elapsed = time.monotonic() - started
+    assert result.returncode == 0
+    return json.loads(result.stdout), elapsed
+
+
+BIG_BODY = ("x" * 99 + "\n") * 2000  # 200 KB
+
+
+def test_hook_large_heredoc_then_npm_is_denied_fast():
+    decision, elapsed = _timed(f"cat > big.txt <<EOF\n{BIG_BODY}EOF\necho done; npm i")
+
+    assert decision["decision"] == "deny"
+    assert elapsed < 2
+
+
+def test_hook_large_heredoc_body_with_npm_is_allowed_fast():
+    decision, elapsed = _timed(
+        f"cat > big.txt <<'EOF'\n{BIG_BODY}npm i\nEOF\necho done"
+    )
+
+    assert decision == {"decision": "allow"}
+    assert elapsed < 2
+
+
+def test_hook_many_quoted_arguments_stay_fast():
+    decision, elapsed = _timed(" ".join(['echo "a b; c"'] * 3000) + "; npm i")
+
+    assert decision["decision"] == "deny"
+    assert elapsed < 2
