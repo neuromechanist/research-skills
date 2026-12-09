@@ -173,23 +173,38 @@ and the "Antigravity worker" section of `plugins/project/skills/manager-loop/ref
 - Default headless `agy -p` (`permission_mode` `request-review`) still writes files, so it is not read-only.
 - Shell commands in a headless run are denied unless allow-listed;
   stderr names the missing rule (`Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>))`).
-- Read-only reviewer: `--mode plan --settings '{"permissions":{"allow":["command(cat)","command(git diff)"]}}'`
-  ran `cat` and `git diff`, refused to create a file,
+- Plan mode: `--mode plan --settings '{"permissions":{"allow":["command(cat)","command(git diff)"]}}'`
+  ran `cat` and `git diff`, refused to create a file with its edit tools,
   and wrote its `implementation_plan.md` only under `~/.gemini/antigravity-cli/brain/<conversation id>/`.
-- Rules match by prefix: `command(git diff)` allowed `git diff --stat`.
+- Plan mode does not sandbox shell commands (PR #155 round-1 review probe):
+  an allow-listed `command(python3 -c)` under `--mode plan` created a file.
+  A plan-mode run is read-only only as far as every allowed rule is read-only,
+  so reviewer lists hold no interpreter rules, and the brief forbids output flags on read commands that have them
+  (`git diff --output=`, `git log --output=`, `git grep -O`, `opencite search -o`).
+- Rules match by prefix on the parsed command: `command(git diff)` allowed `git diff --stat`;
+  a chain is checked part by part (`git diff; touch x` was denied with only `command(git diff)` listed);
+  an exact path works as a prefix (`command(uv run --no-project <abs path>/chk.py)` ran that script, while `uv run --no-project python -c ...` was denied).
 - Files inside the run's directory are read without a rule.
   A file outside it (a plugin's `references/`) is denied until `read_file(<directory>)` is allow-listed;
   `--add-dir <directory>` also works.
-- A denied tool does not fail the run: it exits 0 with `status: "SUCCESS"`, an empty `response`,
+- The first denied command or file read ends the whole run, and the exit code does not show it:
+  the run exits 0 with `status: "SUCCESS"`, an empty `response`,
+  a `denied_actions` list in the result (`[{"action": "command", "display_name": "Bash"}]`, or `[{"action": "read_file", "display_name": "ReadFile"}]` for a file),
   and a stderr line starting `no output produced` that names the missing rule.
-  Callers must treat an empty `response` as a failed dispatch.
+  A successful run has no `denied_actions` key.
+  The primary check is `jq -e '(.denied_actions // []) | length == 0' agy-result.json`; an empty `response` is the backup.
+  The round-1 review's first pr-review-toolkit probe failed this way when the reviewer ran an unlisted `ls -la`,
+  so every allow-list now starts from `command(git status)` and `command(ls)`,
+  and every brief says to read, list, and search with the built-in tools and run only the listed commands.
+- Built-in tools listed in the `init` event include `view_file`, `list_dir`, `grep_search`, `find_by_name`, and `run_command`;
+  a file read appears as `read_file` in `step_update` events and in permission rules.
 - Worker: `--mode accept-edits --settings '{"permissions":{"allow":["command(git add)","command(git commit)","command(git rev-parse)","command(git ls-remote)"]}}'`
   created a file and committed, in a plain repository and in a linked worktree, with no writable-root setting.
 - Network: an allow-listed `git ls-remote https://github.com/octocat/Hello-World HEAD` returned the remote head from a worker run,
   so allow-listed `git push` and `gh` need no separate network setting. Nothing was pushed.
 - Structured output: `--json-schema <path>` with the manager-loop worker report schema produced a schema-shaped report.
   With `--output-format json` the single result object carries `conversation_id`, `status`, `response` (the report as a JSON string),
-  `structured_output` (the report as an object), `json_schema`, `num_turns`, `duration_seconds`, and `usage`.
+  `structured_output` (the report as an object), `json_schema`, `num_turns`, `duration_seconds`, `usage`, and, after a denial, `denied_actions`.
   With `--output-format stream-json` the same object is the `result` field of the final `{"event": "result"}` event.
 - Model check: the first `stream-json` event is `{"event": "init", "conversation_id": ..., "init": {"model", "cwd", "tools", "permission_mode", "json_schema"}}`.
   `init.model` echoed `gemini-4-hydrogen`; effort and `--mode` are not echoed
@@ -203,3 +218,17 @@ and the "Antigravity worker" section of `plugins/project/skills/manager-loop/ref
   allow-listed `git` commands ran normally. Homebrew git is not installed on the test machine, so the `PATH` fix comes from the downstream report.
 - Native subagents and `/swarm` or `/run-workflow` take only the `inherit`, `flash_lite`, `flash`, and `pro` tiers,
   so tier-exact delegation inside an `agy` session also shells out to `agy -p`.
+- End-to-end reviewer (2026-12-09, after the round-1 fixes): the exact `project:pr-review-toolkit` recipe at the real reviewer tier,
+  run from a scratch repository whose `feature` branch added a `median` with an even-length bug and no empty-input check:
+
+  ```bash
+  agy -p "<brief: scope git diff main...HEAD, lens all, read review-procedure.md and review-rubrics.md, built-in tools, only the listed commands>" \
+    --model gemini-4-neon --effort medium --mode plan \
+    --settings '{"permissions":{"allow":["read_file(<pr-review-toolkit dir>)","command(git status)","command(ls)","command(git diff)","command(git log)","command(git show)","command(gh pr view)","command(gh pr diff)"]}}' \
+    --output-format stream-json > agy-events.jsonl 2> agy-stderr.log
+  ```
+
+  It ran 44 s, exited 0, and `init.model` was `gemini-4-neon`.
+  It read both references and `AGENTS.md`, then ran `git status`, `git diff main...HEAD`, `ls`, and `git log`.
+  The result had no `denied_actions` and a 2,450-character review in the skill's output shape,
+  which found both planted defects and cited the `AGENTS.md` rule; stderr was empty and the repository was unchanged.
