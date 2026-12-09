@@ -329,7 +329,7 @@ Phase 5 (issue #149), checked on `agy` 1.5.27 on 2026-12-09 against the built-in
   The control run, the same command with the hook set to `"enabled": false`, ran `npm --version` (exit 0, `11.20.0`).
   So a hook denial does not appear in `denied_actions`, and the run continues.
   With `--output-format stream-json` the denied call is a `step_update` event with `"state": "ERROR"` and `tool_info.error.message` starting `tool call denied by pre-tool hook` (rerun, 2026-12-09);
-  the dispatch recipes now grep `agy-events.jsonl` for that text.
+  the dispatch recipes check only those error events with `jq` (a text `grep` false-failed on runs whose output quoted the phrase).
 - `project-preflight` reports `has_agy` and `agy_version` from `agy --version` (local, about 0.05 s) and warns on macOS when `/usr/bin/git`, the Xcode shim, is the first `git` on `PATH`,
   pointing at `/Library/Developer/CommandLineTools/usr/bin` (verified in the sandbox in Phase 4) or Homebrew git.
 - User instructions: `install-user-instructions` writes `~/.gemini/GEMINI.md` (also read by Gemini CLI),

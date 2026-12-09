@@ -111,6 +111,7 @@ apply.
   allow-list in `agent-fanout/references/antigravity-dispatch.md`, and its
   result is checked for `denied_actions`. A `PreToolUse` hook denial is fed
   back to the model, is absent from `denied_actions`, and does not end the
-  run, so recipes also check the event stream for `tool call denied by
-  pre-tool hook` (or the gate results in `structured_output`). Keep both in step when a review
-  skill's procedure or allowed commands change.
+  run, so recipes also check the `step_update` error events (not the whole
+  stream, which can quote the text) for `tool call denied by pre-tool hook`,
+  or the gate results in `structured_output`. Keep both in step when a
+  review skill's procedure or allowed commands change.
