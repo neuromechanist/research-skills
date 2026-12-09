@@ -19,8 +19,10 @@ cd <dir> && agy -p "<brief>" --model <base id> --effort <level> \
   --json-schema <schema path> --output-format stream-json \
   > <evidence>/agy-events.jsonl 2> <evidence>/agy-stderr.log
 jq -c 'select(.event == "result") | .result' <evidence>/agy-events.jsonl > <evidence>/agy-result.json
+jq -e '((.denied_actions // []) | length == 0) and (.response | length > 0)' <evidence>/agy-result.json
 ```
 
+The last line is the success check; see "Failed runs" below.
 `--json-schema` is optional; use it whenever the caller has a report schema.
 `--output-format json` prints only the result object, without the events, when the model check below is not needed.
 
@@ -48,17 +50,28 @@ Write the conversation id, model, and effort wherever the caller tracks agents (
 - The default headless mode is not read-only: it writes files.
   Shell commands are denied unless allow-listed, and stderr names the missing `command(...)` rule.
 - A reviewer or QA agent runs with `--mode plan`, which is mandatory for every read-only run.
-  Plan mode edits nothing in the repository; it writes its own `implementation_plan.md` only under `~/.gemini/antigravity-cli/brain/<conversation id>/`.
+  Plan mode blocks the agent's own edit tools and writes only its `implementation_plan.md`, under `~/.gemini/antigravity-cli/brain/<conversation id>/`.
+  It does not sandbox shell commands: an allow-listed command runs unsandboxed, so `command(python3 -c)` under plan mode created a file.
+  A plan-mode run is read-only only as far as every allowed rule is read-only.
 - An editor or worker runs with `--mode accept-edits`, which lets it write files.
 - `--settings` takes a JSON object of `settings.json` keys for this run only (never saved).
   Its `permissions.allow` list names the shell commands the run may execute, each as `command(<prefix>)`.
-  The match is by prefix: `command(git diff)` allows `git diff --stat main...HEAD`.
+  The match is by prefix on the parsed command: `command(git diff)` allows `git diff --stat main...HEAD`,
+  a chain is checked part by part (`git diff; touch x` was denied with only `command(git diff)` listed),
+  and an exact path works as a prefix (`command(uv run --no-project <abs path>/check.py)` ran that script, while `uv run --no-project python -c ...` was denied).
 - Files inside the run's directory need no rule, but a file outside it (a skill's `references/` in the plugin install) is denied until the list has `read_file(<directory>)`, which also matches by prefix.
   Put the skill directory there whenever the brief tells the agent to read the skill's references.
-- List exactly what the brief needs.
-  A reviewer gets read commands only, such as `command(git diff)`, `command(git log)`, `command(git show)`, `command(gh pr view)`, and `command(gh pr diff)`; never a bare `command(git)` or `command(gh)`, which would also allow `git push` and `gh pr merge`.
-  A QA agent adds its check scripts, such as `command(uv run <script path>)`.
-  A worker adds its card's gate commands and the `git` and `gh` subcommands it needs (`command(git add)`, `command(git commit)`, `command(git push)`, `command(gh pr create)`).
+- The first denied command ends the whole run (see "Failed runs"), so the allow-list must cover every command the brief lets the agent run, and the brief must keep the agent off every other command.
+  Every brief says: read, list, and search files with the built-in tools (`view_file`, `list_dir`, `grep_search`, `find_by_name`), and run only the listed commands, one at a time, without pipes, chains, redirection, or output flags.
+- Every allow-list starts from the read baseline `command(git status)` and `command(ls)`.
+  Leave out `find` (`-delete`, `-exec`) and `rg` (`--pre` runs a program); the built-in tools cover them.
+  When a procedure uses a shell loop, a pipe, or `find`, the brief tells the agent to do that step with the built-in tools or one listed command at a time.
+- A reviewer adds read commands only, such as `command(git diff)`, `command(git log)`, `command(git show)`, `command(gh pr view)`, and `command(gh pr diff)`.
+  Never a bare `command(git)` or `command(gh)`, which would also allow `git push` and `gh pr merge`, and never an interpreter rule (`command(python3 -c)`, `command(uv run)`), which runs any code.
+  Some read commands still have write or execute flags: `git diff --output=<file>`, `git log --output=<file>`, `git grep -O<program>`, and `opencite search -o <file>`.
+  The brief's "no output flags" line covers them; that residual surface is the reason no secret-bearing or irreversible command belongs in a reviewer's list.
+- A QA agent adds its check scripts by exact path, with the exact `uv run --with ...` prefix the procedure uses, never a bare `uv run`.
+- A worker adds its card's gate commands and the `git` and `gh` subcommands it needs (`command(git add)`, `command(git commit)`, `command(git push)`, `command(gh pr create)`).
 - Network commands work when allow-listed: an allow-listed `git ls-remote https://...` reached a public remote from a worker run, so `git push` and `gh` need no separate network setting (unlike Codex `network_access`).
 - A worker in a linked git worktree commits with the same flags; no extra writable-root setting is needed (unlike Codex).
 - Use `--dangerously-skip-permissions` only when a worker's gate needs more than an allow-list can name; then the preamble's rules are the only barrier, as with Codex `danger-full-access`.
@@ -67,12 +80,16 @@ Write the conversation id, model, and effort wherever the caller tracks agents (
 
 `--json-schema <path or inline JSON>` enforces the final message, the way Codex `--output-schema` does.
 The result object (the whole `--output-format json` output, or the `result` field of the final `stream-json` event) carries:
-`conversation_id`, `status` (`SUCCESS` on success), `response`, `structured_output`, `num_turns`, `duration_seconds`, and `usage`.
+`conversation_id`, `status`, `response`, `structured_output`, `num_turns`, `duration_seconds`, `usage`, and, after a denial, `denied_actions`.
 Read the report from `structured_output`, the schema-shaped object; `response` holds the same JSON as a string.
 
-A denied tool does not fail the run.
-When the agent cannot continue without a denied permission, the run still exits 0 with `status: "SUCCESS"`, an empty `response`, and a stderr line that starts `no output produced` and names the missing rule.
-So treat an empty `response`, or any `auto-denied` line in `agy-stderr.log`, as a failed dispatch: add the missing rule if the brief needs it, and dispatch again.
+## Failed runs
+
+The first denied command or file read ends the whole run, and the exit code does not show it:
+the run exits 0 with `status: "SUCCESS"`, an empty `response`, a non-empty `denied_actions` list (`[{"action": "command", "display_name": "Bash"}]` for a command, `[{"action": "read_file", "display_name": "ReadFile"}]` for a file),
+and a stderr line that starts `no output produced` and names the missing rule.
+So the primary check is `jq -e '(.denied_actions // []) | length == 0' agy-result.json`, and an empty `response` is the backup check.
+On a failure, add the rule the stderr line names if the brief needs that command, or tighten the brief if it does not, and dispatch again.
 
 ## Follow-up rounds
 

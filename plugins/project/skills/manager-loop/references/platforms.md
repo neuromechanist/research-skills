@@ -68,7 +68,7 @@ The shared mechanics (modes, allow-list, model check, report schema, follow-up r
 - Model ids (read from `agy models`; re-check on the installed version): `gemini-4-neon` (lead at xhigh, hard at high, reviewer and manager at medium), `gemini-4-hydrogen` (implement at high, simple at medium), `gemini-4-carbon` (frontier at high).
 - Always pass the base id with a separate effort (`--model gemini-4-neon --effort high`); `agy` also lists effort-suffixed ids, but a suffixed id conflicts with `--effort`.
 - Headless ticks: as for Codex, nothing wakes the manager early, so workers are detached and write report files; a refused tick ends the run, and the scheduler's next run retries.
-  A headless manager needs `--mode accept-edits` (the board and commits) and an allow-list; the default headless mode denies every shell command that is not allow-listed.
+  A headless manager needs `--mode accept-edits` (the board and commits) and an allow-list; the default headless mode denies every shell command that is not allow-listed, and the first denial ends the run.
 - macOS: `/usr/bin/git` is the Xcode shim and fails inside the `agy` sandbox (`xcode-select: unable to read data link`); allow-listed `git` commands run normally, and Homebrew git ahead of `/usr/bin` on `PATH` fixes sandboxed `git`.
 
 ### Copilot CLI mechanics
@@ -115,13 +115,15 @@ A fix round is a new `codex exec` in the same worktree with the continuation lin
 ```bash
 cd <worktree> && agy -p "<preamble + card + live facts>" \
   --model <base id> --effort <effort> --mode accept-edits \
-  --settings '{"permissions":{"allow":["command(<gate>)","command(git add)","command(git commit)","command(git push)","command(gh pr create)","command(gh pr view)"]}}' \
+  --settings '{"permissions":{"allow":["command(git status)","command(ls)","command(git diff)","command(git log)","command(<gate>)","command(git add)","command(git commit)","command(git push)","command(gh pr create)","command(gh pr view)"]}}' \
   --json-schema <skill>/assets/report.schema.json --output-format stream-json \
   > <evidence>/agy-events.jsonl 2> <evidence>/agy-stderr.log
 jq -c 'select(.event == "result") | .result' <evidence>/agy-events.jsonl > <evidence>/agy-result.json
+jq -e '(.denied_actions // []) | length == 0' <evidence>/agy-result.json
 ```
 
-The allow-list names exactly the card's gate commands and the `git` and `gh` subcommands it needs; a command it does not name is denied, and stderr says which rule is missing.
+The allow-list holds the read baseline (`git status`, `ls`, `git diff`, `git log`), the card's gate commands, and the `git` and `gh` subcommands it needs.
+The first command it does not name is denied and ends the whole run, so the preamble adds: "Read, list, and search files with your built-in tools (`view_file`, `list_dir`, `grep_search`, `find_by_name`); run only the commands this card lists, one at a time, without pipes, chains, or redirection."
 Allow-listed network commands work (an allow-listed `git ls-remote` reached a public remote), and a commit in a linked worktree needs no extra setting.
 `agy` has no directory flag, so the run starts in the card's worktree.
 Run it in the background (or detached for long cards), one evidence directory per card and round.
@@ -129,7 +131,8 @@ Right after it starts, confirm the model from the first event of `agy-events.jso
 Effort is not echoed, but an invalid model and effort pair fails before the run starts, so the flag is the record.
 Write the conversation id (`conversation_id` in the same event), model, and effort on the board's Agents row.
 The report is the `structured_output` object in `agy-result.json`, shaped by the worker report schema.
-An empty `response` or an `auto-denied` line in `agy-stderr.log` means a needed rule was missing, even though the run exits 0 with `status: "SUCCESS"`: treat it as a failed dispatch.
+A denial does not change the exit code: the run exits 0 with `status: "SUCCESS"`, a non-empty `denied_actions` list, an empty `response`, and a stderr line naming the missing rule.
+So the `jq -e` line above is the success check (an empty `response` is the backup); on a failure, add the rule if the card needs that command, and dispatch again.
 Use `--dangerously-skip-permissions` only when a worker's gate needs more than an allow-list can name; then the preamble's rules are the only barrier, as with Codex `danger-full-access`.
 A fix round is `agy -p "<continuation line + PR number + decided findings>" --conversation <conversation id>` in the same worktree with the same flags, because `--settings` is never saved; when the conversation is gone, a new run with the continuation line works the same way.
 

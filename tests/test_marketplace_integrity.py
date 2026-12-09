@@ -376,6 +376,40 @@ def _antigravity_bullet(skill_md: Path) -> str:
     return lines[0]
 
 
+AGY_SETTINGS_RE = re.compile(r"--settings '(\{.*?\})'")
+AGY_READ_BASELINE = {"command(git status)", "command(ls)"}
+# Rules a read-only (plan-mode) run must never hold: allow-listed commands run unsandboxed.
+AGY_PLAN_FORBIDDEN_RE = re.compile(
+    r"^command\((?:git|gh|python3?|uv run|uvx|find|rg|bash|sh)\)$"
+    r"|^command\((?:git (?:push|commit|add|merge|rebase|reset|checkout|tag)|gh pr (?:merge|create|edit|close|comment|review)"
+    r"|gh (?:api|repo|release|issue)|uvx opencite convert)\b"
+    r"|-c\)$"
+)
+AGY_BRIEF_RULE = "run only the listed commands"
+AGY_FAILURE_RULE = "a non-empty `denied_actions` in the result is a failed run"
+
+
+def _agy_allow_list(command: str) -> list[str]:
+    settings = AGY_SETTINGS_RE.search(command)
+    assert settings, f"agy -p without a --settings allow-list: {command}"
+    allow = json.loads(settings.group(1))["permissions"]["allow"]
+    assert allow and all(isinstance(rule, str) for rule in allow), f"empty or malformed allow-list: {command}"
+    return allow
+
+
+def _check_agy_command(label: str, command: str) -> str:
+    assert "--dangerously-skip-permissions" not in command, f"{label}: dispatch bypasses permissions: {command}"
+    mode = re.search(r"--mode (plan|accept-edits)\b", command)
+    assert mode, f"{label}: agy -p without --mode plan or --mode accept-edits: {command}"
+    allow = _agy_allow_list(command)
+    missing = AGY_READ_BASELINE - set(allow)
+    assert not missing, f"{label}: allow-list lacks the read baseline {sorted(missing)}"
+    if mode.group(1) == "plan":
+        unsafe = [rule for rule in allow if AGY_PLAN_FORBIDDEN_RE.search(rule)]
+        assert not unsafe, f"{label}: plan-mode allow-list holds write- or code-capable rules {unsafe}"
+    return mode.group(1)
+
+
 @pytest.mark.parametrize("skill", sorted(AGY_DISPATCH_MODES))
 def test_antigravity_dispatch_pins_tier_and_mode(skill):
     plugin, name = skill.split("/")
@@ -392,6 +426,20 @@ def test_antigravity_dispatch_pins_tier_and_mode(skill):
         modes.add(mode.group(1))
         assert "--settings" in command, f"{skill}: agy -p without an allow-list: {command}"
     assert modes == AGY_DISPATCH_MODES[skill], f"{skill}: agy -p modes {modes} != {AGY_DISPATCH_MODES[skill]}"
+
+
+def test_antigravity_shared_reference_and_worker_recipe():
+    reference = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "references" / "antigravity-dispatch.md").read_text()
+    assert "| reviewer and QA | `--model gemini-4-neon --effort medium` |" in reference
+    assert "The first denied command or file read ends the whole run" in reference
+    assert "jq -e '(.denied_actions // []) | length == 0'" in reference
+    assert "does not sandbox shell commands" in reference
+    assert "Plan mode is what keeps" not in reference
+    platforms = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "references" / "platforms.md").read_text()
+    block = platforms[platforms.index("### Antigravity worker") :]
+    block = block[block.index("```bash") : block.index("```", block.index("```bash") + 3)]
+    assert _check_agy_command("platforms.md Antigravity worker", block.replace("\\\n", " ")) == "accept-edits"
+    assert "jq -e '(.denied_actions // []) | length == 0'" in block
 
 
 def test_retired_tier_names_are_gone():
