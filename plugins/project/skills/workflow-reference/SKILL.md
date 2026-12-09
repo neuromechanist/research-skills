@@ -171,7 +171,7 @@ gh pr create --base {integration_branch} --title "{epic_title}" --body "Closes #
 
 **Confirm (pause and ask):**
 - Epic plan: before creating issues and branches, present the full plan, ending with the default line ("Default: phases auto-merge into the epic branch after review; I ask once, before merging the epic into {integration_branch}. Tell me if you want per-phase plan approval or a different merge rule."); approving it also approves each phase plan and each reviewed phase merge
-- Implementation plan: only when the state's `approval_mode` is `per-phase`; then plan mode (EnterPlanMode) produces the plan and the user approves it
+- Implementation plan: only when the state's `approval_mode` is `per-phase`; then the lead writes the phase plan, presents it, and waits for approval (in plan mode where the host has one); by default the lead writes the phase plan to the state notes or a plan file and proceeds
 - Unfixable Critical finding: an accepted Critical finding that cannot be fixed within the phase
 - Final epic merge: before merging epic branch to integration
 
@@ -218,7 +218,7 @@ When invoked with `--finalize`:
 
 ## Integration with Other Skills/Commands
 
-- **EnterPlanMode**: Invoke at the start of each phase for implementation planning (Codex and Copilot: write the plan before editing)
+- **Plan mode**: by default the lead writes each phase plan to the state notes or a plan file and proceeds without a plan-mode stop; only when `approval_mode` is `per-phase`, use plan mode where the host has one (Claude Code's plan mode; on Codex, Copilot, and Antigravity, present the written plan and wait for approval)
 - **`project:pr-review-toolkit`**: Invoke before merging each phase PR and the final epic PR; its `review-convergence.md` reference caps review at two rounds. The final epic PR, and any promotion of an integration branch into a release branch (for example `develop` to `main`), uses lens `seam` (mode `epic` or `promotion`) per its `seam-review.md` reference
 - **`project:engineering-loop`**: Optionally follow within a phase for the single-PR change workflow (user decides)
 - **TodoWrite**: Track all phases and steps throughout

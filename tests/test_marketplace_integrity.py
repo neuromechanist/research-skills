@@ -410,6 +410,11 @@ def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
         assert "I ask once, before merging the epic" in text, f"{rel} lacks the default line"
         assert "approval_mode" in text, f"{rel} lacks the approval_mode override"
 
+    workflow = (project / "skills" / "workflow-reference" / "SKILL.md").read_text()
+    assert "EnterPlanMode" not in workflow, "shared skill names a Claude-only tool"
+    plan_mode = next(line for line in workflow.splitlines() if "**Plan mode**" in line)
+    assert "per-phase" in plan_mode and "proceeds" in plan_mode
+
 
 def test_manager_loop_merge_authority_states_the_default():
     manager = PLUGINS_DIR / "project" / "skills" / "manager-loop"
