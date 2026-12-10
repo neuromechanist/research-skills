@@ -2,6 +2,8 @@
 name: manuscript-writing
 description: "Use this skill for \"write a paper\", \"draft manuscript\", \"write introduction\", \"write methods section\", \"write results\", \"write discussion\", \"write abstract\", \"structure a paper\", \"academic writing\", \"write for journal\", or when the user wants to draft or revise sections of an academic manuscript."
 version: 0.2.2
+metadata:
+  summary: "Guides drafting and revising an academic manuscript section by section in the introduction, methods, results, and discussion structure, with tense, length, and structure conventions for each part. It also covers titles, abstracts, and revised text for responses to reviewers."
 ---
 
 # Academic Manuscript Writing

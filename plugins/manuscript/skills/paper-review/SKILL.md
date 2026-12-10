@@ -2,6 +2,8 @@
 name: paper-review
 description: "Use this skill for \"review this paper\", \"review this manuscript\", \"peer review\", \"review my paper\", \"critique this manuscript\", \"review this submission\", \"give me feedback on my paper\", \"check my methods\", \"review my statistics\", \"review as a peer reviewer\", \"evaluate this manuscript\", \"review this PDF\", or mentions manuscript review, peer review, paper critique, or methodological review."
 version: 0.1.2
+metadata:
+  summary: "Sends a manuscript to an independent reviewer that assesses methodology, statistics, logic, and reproducibility, as a single reviewer or a panel of complementary lenses. It returns a structured peer review with critical, major, and minor comments."
 ---
 
 # Academic Manuscript Review
