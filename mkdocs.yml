@@ -36,6 +36,10 @@ extra_css:
 plugins:
   - search:
       lang: en
+  - redirects:
+      redirect_maps:
+        getting-started.md: install.md
+        architecture.md: fundamentals.md
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -51,8 +55,9 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Architecture: architecture.md
+  - Start Here: start-here.md
+  - Fundamentals: fundamentals.md
+  - Install: install.md
   - Plugins:
       - Project: plugins/project.md
       - Grant: plugins/grant.md

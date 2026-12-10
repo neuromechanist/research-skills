@@ -20,4 +20,7 @@ It targets four agent runtimes from one shared set of skill definitions: [Claude
 | [Neuroinformatics](plugins/neuroinformatics.md) | BIDS conversion, HED annotation, experiment design |
 | [ML Training](plugins/ml-training.md) | Cloud GPU provisioning, prebaked images, cost control |
 
-Start with [Getting Started](getting-started.md) to install a plugin, or [Architecture](architecture.md) to see how skills, agents, and MCP servers fit together.
+!!! info "New to AI coding agents?"
+    Begin at [Start Here](start-here.md): install the plugins for your agent and run your first three tasks in about five minutes.
+
+Then read [Fundamentals](fundamentals.md) to see how skills, agents, commands, and model tiers fit together, or [Install](install.md) for the detailed per-agent reference.
