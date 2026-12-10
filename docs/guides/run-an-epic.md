@@ -16,7 +16,7 @@ How you start the workflow depends on your agent:
 | --- | --- | --- |
 | Claude Code, Copilot CLI | `/epic-dev "<description>"` | `/epic-dev --resume` |
 | Codex | "Start an epic for ..." in plain words (the `epic-dev` skill) | "Resume the epic" |
-| Antigravity | `/project-cmd-epic-dev`, the command converted to a skill, or plain words | "Resume the epic" |
+| Antigravity | `/project-cmd-epic-dev "<description>"` (the command converted to a skill) | "Resume the epic" |
 
 ## Steps
 
@@ -86,8 +86,9 @@ It merges with a regular merge to keep the per-phase history, closes the epic is
 
 ## Check the result
 
-- Every phase PR on GitHub shows its review and a squash merge into the epic branch.
-- The final PR carries the seam review with its verdict and goal table, and every finding has an outcome.
+- During the run, the agent reports each phase review's findings and their outcomes in the session.
+- `gh pr list --base <epic branch> --state merged` shows the merged phase PRs.
+- Before the final merge, the agent shows the seam review's verdict, goal table, and findings, each with its outcome.
 - `git worktree list` no longer shows the epic's worktrees, and the epic issue is closed.
 
 ## Common problems
