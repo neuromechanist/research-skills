@@ -121,20 +121,21 @@ Each plugin's canonical description is its docs page; keep these entries to one 
   Skills only; see `docs/plugins/ml-training.md`.
 
 ## Invariants
-- **Helper executables** live in `plugins/<plugin>/scripts/` (or a skill's own `scripts/`) and are called by absolute path, never from `PATH`.
+- **Helper executables** live inside the plugin, in `plugins/<plugin>/scripts/`, a skill's own `scripts/`, or an agent's scripts folder such as `plugins/figures/agents/figure-qa-scripts/`, and are called by absolute path, never from `PATH` or a top-level `bin/`.
   Never add a top-level `bin/` directory to a plugin: claude.ai chat and Cowork refuse to install any plugin that has one.
 - **Review-subagent pattern:** every review and QA surface (`pr-review-toolkit`, `security-audit`, `grant-review`, `grant-figure-qa`, `paper-review`, `humanizer`, `figure-qa`) is a thin dispatch skill over a fresh-context agent, and `lit-review` dispatches its `lit-strand-collector` agents the same way.
   Each agent ships as a Claude-bundled agent in `agents/*.md`, a Codex template and a Copilot `.agent.md` template in `agents/templates/`, and a native Antigravity template in `antigravity/agents/` (headless `agy -p` dispatch through `agent-fanout/references/antigravity-dispatch.md`); the skill falls back inline to the same `references/` procedure; keep all of them in step.
 - **Model routing:** `plugins/project/skills/agent-fanout/SKILL.md` holds the canonical tier table; `docs/cross-agent-compatibility.md` explains it.
-  In short: lead roles and the session driver on Opus, Sol, or Neon at `xhigh`; the loop manager and PR review at `medium`; hard implementation at `high`; straightforward implementation on Opus `medium`, Terra `high`, or Hydrogen `high`; brute-force edits on Haiku or Luna at `max`, or Hydrogen at `medium`; the frontier tier (Fable, Astra, Carbon) only on request; Sonnet is retired from Claude routing.
+  In short: lead roles and the session driver on Opus, Sol, or Neon at `xhigh`; the loop manager and PR review on Opus, Sol, or Neon at `medium`; hard implementation on Opus, Sol, or Neon at `high`; straightforward implementation on Opus `medium`, Terra `high`, or Hydrogen `high`; brute-force edits on Haiku or Luna at `max`, or Hydrogen at `medium`; the frontier tier (Fable, Astra, Carbon) only on request; Sonnet is retired from Claude routing.
   Close completed one-off agents after their reports are incorporated.
 - **PR review** is capped at two rounds (full, then fix commits only when substantial), with fixes committed on the PR branch (`pr-review-toolkit/references/review-convergence.md`).
   Every wait has a limit and a next action (`engineering-loop/references/unblock-rules.md`).
 - **Epic approval default:** approving an epic plan (`epic-dev`) or plan pack (`manager-loop`) also approves phase plans and reviewed phase merges into the epic branch; the one ask is before the epic merges into the base branch.
+- **CI templates:** the project CI templates in `plugins/project/templates/github/workflows/` (and the workflow snippets in the `ci_cd` rule templates) pin action releases that run on Node 24, such as `actions/checkout@v7` and `astral-sh/setup-uv@v10.3.2` (#137); keep Node 24 releases when bumping actions.
 - **GitHub text:** text posted to GitHub (issue and PR bodies, comments, reviews, and discussions) keeps each paragraph on one source line; semantic line breaks remain the default elsewhere.
 - **Generated reference:** `docs/reference/` is written by `uv run --with pyyaml python scripts/gen_docs_reference.py`; never edit it by hand, and regenerate and commit it after changing any skill, agent, command, helper script, or manifest (`./scripts/validate` runs it with `--check`).
   Give every new skill a `metadata.summary` in its `SKILL.md` frontmatter; the rules are in `docs/contributing.md`.
-- **Plugin docs pages:** a new plugin gets `docs/plugins/<name>.md` and a manual `mkdocs.yml` nav entry; the skeleton is in `docs/contributing.md`.
+- **Plugin docs pages:** a new plugin gets `docs/plugins/<name>.md` (skeleton in `docs/contributing.md`), its generated `docs/reference/<name>.md`, and manual entries in both the `Plugins` and `Reference` lists of `mkdocs.yml` `nav`.
 
 ## Development
 - Detailed project rules live in `.rules/`; check the relevant rule file before
@@ -142,7 +143,7 @@ Each plugin's canonical description is its docs page; keep these entries to one 
 - Use Bun for any JS/TS work. See `.rules/javascript.md`.
 - Use UV for any Python work (svgutils composition, icon generation, figure QA).
   See `.rules/python.md`.
-- Run `./scripts/validate` before opening a PR; it is the same gate CI runs.
+- Run `./scripts/validate` before opening a PR; it is the same gate CI runs, which adds `scripts/check_version_bump.py --base origin/main` and the `typos` check.
 - Each plugin has independent versioning in its own plugin.json
 - No mocks in tests. See `.rules/testing.md`.
 - No emojis in commits or code. See `.rules/git.md`.
