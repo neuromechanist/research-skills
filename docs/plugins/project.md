@@ -47,6 +47,8 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 
 ## Skills
 
+The [project reference](../reference/project.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **init-project**: scaffold new projects with `AGENTS.md`, a Claude Code `CLAUDE.md` import wrapper, `.rules/`, `.context/`, `.memory/`, and config files.
   `.memory/` contains one Markdown observation per file plus an index; reruns add only missing convention files.
 - **project-preflight**: read-only startup detection of repository, shell, terminal, GitHub, and native-agent surfaces with `KEY=VALUE` or JavaScript Object Notation (JSON) output

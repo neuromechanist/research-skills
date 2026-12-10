@@ -29,6 +29,8 @@ The skill ships a pitfall catalog where every entry was hit on a real, billed po
 
 ## Skills
 
+The [ml-training reference](../reference/ml-training.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **runpod**: fast, cost-controlled cloud GPU provisioning: prebaked images that boot in seconds, pod lifecycle scripts (`pod-up`, `pod-run`, `pod-down`), GPU selection and pricing ladders, detached job execution with marker checks, fanning a grid out across a fleet of independent pods, and the full provisioning pitfall catalog
 
 ## Try it

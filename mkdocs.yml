@@ -74,6 +74,16 @@ nav:
       - Presentation: plugins/presentation.md
       - Neuroinformatics: plugins/neuroinformatics.md
       - ML Training: plugins/ml-training.md
+  - Reference:
+      - reference/index.md
+      - Project: reference/project.md
+      - Grant: reference/grant.md
+      - Manuscript: reference/manuscript.md
+      - Opencite: reference/opencite.md
+      - Figures: reference/figures.md
+      - Presentation: reference/presentation.md
+      - Neuroinformatics: reference/neuroinformatics.md
+      - ML Training: reference/ml-training.md
   - Cross-Agent Compatibility: cross-agent-compatibility.md
   - Contributing: contributing.md
   - Changelog: changelog.md

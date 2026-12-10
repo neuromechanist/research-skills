@@ -41,6 +41,8 @@ The HED schema is the contract; nothing in that pipeline invents vocabulary outs
 
 ## Skills
 
+The [neuroinformatics reference](../reference/neuroinformatics.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **bids-conversion**: guided conversion to BIDS for EEG, EMG, MEG, fMRI, and other modalities
 - **experiment-design**: PsychoPy + LSL experiment scaffolding, feeding BIDS-compatible output back into conversion
 - **hed-annotation**: validate HED strings and look up schema tags, library schemas included, through the public HED engine; string validation does not check definitions or sidecar placeholders

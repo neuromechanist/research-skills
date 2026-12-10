@@ -25,6 +25,8 @@ This is also the corpus format that `manuscript:lit-review`'s multi-phase mode b
 
 ## Skills
 
+The [opencite reference](../reference/opencite.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **opencite**: literature search across the aggregated sources above, canonical-paper search for the most-cited foundational work on a topic, citation-graph exploration, single-paper lookup, PDF download (single or batch), PDF-to-markdown conversion, identifier conversion between Digital Object Identifier (DOI), PubMed identifier (PMID), and PubMed Central identifier (PMCID), BibTeX export, and configuration management
 
 ## Configuration
