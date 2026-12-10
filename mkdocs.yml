@@ -5,6 +5,10 @@ site_url: https://neuromechanist.github.io/research-skills/
 repo_url: https://github.com/neuromechanist/research-skills
 repo_name: neuromechanist/research-skills
 
+# CHANGELOG.md lives outside docs/ and reaches the site through a snippet.
+watch:
+  - CHANGELOG.md
+
 theme:
   name: material
   palette:
