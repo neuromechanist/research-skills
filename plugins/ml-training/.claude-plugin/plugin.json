@@ -1,6 +1,6 @@
 {
   "name": "ml-training",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Machine-learning training and benchmarking on rented cloud GPUs: prebaked RunPod images that boot in seconds instead of minutes, pod lifecycle scripts, GPU selection and pricing ladders, and the provisioning pitfall catalog",
   "author": {
     "name": "Seyed Yahya Shirazi",

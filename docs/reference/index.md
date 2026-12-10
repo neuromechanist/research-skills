@@ -8,11 +8,11 @@ Each plugin page lists the platforms each item runs on and links to its source.
 
 | Plugin | Version | Skills | Agents | Commands | Scripts |
 | --- | --- | --- | --- | --- | --- |
-| [project](project.md) | 0.16.0 | 17 | 6 | 5 | 9 |
-| [grant](grant.md) | 0.6.0 | 3 | 2 | 0 | 1 |
-| [manuscript](manuscript.md) | 0.12.0 | 5 | 3 | 0 | 2 |
-| [opencite](opencite.md) | 0.3.2 | 1 | 0 | 0 | 0 |
-| [figures](figures.md) | 0.14.0 | 8 | 1 | 0 | 13 |
-| [presentation](presentation.md) | 0.2.4 | 1 | 0 | 0 | 0 |
-| [neuroinformatics](neuroinformatics.md) | 0.4.0 | 3 | 1 | 0 | 0 |
-| [ml-training](ml-training.md) | 0.1.0 | 1 | 0 | 0 | 0 |
+| [project](project.md) | 0.16.1 | 17 | 6 | 5 | 9 |
+| [grant](grant.md) | 0.6.1 | 3 | 2 | 0 | 1 |
+| [manuscript](manuscript.md) | 0.12.1 | 5 | 3 | 0 | 2 |
+| [opencite](opencite.md) | 0.3.3 | 1 | 0 | 0 | 0 |
+| [figures](figures.md) | 0.14.1 | 8 | 1 | 0 | 13 |
+| [presentation](presentation.md) | 0.2.5 | 1 | 0 | 0 | 0 |
+| [neuroinformatics](neuroinformatics.md) | 0.4.1 | 3 | 1 | 0 | 0 |
+| [ml-training](ml-training.md) | 0.1.1 | 1 | 0 | 0 | 0 |

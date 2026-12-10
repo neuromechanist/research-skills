@@ -2,7 +2,7 @@
 
 # manuscript reference
 
-Version 0.12.0.
+Version 0.12.1.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [manuscript plugin guide](../plugins/manuscript.md).
 

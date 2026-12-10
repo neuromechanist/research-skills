@@ -2,7 +2,7 @@
 
 # presentation reference
 
-Version 0.2.4.
+Version 0.2.5.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [presentation plugin guide](../plugins/presentation.md).
 

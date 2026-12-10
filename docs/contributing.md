@@ -19,7 +19,7 @@
 - CI fails a pull request that changes a plugin (anything under `plugins/<name>/` except its `tests/`) without raising that plugin's version and the marketplace top-level version (`scripts/check_version_bump.py`; run it locally with `--base origin/main`). A new plugin needs only the marketplace bump.
 - Releases are automatic. When a merge to `main` changes `.claude-plugin/marketplace.json` and `v<version>` does not exist yet, `.github/workflows/release.yml` creates the tag and GitHub release (with generated notes). A version that is not higher than the latest tag fails the run. Do not tag by hand.
 - Bump `CITATION.cff` (`version`, `date-released`) in the same PR as the marketplace bump; `tests/test_marketplace_integrity.py` fails when it drifts.
-- The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When the marketplace version bumps for a release, `CITATION.cff`'s `version` and `date-released` fields get bumped alongside it, and `.zenodo.json` stays in sync.
+- The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When the marketplace version bumps for a release, `CITATION.cff`'s `version` and `date-released` fields get bumped alongside it. `.zenodo.json` carries no version, because Zenodo takes it from the release tag; its descriptive fields (title, description, creators, keywords, license) stay in step with `CITATION.cff`.
 - The concept DOI (in `CITATION.cff`'s `doi:` field and the README badge) is stable across versions and does not change.
 
 ## Changelog
@@ -100,7 +100,23 @@ uv run mkdocs serve   # http://127.0.0.1:8000/
 uv run mkdocs build --strict
 ```
 
-CI builds this site with `mkdocs build --strict` on every pull request that touches `docs/**`, `mkdocs.yml`, `pyproject.toml`, `CHANGELOG.md` (included in the [Changelog](changelog.md) page), or the docs workflow, and deploys it to the `gh-pages` branch on every push to `main` that touches the same paths. Run `mkdocs build --strict` locally before pushing; it fails on any broken nav entry or image link, which is the easiest way to catch a typo'd path.
+CI builds this site with `mkdocs build --strict` on every pull request that touches `docs/**`, `mkdocs.yml`, `pyproject.toml`, `CHANGELOG.md` (included in the [Changelog](changelog.md) page), the docs workflow, or any input of the generated reference (the marketplace manifests, plugin manifests, `SKILL.md` files, agents, commands, Antigravity templates, helper scripts, and `scripts/gen_docs_reference.py`),
+and deploys it to the `gh-pages` branch on every push to `main` that touches the same paths.
+Run `mkdocs build --strict` locally before pushing; it fails on any broken nav entry, link, anchor, or image path, which is the easiest way to catch a typo'd path.
+
+## The docs drift gate
+
+Three checks fail a pull request when the docs fall behind the code; `./scripts/validate` runs all three, and the Documentation workflow runs the last two.
+
+- `tests/test_docs_coverage.py` fails when a plugin in `.claude-plugin/marketplace.json` lacks its `docs/plugins/<name>.md` or `docs/reference/<name>.md` page, either page is missing from the `Plugins` or `Reference` nav list, a plugin page does not link to its reference page, the home page plugin table has no row for it, a guide in `docs/guides/` is missing from `nav.Guides`, or a nav entry points at a missing file.
+  Fix it by adding the page, link, row, or nav entry it names (see [Adding to these docs](#adding-to-these-docs)).
+  `tests/test_gen_docs_reference.py` separately fails when a skill, agent, command, or helper script is missing from its reference page.
+- `scripts/gen_docs_reference.py --check` fails when `docs/reference/` no longer matches the plugin files.
+  Fix it by running `uv run --with pyyaml python scripts/gen_docs_reference.py` and committing the result.
+- `mkdocs build --strict` fails on a broken link, a link to a missing anchor, an absolute link, or a page under `docs/` that is not in the nav, because the `validation` block in `mkdocs.yml` turns each of these into a warning and strict mode aborts on warnings.
+  Fix the link or anchor it names, or add the page to the nav.
+
+The [seam review](reference/project.md#skill-pr-review-toolkit) of an epic also checks that the site, guides, reference, `AGENTS.md`, and README describe what the epic shipped.
 
 ## Adding to these docs
 

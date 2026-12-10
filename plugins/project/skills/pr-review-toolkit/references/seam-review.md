@@ -154,6 +154,8 @@ Compare each record with the manifest and the head, in both directions.
 - **Changelog and release notes:** every entry maps to a PR in scope; every user-visible PR has an entry; no entry describes reverted, descoped, or unmerged work; entries sit under the right version and category.
 - **Version:** the bump level matches the largest change in scope (breaking, feature, fix); every file that declares the version agrees; the target tag does not already exist (`git tag -l`); the release date is right.
 - **README, `AGENTS.md`, and docs:** each command, flag, path, count, file tree, and default the range touched exists on the head as written; examples run or are marked as not run.
+- **Documentation site:** when the project publishes one, its pages, task guides, and generated reference describe what the range shipped, with no page for removed work and none missing for added work.
+  Run the docs checks the project names in its `AGENTS.md` or contributing guide (for example a generated-reference check and a strict site build) on the head; a stale generated page or a failing build is a finding.
 - **Issues:** each issue the range closes is complete per its own criteria; open issues are not described as done; the epic issue's checklist matches the sub-issue states.
 - **PR and epic descriptions:** the final PR's summary and phase list match the manifest.
 

@@ -92,7 +92,7 @@ research-skills/
 ├── pyproject.toml                    # uv project with the docs dependency group
 ├── .typos.toml                       # typos spell-check config
 ├── CHANGELOG.md                      # release history, also the docs Changelog page
-├── CITATION.cff, .zenodo.json        # citation metadata, kept in step with the marketplace version
+├── CITATION.cff, .zenodo.json        # citation metadata; CITATION.cff carries the marketplace version
 ├── .rules/                           # detailed project rules
 ├── .context/                         # non-binding analysis (plan.md and design notes)
 └── .memory/                          # tracked cross-agent observations
@@ -103,21 +103,21 @@ research-skills/
 ## Plugins
 Each plugin's canonical description is its docs page; keep these entries to one or two sentences.
 
-- **project** (v0.16.0): Project lifecycle toolkit: startup preflight, initialization, rule and user-instruction updates, epic/sprint workflow, PR review, onboarding, planning, engineering, manager, and debugging loops, agent fan-out, CI/CD scaffolding, Docker packaging, security audit, and document processing.
+- **project** (v0.16.1): Project lifecycle toolkit: startup preflight, initialization, rule and user-instruction updates, epic/sprint workflow, PR review, onboarding, planning, engineering, manager, and debugging loops, agent fan-out, CI/CD scaffolding, Docker packaging, security audit, and document processing.
   Commands: `/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, `/release-prep`. See `docs/plugins/project.md`.
-- **grant** (v0.6.0): NIH/NSF grant proposal writing, merit and non-scoring readability review, and figure quality assurance.
+- **grant** (v0.6.1): NIH/NSF grant proposal writing, merit and non-scoring readability review, and figure quality assurance.
   See `docs/plugins/grant.md`.
-- **manuscript** (v0.12.0): Literature review (multi-phase corpus protocol and single-pass synthesis), peer review, writing guidance, journal formatting, Word/DOCX templates, and the `humanizer` natural-writing pass.
+- **manuscript** (v0.12.1): Literature review (multi-phase corpus protocol and single-pass synthesis), peer review, writing guidance, journal formatting, Word/DOCX templates, and the `humanizer` natural-writing pass.
   See `docs/plugins/manuscript.md`.
-- **opencite** (v0.3.2): Academic literature search, citation management, PDF retrieval, identifier conversion, and BibTeX export.
+- **opencite** (v0.3.3): Academic literature search, citation management, PDF retrieval, identifier conversion, and BibTeX export.
   Skills only; see `docs/plugins/opencite.md`.
-- **figures** (v0.14.0): Bible-first, AI-capable figure toolkit: a per-project `figures/theme.json`, gpt-image-2 figures and icons through the Codex CLI, SVG and plot tooling, composition at journal width, and figure QA with a JSON verdict that drives a bounded fix loop.
+- **figures** (v0.14.1): Bible-first, AI-capable figure toolkit: a per-project `figures/theme.json`, gpt-image-2 figures and icons through the Codex CLI, SVG and plot tooling, composition at journal width, and figure QA with a JSON verdict that drives a bounded fix loop.
   See `docs/plugins/figures.md`.
-- **presentation** (v0.2.4): Interactive Reveal.js presentations from JSON via the Agentic Presentation Builder.
+- **presentation** (v0.2.5): Interactive Reveal.js presentations from JSON via the Agentic Presentation Builder.
   Skills only; see `docs/plugins/presentation.md`.
-- **neuroinformatics** (v0.4.0): Neuroscience data standards (BIDS, HED), experiment design (PsychoPy, LSL), and dataset validation.
+- **neuroinformatics** (v0.4.1): Neuroscience data standards (BIDS, HED), experiment design (PsychoPy, LSL), and dataset validation.
   See `docs/plugins/neuroinformatics.md`.
-- **ml-training** (v0.1.0): Cloud GPU provisioning for training, distillation, benchmark grids, and short-lived serving through a prebaked-image RunPod workflow.
+- **ml-training** (v0.1.1): Cloud GPU provisioning for training, distillation, benchmark grids, and short-lived serving through a prebaked-image RunPod workflow.
   Skills only; see `docs/plugins/ml-training.md`.
 
 ## Invariants
@@ -168,7 +168,7 @@ The full versioning and changelog rules are in `docs/contributing.md`.
 - A plugin version also appears in this file (`**name** (vX.Y.Z)`) and in the README plugin table (`| **name** | X.Y.Z |`).
   `project-bump-version` edits neither, so a manual bump updates both by hand in the same commit; `scripts/update_model_ids.py` rewrites both on its automated bumps.
   `./scripts/validate` fails when either differs from the plugin's `.claude-plugin/plugin.json` version (`tests/test_marketplace_integrity.py`), so keep that form.
-- The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When you bump the marketplace version for a release, also bump `version` (and `date-released`) in `CITATION.cff` and keep `.zenodo.json` in sync. Merging that bump to `main` makes `.github/workflows/release.yml` tag `vX.Y.Z` and create the GitHub release automatically; do not tag by hand.
+- The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When you bump the marketplace version for a release, also bump `version` (and `date-released`) in `CITATION.cff`. `.zenodo.json` carries no version, because Zenodo takes it from the release tag; keep its descriptive fields (title, description, creators, keywords, license) in step with `CITATION.cff`. Merging that bump to `main` makes `.github/workflows/release.yml` tag `vX.Y.Z` and create the GitHub release automatically; do not tag by hand.
 - The PR that merges an epic or `dev` into `main` with a marketplace bump adds a `CHANGELOG.md` entry.
 - The concept DOI, added to `CITATION.cff` (`doi:`) and the README badge after the first Zenodo deposit, is stable across versions and does not change.
 

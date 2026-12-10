@@ -2,7 +2,7 @@
 
 # neuroinformatics reference
 
-Version 0.4.0.
+Version 0.4.1.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [neuroinformatics plugin guide](../plugins/neuroinformatics.md).
 
