@@ -19,6 +19,8 @@ jobs:
       with:
         fetch-depth: 0
     - uses: astral-sh/setup-uv@v10.3.2
+    - name: Install fonts for svg-primitives text measurement
+      run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
     - run: ./scripts/validate
     - name: Require plugin and marketplace version bumps
       if: github.event_name == 'pull_request'
