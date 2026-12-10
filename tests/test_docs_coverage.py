@@ -91,7 +91,7 @@ def test_every_guide_is_in_the_nav():
 
 
 def test_every_nav_entry_exists():
-    paths = _nav_paths(NAV)
+    paths = [p for p in _nav_paths(NAV) if "://" not in p]
     missing = [p for p in paths if not (DOCS / p).is_file()]
     assert not missing, f"mkdocs.yml nav lists missing pages: {missing}"
     duplicates = sorted({p for p in paths if paths.count(p) > 1})
