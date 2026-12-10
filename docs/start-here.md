@@ -205,3 +205,5 @@ Describe what you want in plain words; the matching skill loads by itself.
 
 - [Fundamentals](fundamentals.md): what skills, agents, and commands are, how model tiers work, and how the review and epic loops run.
 - [Install](install.md): the detailed install reference for each agent, requirements per plugin, and optional extras.
+- [Guides](guides/index.md): step-by-step walkthroughs for common jobs, such as writing a grant or running an epic.
+- [Reference](reference/index.md): every skill, agent, command, and helper script, with the platforms each runs on.

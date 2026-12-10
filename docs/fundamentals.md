@@ -9,7 +9,7 @@ This page explains what each one is for and when to reach for which, how skills 
 
 A plugin is a bundle of **skills**, **hooks**, **agents**, and **MCP servers**, installed alongside the always-loaded project instructions (`CLAUDE.md`/`AGENTS.md`) and, in Claude Code, auto memory.
 This marketplace's plugins mostly ship skills, plus a handful of bundled agents for review and quality assurance (QA) surfaces (see [`project:pr-review-toolkit`](plugins/project.md), [`grant:grant-review`](plugins/grant.md), [`grant:grant-figure-qa`](plugins/grant.md), [`manuscript:paper-review`](plugins/manuscript.md), [`manuscript:humanizer`](plugins/manuscript.md), [`project:security-audit`](plugins/project.md), [`figures:figure-qa`](plugins/figures.md), and the neuroinformatics Brain Imaging Data Structure (BIDS) validator), the `project` plugin's dependency-auditor and release-prep agents, and the `manuscript` plugin's lit-review strand collector.
-None of them ships hooks or MCP servers; the `project` plugin also ships five commands for explicit orchestration (see [Skills vs. commands](#skills-vs-commands)).
+None of them ships active hooks or MCP servers (the `project` plugin scaffolds an opt-in Antigravity hooks template, see [Project](plugins/project.md)); the `project` plugin also ships five commands for explicit orchestration (see [Skills vs. commands](#skills-vs-commands)).
 
 ## Anatomy of a skill
 
@@ -89,10 +89,12 @@ One set of skills serves all four agents; each agent registers them its own way.
 | Commands | yes, five slash commands | no; skills only | converted to `project-cmd-<name>` skills | yes, five slash commands |
 | Bundled agents | yes, loaded from each plugin's `agents/` | no | copied but not loaded | yes, loaded from `agents/templates/*.agent.md`, with no pinned model |
 | Native agent templates | not needed | opt-in Tom's Obvious Minimal Language (TOML) files in `agents/templates/`, copied to `~/.codex/agents/` | opt-in files installed by `project-install-agy-agents` | `agents/templates/*.agent.md`, exposed by the plugin manifest |
-| Hooks | none shipped | none shipped | none shipped | none shipped |
+| Hooks | none shipped | none shipped | none active; `project` offers an opt-in `.agents/hooks.json` template | none shipped |
 
 On Claude Code and Copilot CLI, the review and quality assurance agents run in their own context; only Claude Code pins their model.
 On Codex and Antigravity, the same skills use the opt-in agent templates once installed, run headless processes, or run the procedure inline.
+
+The [Reference](reference/index.md) lists every skill, agent, command, and helper script in each plugin, with the platforms each runs on and any pinned model.
 
 ## Model tiers and effort levels
 

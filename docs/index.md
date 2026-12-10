@@ -27,3 +27,4 @@ Then read [Fundamentals](fundamentals.md) to see how skills, agents, commands, a
 
 !!! tip "Have a job in mind?"
     The [Guides](guides/index.md) walk through whole tasks step by step: writing a grant, reviewing a paper, running an epic, making a figure, running a manager loop, and converting data to BIDS.
+    To look up a single skill, agent, or command, use the [Reference](reference/index.md).
