@@ -1,6 +1,8 @@
 ---
 name: agent-fanout
 description: "Use this skill when the user asks to \"fan out agents\", \"spawn agents\", \"use an agent team\", \"parallel agents\", \"delegate to subagents\", \"act as team lead\", \"orchestrate implementation\", \"fan out teammates\", or when a task decomposes into 2+ independent work items (parallel exploration, one implementer per issue, a multi-lens PR review panel). Covers the basic mechanics of spawning, briefing, supervising, and synthesizing subagents and teammates, plus the hard cap on fleet size."
+metadata:
+  summary: "Decides when and how to spread work across parallel subagents or teammates: how many, which model and effort tier, what each brief contains, how to supervise them, and how to merge their results. It also sets the hard cap on fleet size."
 ---
 
 # Agent Fan-Out and Teams

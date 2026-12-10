@@ -3,6 +3,8 @@ name: update-rules
 description: "This skill should be used when the user asks to \"update rules\", \"sync rules\", \"update AGENTS.md\", \"update CLAUDE.md\", \"refresh rules\", \"update project config\", \"sync templates\", \"update vibe rules\", \"check for rule updates\", \"update user rules\", \"update global config\", \"refresh AGENTS.md\", \"refresh CLAUDE.md\", \"sync .rules directory\", \"what's new in templates\", or wants to update existing agent/rules configuration from the latest templates without overwriting customizations."
 version: 0.1.1
 user-invocable: false
+metadata:
+  summary: "Updates an existing project's AGENTS.md, CLAUDE.md, `.rules/`, and project memory scaffolding from the latest plugin templates. It previews every change, never overwrites customizations or memory facts, and reports retired rules with their replacements."
 ---
 
 # Update Rules and Configuration

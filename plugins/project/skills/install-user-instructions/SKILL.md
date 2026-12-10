@@ -1,6 +1,8 @@
 ---
 name: install-user-instructions
 description: "Install, update, or audit general user-level AI coding instructions across Claude Code, OpenAI Codex, GitHub Copilot CLI, Cursor, and Antigravity (agy). Use when the user asks to set up global instructions, personal AGENTS.md or CLAUDE.md defaults, configure instructions for multiple agent systems, avoid repeated downstream project rules, install model-routing defaults, or migrate Claude-only user rules to cross-agent user scope."
+metadata:
+  summary: "Installs, updates, or audits personal user-level instructions for Claude Code, Codex, GitHub Copilot command line, Cursor, and Antigravity at each system's supported location. It asks which systems to configure, previews every change, and preserves content it does not own."
 ---
 
 # Install User Instructions

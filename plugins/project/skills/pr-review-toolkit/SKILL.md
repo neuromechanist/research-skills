@@ -1,6 +1,8 @@
 ---
 name: pr-review-toolkit
 description: "Review pull requests and recent code changes across specialized lenses: general code quality, tests, error handling and silent failures, comments and docs, type design, simplification, and seam (integration) review. Use when the user asks to review a PR, review recent changes, check tests, check error handling, check comments, analyze types, simplify/refine an implementation, run \"review-pr\", before merging phase PRs in the epic-dev workflow, or for a seam or integration review: before merging a finished epic branch, before promoting dev to main, checking that an epic's goals are met, checking the changelog against what landed, or asking whether anything fell between the seams."
+metadata:
+  summary: "Reviews pull requests and local changes through specialized lenses: code quality, tests, error handling and silent failures, comments, type design, simplification, and seam (integration) review. It runs the review in a fresh-context agent where the host supports one, with the same rubrics on every platform."
 ---
 
 # PR Review Toolkit

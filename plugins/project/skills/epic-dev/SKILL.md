@@ -1,7 +1,9 @@
 ---
 name: epic-dev
-description: Execute the project epic development workflow for Codex. Use when the user asks for "epic dev", "epic-dev", "/epic-dev", "run the epic workflow", "create an epic", "resume the epic", "--resume", "--next-phase", "--finalize", phased feature delivery, sprint phases, GitHub sub-issues, or git worktrees for multi-phase implementation.
+description: Execute the phased epic development workflow, the skill form of the /epic-dev command for hosts without plugin commands (such as Codex). Use when the user asks for "epic dev", "epic-dev", "/epic-dev", "run the epic workflow", "create an epic", "resume the epic", "--resume", "--next-phase", "--finalize", phased feature delivery, sprint phases, GitHub sub-issues, or git worktrees for multi-phase implementation.
 user-invocable: false
+metadata:
+  summary: "Executes the phased epic workflow end to end: repository detection, an epic issue with sub-issues, one worktree and one reviewed pull request per phase, and a seam review before the epic merges. It is the skill form of the /epic-dev command for hosts without plugin commands, such as Codex."
 ---
 
 # Epic Development Workflow

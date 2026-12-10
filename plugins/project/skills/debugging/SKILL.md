@@ -1,6 +1,8 @@
 ---
 name: debugging
 description: "Use this skill when the user asks to \"debug\", \"find the root cause\", \"figure out why X fails\", \"investigate this bug\", \"this test is flaky\", \"the build broke\", \"production incident\", \"why is the output wrong\", or when any observed behavior contradicts expected behavior. Covers the reproduce-isolate-prove-fix-verify loop, anti-shortcut gates, and numerical/scientific debugging."
+metadata:
+  summary: "Runs a disciplined root-cause loop: reproduce, isolate, prove the causal mechanism, fix, and verify with the same check that first exposed the problem. It includes gates against shortcut fixes and guidance for numerical and scientific bugs."
 ---
 
 # Debugging
