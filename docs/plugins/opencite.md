@@ -29,7 +29,7 @@ This is also the corpus format that `manuscript:lit-review`'s multi-phase mode b
 
 ## Configuration
 
-`opencite config init` writes a template to `~/.opencite/config.toml`, and `opencite config show` prints the resolved settings with keys masked.
+`uvx opencite config init` writes a template to `~/.opencite/config.toml`, and `uvx opencite config show` prints the resolved settings with keys masked.
 Application programming interface (API) keys can also come from environment variables: `SEMANTIC_SCHOLAR_API_KEY`, `PUBMED_API_KEY`, `OPENALEX_API_KEY` (required by OpenAlex since February 2026), and the optional `MISTRAL_API_KEY` for enhanced PDF-to-markdown conversion.
 The skill's `references/api-keys-and-config.md` covers publisher tokens and the loading priority.
 
