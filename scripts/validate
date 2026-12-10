@@ -36,6 +36,9 @@ uv run --with pytest --with lxml --with svgpathtools \
     --with drawsvg --with pillow --with fonttools --with cairosvg \
     pytest plugins/figures/skills/svg-primitives/tests -q
 
+# The generated reference pages must match the plugin files.
+uv run python scripts/gen_docs_reference.py --check
+
 uv sync --group docs
 uv run mkdocs build --strict
 
