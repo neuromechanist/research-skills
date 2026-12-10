@@ -11,7 +11,9 @@ This marketplace follows a skills-first surface. Skills auto-trigger from natura
 research-skills/
 ├── .claude-plugin/marketplace.json  # Claude Code marketplace manifest; legacy-compatible for Codex/Copilot
 ├── .agents/plugins/marketplace.json # Native Codex repo marketplace manifest
-├── .github/plugin/marketplace.json  # Native Copilot CLI marketplace manifest
+├── .github/
+│   ├── plugin/marketplace.json      # Native Copilot CLI marketplace manifest
+│   └── workflows/                   # tests, typos, docs, release, model-ids
 ├── plugins/
 │   ├── project/                      # Project lifecycle toolkit
 │   │   ├── .claude-plugin/plugin.json
@@ -21,36 +23,39 @@ research-skills/
 │   │   ├── skills/{init-project,project-preflight,update-rules,install-user-instructions,workflow-reference,epic-dev,pr-review-toolkit,codebase-onboarding,implementation-planning,engineering-loop,manager-loop,debugging,agent-fanout,ci-scaffolding,docker-packaging,security-audit,document-processing}/
 │   │   ├── agents/{dependency-auditor,release-prep,pr-review-toolkit,security-audit}.md
 │   │   ├── agents/templates/{pr-review-toolkit,security-audit,phase-planner,implementation-worker}.{toml,agent.md}
-│   │   ├── antigravity/agents/      # native Antigravity agent templates (every plugin with agents has one)
-│   │   ├── templates/               # AGENTS, Claude, Cursor, context, memory, config, CI/CD
-│   │   └── scripts/                 # project-preflight, project-init-templates, project-init-labels, project-diff-rules, project-templates-path, project-bump-version, project-install-agy-agents (never a top-level bin/, which claude.ai chat and Cowork reject)
+│   │   ├── antigravity/agents/      # native Antigravity agent templates
+│   │   ├── templates/               # AGENTS, Claude, Cursor, context, memory, config, CI/CD, agy hooks
+│   │   └── scripts/                 # project-preflight, project-init-templates, project-init-labels, project-diff-rules, project-templates-path, project-bump-version, project-install-agy-agents
 │   ├── grant/                        # Grant proposal toolkit
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── .codex-plugin/plugin.json
 │   │   ├── .github/plugin/plugin.json
 │   │   ├── skills/{grant-writing,grant-review,grant-figure-qa}/
 │   │   ├── agents/{grant-figure-qa,grant-review}.md
-│   │   └── agents/templates/{grant-review,grant-figure-qa}.{toml,agent.md}
+│   │   ├── agents/templates/{grant-review,grant-figure-qa}.{toml,agent.md}
+│   │   └── antigravity/agents/{grant-review,grant-figure-qa}.md
 │   ├── manuscript/                   # Academic manuscript toolkit
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── .codex-plugin/plugin.json
 │   │   ├── .github/plugin/plugin.json
 │   │   ├── skills/{paper-review,manuscript-writing,manuscript-formatting,lit-review,humanizer}/
 │   │   ├── agents/{paper-review,humanizer,lit-strand-collector}.md
-│   │   └── agents/templates/{paper-review,humanizer,lit-strand-collector}.{toml,agent.md}
+│   │   ├── agents/templates/{paper-review,humanizer,lit-strand-collector}.{toml,agent.md}
+│   │   └── antigravity/agents/{paper-review,humanizer,lit-strand-collector}.md
 │   ├── opencite/                     # Literature search and citation management
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── .codex-plugin/plugin.json
 │   │   ├── .github/plugin/plugin.json
 │   │   └── skills/opencite/
-│   ├── figures/                      # Publication-quality figures (v0.14.0)
+│   ├── figures/                      # Publication-quality figures
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── .codex-plugin/plugin.json
 │   │   ├── .github/plugin/plugin.json
 │   │   ├── skills/{figure-bible,scientific-figure,transparent-icons,svg-figure,svg-primitives,ai-full-figure,plot-styling,figure-qa}/
 │   │   ├── lib/{image_backend,prompting,theme}.py + schemas/theme.schema.json + tests/
 │   │   ├── agents/figure-qa.md + figure-qa-scripts/{check_svg,check_raster,check_plot_script}.py
-│   │   └── agents/templates/figure-qa.{toml,agent.md}
+│   │   ├── agents/templates/figure-qa.{toml,agent.md}
+│   │   └── antigravity/agents/figure-qa.md
 │   ├── presentation/                 # Interactive slide decks
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── .codex-plugin/plugin.json
@@ -61,15 +66,31 @@ research-skills/
 │   │   ├── .codex-plugin/plugin.json
 │   │   ├── .github/plugin/plugin.json
 │   │   ├── skills/{bids-conversion,experiment-design,hed-annotation}/
-│   │   └── agents/bids-validator.md + agents/templates/bids-validator.{toml,agent.md}
+│   │   ├── agents/bids-validator.md + agents/templates/bids-validator.{toml,agent.md}
+│   │   └── antigravity/agents/bids-validator.md
 │   └── ml-training/                  # Cloud GPU provisioning for training/benchmarks
 │       ├── .claude-plugin/plugin.json
 │       ├── .codex-plugin/plugin.json
 │       ├── .github/plugin/plugin.json
 │       └── skills/runpod/ + references/ + templates/
-├── .context/
-    └── plan.md
-└── .memory/
+├── docs/                             # MkDocs site source (published to GitHub Pages)
+│   ├── start-here.md, install.md, fundamentals.md, cross-agent-compatibility.md, contributing.md, changelog.md, index.md
+│   ├── plugins/                      # one hand-written page per plugin
+│   ├── reference/                    # generated by scripts/gen_docs_reference.py; never hand-edit
+│   └── assets/diagrams/              # flat folder of diagrams
+├── scripts/
+│   ├── validate                      # the contributor and CI validation gate
+│   ├── check_version_bump.py         # version-bump check run by CI
+│   ├── gen_docs_reference.py         # writes docs/reference/
+│   ├── update_model_ids.py           # model id updater
+│   └── model_registry.json           # current and retired model ids
+├── tests/                            # repository test suite (manifests, skills, installers, routing, docs wording)
+├── mkdocs.yml                        # docs site config; nav entries are manual
+├── CHANGELOG.md                      # release history, also the docs Changelog page
+├── CITATION.cff, .zenodo.json        # citation metadata, kept in step with the marketplace version
+├── .rules/                           # detailed project rules
+├── .context/                         # non-binding analysis (plan.md and design notes)
+└── .memory/                          # tracked cross-agent observations
     ├── README.md
     └── INDEX.md
 ```
