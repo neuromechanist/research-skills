@@ -3,9 +3,9 @@ name: Documentation
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'mkdocs.yml', 'pyproject.toml', '.github/workflows/docs.yml']
+    paths: ['docs/**', 'mkdocs.yml', 'pyproject.toml', 'CHANGELOG.md', '.github/workflows/docs.yml']
   pull_request:
-    paths: ['docs/**', 'mkdocs.yml', 'pyproject.toml', '.github/workflows/docs.yml']
+    paths: ['docs/**', 'mkdocs.yml', 'pyproject.toml', 'CHANGELOG.md', '.github/workflows/docs.yml']
 
 permissions:
   contents: write

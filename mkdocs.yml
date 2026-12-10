@@ -52,6 +52,9 @@ markdown_extensions:
   - footnotes
   - toc:
       permalink: true
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
 
 nav:
   - Home: index.md
@@ -69,3 +72,4 @@ nav:
       - ML Training: plugins/ml-training.md
   - Cross-Agent Compatibility: cross-agent-compatibility.md
   - Contributing: contributing.md
+  - Changelog: changelog.md
