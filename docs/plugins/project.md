@@ -68,7 +68,9 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 - **security-audit**: credential scanning, dependency audit, Open Worldwide Application Security Project (OWASP) checklist, configuration hardening
 - **document-processing**: Portable Document Format (PDF) and image optical character recognition (OCR), text extraction, markdown conversion
 
-Includes autonomous agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
+## Agents
+
+The plugin ships four agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
 Codex does not load plugin agents, so the plugin ships four opt-in Tom's Obvious, Minimal Language (TOML) templates in `agents/templates/` to copy into `~/.codex/agents/` or `.codex/agents/`: `pr-review-toolkit` and `security-audit` (reviewers that load their skill's `references/`), `phase-planner` (Sol, `gpt-6.2-sol`, at `xhigh`), and `implementation-worker` (Terra, `gpt-6.1-terra`, at `high`).
 Copilot exposes the matching `.agent.md` profiles through its native plugin manifest.
 Four skills (`epic-dev`, `install-user-instructions`, `manager-loop`, and `pr-review-toolkit`) also carry an `agents/openai.yaml` file: Codex interface metadata with a display name, a short description, and a default prompt for the skill; it defines no agent and sets no model.

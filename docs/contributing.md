@@ -81,9 +81,10 @@ A new plugin gets a page at `docs/plugins/<name>.md` following the same skeleton
 
 1. `# Title` and a one-paragraph intro (what the plugin does, in plain terms).
 2. All of the plugin's workflow sections, one to three of them, each pairing a short explanation with one diagram, if a diagram exists that illustrates that workflow well. Not every section needs one; `presentation.md` has none.
-3. `## Skills`, after every workflow section, not interleaved with them: every skill in the plugin, one bullet each, one line of accurate description. Take the facts from the skill's own `SKILL.md` (its frontmatter and body are the source of truth), and treat the plugin page as the canonical prose; `README.md` summarizes the plugin pages, not the other way around. List agents separately from skills, never as skill bullets.
-4. `## Try it`: a fenced code block of 2-4 realistic example prompts (or commands, for `project`), matching what the skills actually do.
-5. `## Learn more`: a link to the matching [Agentic Research Course](https://courses.osc.earth/agentic-research/) week, if one exists; otherwise say so plainly (see `presentation.md`).
+3. `## Skills`, after every workflow section, not interleaved with them: every skill in the plugin, one bullet each, one line of accurate description. Take the facts from the skill's own `SKILL.md` (its frontmatter and body are the source of truth), and treat the plugin page as the canonical prose; `README.md` summarizes the plugin pages, not the other way around. Agents go in the next step, never as skill bullets.
+4. `## Agents` (optional): the plugin's agents and their per-platform templates, for plugins that ship any. Plugin-specific reference sections, such as `## Configuration` or `## Helper scripts`, follow it.
+5. `## Try it`: a fenced code block of 2-4 realistic example prompts (or commands, for `project`), matching what the skills actually do.
+6. `## Learn more`: a link to the matching [Agentic Research Course](https://courses.osc.earth/agentic-research/) week, if one exists; otherwise say so plainly (see `presentation.md`).
 
 Then add the page to `mkdocs.yml`'s `nav.Plugins` list; nav entries are manual, not auto-discovered.
 
