@@ -15,7 +15,7 @@ It targets four agent runtimes from one shared set of skill definitions: [Claude
 | [Grant](plugins/grant.md) | NIH/NSF proposal writing, review, figure QA |
 | [Manuscript](plugins/manuscript.md) | Literature review, peer review, writing, journal formatting |
 | [Opencite](plugins/opencite.md) | Literature search, citation management, PDF retrieval |
-| [Figures](plugins/figures.md) | Publication-quality figure composition and QA |
+| [Figures](plugins/figures.md) | Publication-quality figure composition and QA, AI figure generation, transparent icons, and a per-project theme bible |
 | [Presentation](plugins/presentation.md) | Interactive Reveal.js slide decks |
 | [Neuroinformatics](plugins/neuroinformatics.md) | BIDS conversion, HED annotation, experiment design |
 | [ML Training](plugins/ml-training.md) | Cloud GPU provisioning, prebaked images, cost control |
