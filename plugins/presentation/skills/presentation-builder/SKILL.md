@@ -2,6 +2,8 @@
 name: presentation-builder
 description: This skill should be used when the user asks to "create a presentation", "make slides", "build a slide deck", "create a talk", "make a keynote", "create a Reveal.js presentation", "generate presentation slides", "make a conference talk", "create a lecture", "build a poster presentation", "create presentation JSON", or mentions presentations, slides, slide decks, Reveal.js, talk preparation, conference presentations, or lecture slides.
 version: 0.1.0
+metadata:
+  summary: "Creates interactive Reveal.js slide decks from JavaScript Object Notation (JSON) definitions with the Agentic Presentation Builder command line, which validates, serves, and exports them. It includes a house style for incremental bullets, code sections, two-column image layouts, and callouts."
 ---
 
 # Presentation Builder
