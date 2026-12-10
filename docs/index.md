@@ -24,3 +24,6 @@ It targets four agent runtimes from one shared set of skill definitions: [Claude
     Begin at [Start Here](start-here.md): install the plugins for your agent and run your first three tasks in about five minutes.
 
 Then read [Fundamentals](fundamentals.md) to see how skills, agents, commands, and model tiers fit together, or [Install](install.md) for the detailed per-agent reference.
+
+!!! tip "Have a job in mind?"
+    The [Guides](guides/index.md) walk through whole tasks step by step: writing a grant, reviewing a paper, running an epic, making a figure, running a manager loop, and converting data to BIDS.

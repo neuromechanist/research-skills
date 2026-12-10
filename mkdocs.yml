@@ -66,6 +66,14 @@ nav:
   - Start Here: start-here.md
   - Fundamentals: fundamentals.md
   - Install: install.md
+  - Guides:
+      - guides/index.md
+      - Write a grant: guides/write-a-grant.md
+      - Review a paper: guides/review-a-paper.md
+      - Run an epic: guides/run-an-epic.md
+      - Make a figure: guides/make-a-figure.md
+      - Run a manager loop: guides/run-a-manager-loop.md
+      - Convert to BIDS: guides/convert-to-bids.md
   - Plugins:
       - Project: plugins/project.md
       - Grant: plugins/grant.md
