@@ -103,21 +103,21 @@ research-skills/
 ## Plugins
 Each plugin's canonical description is its docs page; keep these entries to one or two sentences.
 
-- **project** (v0.16.0): Project lifecycle toolkit: startup preflight, initialization, rule and user-instruction updates, epic/sprint workflow, PR review, onboarding, planning, engineering, manager, and debugging loops, agent fan-out, CI/CD scaffolding, Docker packaging, security audit, and document processing.
+- **project** (v0.16.1): Project lifecycle toolkit: startup preflight, initialization, rule and user-instruction updates, epic/sprint workflow, PR review, onboarding, planning, engineering, manager, and debugging loops, agent fan-out, CI/CD scaffolding, Docker packaging, security audit, and document processing.
   Commands: `/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, `/release-prep`. See `docs/plugins/project.md`.
-- **grant** (v0.6.0): NIH/NSF grant proposal writing, merit and non-scoring readability review, and figure quality assurance.
+- **grant** (v0.6.1): NIH/NSF grant proposal writing, merit and non-scoring readability review, and figure quality assurance.
   See `docs/plugins/grant.md`.
-- **manuscript** (v0.12.0): Literature review (multi-phase corpus protocol and single-pass synthesis), peer review, writing guidance, journal formatting, Word/DOCX templates, and the `humanizer` natural-writing pass.
+- **manuscript** (v0.12.1): Literature review (multi-phase corpus protocol and single-pass synthesis), peer review, writing guidance, journal formatting, Word/DOCX templates, and the `humanizer` natural-writing pass.
   See `docs/plugins/manuscript.md`.
-- **opencite** (v0.3.2): Academic literature search, citation management, PDF retrieval, identifier conversion, and BibTeX export.
+- **opencite** (v0.3.3): Academic literature search, citation management, PDF retrieval, identifier conversion, and BibTeX export.
   Skills only; see `docs/plugins/opencite.md`.
-- **figures** (v0.14.0): Bible-first, AI-capable figure toolkit: a per-project `figures/theme.json`, gpt-image-2 figures and icons through the Codex CLI, SVG and plot tooling, composition at journal width, and figure QA with a JSON verdict that drives a bounded fix loop.
+- **figures** (v0.14.1): Bible-first, AI-capable figure toolkit: a per-project `figures/theme.json`, gpt-image-2 figures and icons through the Codex CLI, SVG and plot tooling, composition at journal width, and figure QA with a JSON verdict that drives a bounded fix loop.
   See `docs/plugins/figures.md`.
-- **presentation** (v0.2.4): Interactive Reveal.js presentations from JSON via the Agentic Presentation Builder.
+- **presentation** (v0.2.5): Interactive Reveal.js presentations from JSON via the Agentic Presentation Builder.
   Skills only; see `docs/plugins/presentation.md`.
-- **neuroinformatics** (v0.4.0): Neuroscience data standards (BIDS, HED), experiment design (PsychoPy, LSL), and dataset validation.
+- **neuroinformatics** (v0.4.1): Neuroscience data standards (BIDS, HED), experiment design (PsychoPy, LSL), and dataset validation.
   See `docs/plugins/neuroinformatics.md`.
-- **ml-training** (v0.1.0): Cloud GPU provisioning for training, distillation, benchmark grids, and short-lived serving through a prebaked-image RunPod workflow.
+- **ml-training** (v0.1.1): Cloud GPU provisioning for training, distillation, benchmark grids, and short-lived serving through a prebaked-image RunPod workflow.
   Skills only; see `docs/plugins/ml-training.md`.
 
 ## Invariants

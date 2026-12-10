@@ -2,7 +2,7 @@
 
 # ml-training reference
 
-Version 0.1.0.
+Version 0.1.1.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [ml-training plugin guide](../plugins/ml-training.md).
 

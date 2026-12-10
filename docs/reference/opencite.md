@@ -2,7 +2,7 @@
 
 # opencite reference
 
-Version 0.3.2.
+Version 0.3.3.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [opencite plugin guide](../plugins/opencite.md).
 

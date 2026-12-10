@@ -2,7 +2,7 @@
 
 # project reference
 
-Version 0.16.0.
+Version 0.16.1.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [project plugin guide](../plugins/project.md).
 
