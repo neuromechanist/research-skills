@@ -3,12 +3,12 @@
 # grant reference
 
 Version 0.6.0.
-Installs on Claude Code, Codex, Copilot CLI, and Antigravity.
+Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [grant plugin guide](../plugins/grant.md).
 
 ## Skills
 
-### grant-figure-qa
+### grant-figure-qa {#skill-grant-figure-qa}
 
 Sends a grant proposal's figures to an independent reviewer that checks them against National Institutes of Health (NIH) and National Science Foundation (NSF) requirements for resolution, dimensions, fonts, color accessibility, content, and captions.
 It returns a structured compliance report.
@@ -16,7 +16,7 @@ It returns a structured compliance report.
 - **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
 - **Source:** [`plugins/grant/skills/grant-figure-qa/SKILL.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/skills/grant-figure-qa/SKILL.md).
 
-### grant-review
+### grant-review {#skill-grant-review}
 
 Sends a grant proposal to an independent reviewer that scores it against the official National Institutes of Health (NIH) or National Science Foundation (NSF) criteria, as a single reviewer or a mock panel.
 A separate non-scoring readability mode reports unclear prose before the merit review.
@@ -24,7 +24,7 @@ A separate non-scoring readability mode reports unclear prose before the merit r
 - **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
 - **Source:** [`plugins/grant/skills/grant-review/SKILL.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/skills/grant-review/SKILL.md).
 
-### grant-writing
+### grant-writing {#skill-grant-writing}
 
 Guides drafting of National Institutes of Health (NIH) and National Science Foundation (NSF) proposals with mechanism-specific page limits, section structure, and writing practice, from the specific aims to a resubmission introduction.
 It starts from the funding announcement and covers research, career, fellowship, and small business mechanisms.
@@ -32,33 +32,41 @@ It starts from the funding announcement and covers research, career, fellowship,
 - **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
 - **Source:** [`plugins/grant/skills/grant-writing/SKILL.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/skills/grant-writing/SKILL.md).
 
+#### fetch-niaid-samples.sh {#script-fetch-niaid-samples-sh}
+
+Downloads the National Institute of Allergy and Infectious Diseases (NIAID) small-business sample applications and summary statements listed in niaid-samples.txt, and optionally converts each Portable Document Format (PDF) file to Markdown.
+
+- **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
+- **Source:** [`plugins/grant/skills/grant-writing/scripts/fetch-niaid-samples.sh`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/skills/grant-writing/scripts/fetch-niaid-samples.sh).
+
 ## Agents
 
 Claude Code loads the bundled agents in `agents/` automatically.
 Codex templates are copied into `~/.codex/agents/` or `.codex/agents/` by hand.
 Copilot CLI loads the `.agent.md` templates through the plugin manifest.
 Antigravity templates are installed with the project plugin's `project-install-agy-agents` script.
-The Model column shows the model or tier a file pins;
-an agent marked not pinned runs on the host's default model.
+The Model column shows the model, with its effort, or the tier that a file pins.
+An agent that is not pinned, or that inherits, runs on the session model.
+A Codex template may suggest a model in a commented-out line, shown as suggested.
 
-### grant-figure-qa
+### grant-figure-qa {#agent-grant-figure-qa}
 
 Independent fresh-context grant-figure compliance reviewer.
 
 | Platform | File | Model |
 | --- | --- | --- |
 | Claude Code | [`plugins/grant/agents/grant-figure-qa.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/grant-figure-qa.md) | `opus` at `medium` effort |
-| Codex | [`plugins/grant/agents/templates/grant-figure-qa.toml`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/templates/grant-figure-qa.toml) | not pinned |
+| Codex | [`plugins/grant/agents/templates/grant-figure-qa.toml`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/templates/grant-figure-qa.toml) | not pinned (suggested `gpt-6.2-sol` at `medium` effort) |
 | Copilot CLI | [`plugins/grant/agents/templates/grant-figure-qa.agent.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/templates/grant-figure-qa.agent.md) | not pinned |
 | Antigravity | [`plugins/grant/antigravity/agents/grant-figure-qa.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/antigravity/agents/grant-figure-qa.md) | `pro` tier |
 
-### grant-review
+### grant-review {#agent-grant-review}
 
 Independent fresh-context NIH/NSF grant proposal reviewer.
 
 | Platform | File | Model |
 | --- | --- | --- |
 | Claude Code | [`plugins/grant/agents/grant-review.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/grant-review.md) | `opus` at `medium` effort |
-| Codex | [`plugins/grant/agents/templates/grant-review.toml`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/templates/grant-review.toml) | not pinned |
+| Codex | [`plugins/grant/agents/templates/grant-review.toml`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/templates/grant-review.toml) | not pinned (suggested `gpt-6.2-sol` at `medium` effort) |
 | Copilot CLI | [`plugins/grant/agents/templates/grant-review.agent.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/agents/templates/grant-review.agent.md) | not pinned |
 | Antigravity | [`plugins/grant/antigravity/agents/grant-review.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/grant/antigravity/agents/grant-review.md) | `pro` tier |

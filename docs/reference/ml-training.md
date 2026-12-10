@@ -3,12 +3,12 @@
 # ml-training reference
 
 Version 0.1.0.
-Installs on Claude Code, Codex, Copilot CLI, and Antigravity.
+Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [ml-training plugin guide](../plugins/ml-training.md).
 
 ## Skills
 
-### runpod
+### runpod {#skill-runpod}
 
 Provisions RunPod cloud graphics processing unit (GPU) pods from a prebaked container image, so a pod is ready in seconds instead of minutes.
 It ships lifecycle templates and references for choosing hardware, running detached jobs, fanning work out across pods, and avoiding known provisioning pitfalls.

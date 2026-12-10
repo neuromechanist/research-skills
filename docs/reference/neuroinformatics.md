@@ -3,12 +3,12 @@
 # neuroinformatics reference
 
 Version 0.4.0.
-Installs on Claude Code, Codex, Copilot CLI, and Antigravity.
+Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [neuroinformatics plugin guide](../plugins/neuroinformatics.md).
 
 ## Skills
 
-### bids-conversion
+### bids-conversion {#skill-bids-conversion}
 
 Converts electroencephalography, electromyography, magnetoencephalography, functional magnetic resonance imaging, and behavioral datasets to the Brain Imaging Data Structure (BIDS).
 It covers file naming, sidecar metadata, tabular files, and validation.
@@ -16,7 +16,7 @@ It covers file naming, sidecar metadata, tabular files, and validation.
 - **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
 - **Source:** [`plugins/neuroinformatics/skills/bids-conversion/SKILL.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/skills/bids-conversion/SKILL.md).
 
-### experiment-design
+### experiment-design {#skill-experiment-design}
 
 Designs and implements neuroscience experiments in PsychoPy, from trial and block structure to stimulus presentation.
 It covers timing validation and event markers sent through Lab Streaming Layer (LSL) or a parallel port.
@@ -24,7 +24,7 @@ It covers timing validation and event markers sent through Lab Streaming Layer (
 - **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
 - **Source:** [`plugins/neuroinformatics/skills/experiment-design/SKILL.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/skills/experiment-design/SKILL.md).
 
-### hed-annotation
+### hed-annotation {#skill-hed-annotation}
 
 Writes, validates, and corrects Hierarchical Event Descriptors (HED) strings for events through the public HED engine on the web, with nothing to install.
 It finds schema tags, including tags from library schemas, and confirms fixes for reported validation errors.
@@ -38,16 +38,16 @@ Claude Code loads the bundled agents in `agents/` automatically.
 Codex templates are copied into `~/.codex/agents/` or `.codex/agents/` by hand.
 Copilot CLI loads the `.agent.md` templates through the plugin manifest.
 Antigravity templates are installed with the project plugin's `project-install-agy-agents` script.
-The Model column shows the model or tier a file pins;
-an agent marked not pinned runs on the host's default model.
+The Model column shows the model, with its effort, or the tier that a file pins.
+An agent that is not pinned, or that inherits, runs on the session model.
 
-### bids-validator
+### bids-validator {#agent-bids-validator}
 
-Use this agent to autonomously validate a BIDS dataset, interpret validation errors, and suggest fixes.
+Validates a Brain Imaging Data Structure (BIDS) dataset, interprets validation errors, and suggests fixes.
 
 | Platform | File | Model |
 | --- | --- | --- |
 | Claude Code | [`plugins/neuroinformatics/agents/bids-validator.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/agents/bids-validator.md) | `opus` at `medium` effort |
-| Codex | [`plugins/neuroinformatics/agents/templates/bids-validator.toml`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/agents/templates/bids-validator.toml) | `inherit` |
+| Codex | [`plugins/neuroinformatics/agents/templates/bids-validator.toml`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/agents/templates/bids-validator.toml) | inherits the session model |
 | Copilot CLI | [`plugins/neuroinformatics/agents/templates/bids-validator.agent.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/agents/templates/bids-validator.agent.md) | not pinned |
 | Antigravity | [`plugins/neuroinformatics/antigravity/agents/bids-validator.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/neuroinformatics/antigravity/agents/bids-validator.md) | `pro` tier |

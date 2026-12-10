@@ -3,12 +3,12 @@
 # opencite reference
 
 Version 0.3.2.
-Installs on Claude Code, Codex, Copilot CLI, and Antigravity.
+Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [opencite plugin guide](../plugins/opencite.md).
 
 ## Skills
 
-### opencite
+### opencite {#skill-opencite}
 
 Drives the OpenCite command line to search Semantic Scholar, OpenAlex, PubMed, arXiv, and bioRxiv in one query and deduplicate the results.
 It also retrieves papers, converts them to Markdown, converts paper identifiers, and exports BibTeX.

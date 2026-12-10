@@ -3,12 +3,12 @@
 # presentation reference
 
 Version 0.2.4.
-Installs on Claude Code, Codex, Copilot CLI, and Antigravity.
+Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [presentation plugin guide](../plugins/presentation.md).
 
 ## Skills
 
-### presentation-builder
+### presentation-builder {#skill-presentation-builder}
 
 Creates interactive Reveal.js slide decks from JavaScript Object Notation (JSON) definitions with the Agentic Presentation Builder command line, which validates, serves, and exports them.
 It includes a house style for incremental bullets, code sections, two-column image layouts, and callouts.

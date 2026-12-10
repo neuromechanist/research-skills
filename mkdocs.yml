@@ -46,6 +46,7 @@ plugins:
         architecture.md: fundamentals.md
 
 markdown_extensions:
+  - attr_list
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.superfences
