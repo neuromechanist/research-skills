@@ -1,4 +1,4 @@
-"""Overlay labels, arrows, and scale bars on top of an AI-generated substrate.
+"""Overlay labels, arrows, and scale bars on top of a model-generated substrate.
 
 The output is an SVG that embeds the raster substrate via base64-encoded
 `<image>` data and adds `<text>`, `<line>`, and arrow-marker geometry on

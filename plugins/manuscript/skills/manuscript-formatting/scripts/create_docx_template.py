@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a clean, editable Pandoc reference DOCX for manuscript drafts."""
+"""Create a clean, editable Pandoc reference Word document for manuscript drafts."""
 
 from __future__ import annotations
 
