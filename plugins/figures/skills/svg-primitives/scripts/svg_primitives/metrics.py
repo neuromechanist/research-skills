@@ -13,6 +13,7 @@ font_size is accepted in pt; mm conversion uses 1 pt = 25.4/72 mm.
 
 from __future__ import annotations
 
+import functools
 import logging
 import os
 from pathlib import Path
@@ -42,24 +43,55 @@ _FALLBACK_STEMS: tuple[str, ...] = (
 )
 
 
-def _find_font_file() -> str | None:
-    """Walk the search path, return the first file whose stem matches one
-    of the fallback stems (case-insensitive, ignoring -Regular suffix)."""
-    candidates_lower = [s.lower() for s in _FALLBACK_STEMS]
-    for d in _FONT_SEARCH_DIRS:
+_FONT_EXTS: tuple[str, ...] = (".ttf", ".otf", ".ttc")
+
+
+def _font_rank(fname: str) -> tuple[int, int] | None:
+    """Rank a font filename against `_FALLBACK_STEMS` (case-insensitive,
+    ignoring a -Regular suffix). Returns (stem index, 0 for an exact stem
+    match or 1 for a prefix match such as a bold or italic variant), or
+    None when the file is not a font or matches no fallback stem."""
+    stem, ext = os.path.splitext(fname)
+    if ext.lower() not in _FONT_EXTS:
+        return None
+    stem_low = stem.lower().replace("-regular", "")
+    for index, candidate in enumerate(s.lower() for s in _FALLBACK_STEMS):
+        if stem_low == candidate:
+            return (index, 0)
+        if stem_low.startswith(candidate):
+            return (index, 1)
+    return None
+
+
+@functools.cache
+def _find_font_file(search_dirs: tuple[str, ...] | None = None) -> str | None:
+    """Search `search_dirs` (default `_FONT_SEARCH_DIRS`) recursively and
+    return the best-ranked font file.
+
+    Linux distributions nest fonts in subdirectories (for example
+    /usr/share/fonts/truetype/dejavu/), so every directory is walked.
+    A better-ranked fallback stem anywhere beats a worse-ranked one; ties
+    go to an exact stem over a variant, then to the earlier search
+    directory, then to the lexicographically first path, so the result is
+    deterministic. Results are cached per search tuple, because every
+    measurement without an explicit font_path consults this function.
+    """
+    dirs = _FONT_SEARCH_DIRS if search_dirs is None else search_dirs
+    best: tuple[tuple[int, int, int, str], str] | None = None
+    for dir_index, d in enumerate(dirs):
         if not os.path.isdir(d):
             continue
-        try:
-            for fname in os.listdir(d):
-                stem, ext = os.path.splitext(fname)
-                if ext.lower() not in (".ttf", ".otf", ".ttc"):
+        for root, subdirs, files in os.walk(d, onerror=lambda _err: None):
+            subdirs.sort()
+            for fname in files:
+                rank = _font_rank(fname)
+                if rank is None:
                     continue
-                stem_low = stem.lower().replace("-regular", "")
-                if any(stem_low == c or stem_low.startswith(c) for c in candidates_lower):
-                    return os.path.join(d, fname)
-        except OSError:
-            continue
-    return None
+                path = os.path.join(root, fname)
+                key = (rank[0], rank[1], dir_index, path)
+                if best is None or key < best[0]:
+                    best = (key, path)
+    return None if best is None else best[1]
 
 
 def _measure_fonttools(text: str, font_size_pt: float, font_path: str) -> tuple[float, float] | None:
