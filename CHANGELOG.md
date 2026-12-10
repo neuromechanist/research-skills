@@ -43,7 +43,7 @@ the figures and neuroinformatics fixes below ride along.
   and it picks the best-ranked fallback font anywhere in the search path rather than the first match in directory order.
   On macOS the default measurement font is now `Helvetica.ttc` instead of `HelveticaNeue.ttc`, so auto-sized text boxes come out slightly shorter.
 - **Figures plugin 0.14.1:** the Noto Sans and Roboto fallbacks (`NotoSans-Regular`, `Roboto-Regular`) now match; before, the `-Regular` suffix kept them from ever being found.
-- **Figures plugin 0.14.1:** an orthogonal arrow between boxes aligned on its primary axis is one straight segment instead of an elbow with zero-length segments.
+- **Figures plugin 0.14.1:** an orthogonal arrow whose endpoints share the same coordinate on its primary axis (for example, vertically stacked boxes under `orthogonal-h`) is one straight segment instead of an elbow with zero-length segments.
 - **Neuroinformatics plugin 0.4.1:** the `bids-validator` agent on every platform tries the validator on `PATH`, then `bunx bids-validator`, then the Python validator.
 - Docs accuracy fixes from an audit against the code: the Codex review panel tiers and templates, the project helper scripts, the five figure builder skills, the Opencite capabilities and configuration, the frontier tier, and the Copilot slash commands.
 
