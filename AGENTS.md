@@ -92,7 +92,7 @@ research-skills/
 ├── pyproject.toml                    # uv project with the docs dependency group
 ├── .typos.toml                       # typos spell-check config
 ├── CHANGELOG.md                      # release history, also the docs Changelog page
-├── CITATION.cff, .zenodo.json        # citation metadata, kept in step with the marketplace version
+├── CITATION.cff, .zenodo.json        # citation metadata; CITATION.cff carries the marketplace version
 ├── .rules/                           # detailed project rules
 ├── .context/                         # non-binding analysis (plan.md and design notes)
 └── .memory/                          # tracked cross-agent observations
@@ -168,7 +168,7 @@ The full versioning and changelog rules are in `docs/contributing.md`.
 - A plugin version also appears in this file (`**name** (vX.Y.Z)`) and in the README plugin table (`| **name** | X.Y.Z |`).
   `project-bump-version` edits neither, so a manual bump updates both by hand in the same commit; `scripts/update_model_ids.py` rewrites both on its automated bumps.
   `./scripts/validate` fails when either differs from the plugin's `.claude-plugin/plugin.json` version (`tests/test_marketplace_integrity.py`), so keep that form.
-- The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When you bump the marketplace version for a release, also bump `version` (and `date-released`) in `CITATION.cff` and keep `.zenodo.json` in sync. Merging that bump to `main` makes `.github/workflows/release.yml` tag `vX.Y.Z` and create the GitHub release automatically; do not tag by hand.
+- The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When you bump the marketplace version for a release, also bump `version` (and `date-released`) in `CITATION.cff`. `.zenodo.json` carries no version, because Zenodo takes it from the release tag; keep its descriptive fields (title, description, creators, keywords, license) in step with `CITATION.cff`. Merging that bump to `main` makes `.github/workflows/release.yml` tag `vX.Y.Z` and create the GitHub release automatically; do not tag by hand.
 - The PR that merges an epic or `dev` into `main` with a marketplace bump adds a `CHANGELOG.md` entry.
 - The concept DOI, added to `CITATION.cff` (`doi:`) and the README badge after the first Zenodo deposit, is stable across versions and does not change.
 
