@@ -2,6 +2,8 @@
 name: hed-annotation
 description: "Use this skill for \"validate HED\", \"check HED string\", \"HED annotation\", \"HED tags\", \"Hierarchical Event Descriptors\", \"find a HED tag\", \"which HED tag\", \"annotate events with HED\", \"HED column\", \"SCORE library tags\", \"HED library schema\", \"fix HED errors\", or when the user wants to write, check, or correct HED strings for events, using the public HED engine over HTTPS with nothing to install."
 version: 0.1.0
+metadata:
+  summary: "Writes, validates, and corrects Hierarchical Event Descriptors (HED) strings for events through the public HED engine on the web, with nothing to install. It finds schema tags, including tags from library schemas, and confirms fixes for reported validation errors."
 ---
 
 # HED Annotation
