@@ -84,7 +84,7 @@ The plugin's executables live in `scripts/` and are called by absolute path, bec
 - **project-init-templates**: copies the project initialization templates into a target directory
 - **project-init-labels**: installs a default GitHub label set on the current repository, updating existing labels in place
 - **project-diff-rules**: compares an existing `AGENTS.md`, `.rules/`, and configuration (or the user-level file) against the plugin templates and prints `KEY=VALUE` results for `update-rules`
-- **project-bump-version**: bumps plugin, skill, and marketplace versions together across every manifest
+- **project-bump-version**: bumps plugin, skill, and marketplace versions together across every manifest; it does not touch `CITATION.cff` or `.zenodo.json`, which a release bump updates by hand
 - **project-install-agy-agents**: installs the marketplace's native Antigravity agent templates where `agy` discovers custom agents (user or project scope)
 
 ## Try it
