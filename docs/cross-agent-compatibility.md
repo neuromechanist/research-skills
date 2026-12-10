@@ -82,8 +82,11 @@ copilot plugin marketplace browse research-skills
 copilot plugin install project@research-skills
 ```
 
-Copilot CLI plugin manifests support component path fields including `skills`, `commands`, and `agents`; `agents` points to directories containing `.agent.md` files. Every plugin in this repo now has a native per-plugin `.github/plugin/plugin.json` manifest. Plugins with review/QA agents expose `agents/templates/` as the Copilot `agents` component path.
-The `project` plugin's Copilot manifest also sets `commands` to `./commands/`, so its five slash commands (`/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, and `/release-prep`) are available in Copilot CLI as well as Claude Code. The `agents/*.md` files remain Claude Code agent shells; `agents/templates/*.agent.md` are the Copilot custom-agent files.
+Copilot CLI plugin manifests support component path fields including `skills`, `commands`, and `agents`; `agents` points to directories containing `.agent.md` files.
+Every plugin in this repo now has a native per-plugin `.github/plugin/plugin.json` manifest.
+Plugins with review/QA agents expose `agents/templates/` as the Copilot `agents` component path.
+The `project` plugin's Copilot manifest also sets `commands` to `./commands/`, so its five slash commands (`/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, and `/release-prep`) are available in Copilot CLI as well as Claude Code.
+The `agents/*.md` files remain Claude Code agent shells; `agents/templates/*.agent.md` are the Copilot custom-agent files.
 
 Copilot custom-agent files use YAML frontmatter where `description` is required and the Markdown body defines the agent behavior. Optional frontmatter includes `name`, `tools`, `model`, `target`, `disable-model-invocation`, and `user-invocable`. Keep review/QA agent descriptions scoped to "invoked by the `<skill>` skill" so the skill remains the cross-agent trigger owner.
 
