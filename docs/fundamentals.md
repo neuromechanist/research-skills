@@ -1,6 +1,7 @@
 # Fundamentals
 
-Every plugin in this marketplace is built from the same small set of building blocks: skills, agents, and (for the tools that reach outside the agent) Model Context Protocol (MCP) servers. This page explains what each one is for and when to reach for which, how skills and commands trigger, what differs between the four supported agents, how work is routed to model tiers, and how the review, epic, and manager loops run.
+Every plugin in this marketplace is built from the same small set of building blocks: skills, agents, and (for the tools that reach outside the agent) Model Context Protocol (MCP) servers.
+This page explains what each one is for and when to reach for which, how skills and commands trigger, what differs between the four supported agents, how work is routed to model tiers, and how the review, epic, and manager loops run.
 
 ## Plugin anatomy
 
@@ -16,7 +17,8 @@ None of them ships hooks or MCP servers; the `project` plugin also ships five co
 
 A skill is one required file plus three optional folders, each loaded only when needed:
 
-- **`SKILL.md`**: the entry point, always read first when the skill triggers. Its frontmatter (`name` + `description`) is the trigger; the body is the lean, always-loaded instructions.
+- **`SKILL.md`**: the entry point, always read first when the skill triggers.
+  Its frontmatter (`name` + `description`) is the trigger; the body is the lean, always-loaded instructions.
 - **`references/`**: detailed docs, loaded only when the skill's body points at them.
 - **`scripts/`**: code that gets executed, not read; token-free once written.
 - **`assets/`**: templates, icons, and fonts used in the skill's output.
@@ -30,17 +32,21 @@ In short: a skill is knowledge, packaged so it loads only when it is relevant.
 Both are triggered by the agent runtime, but they differ in where the work happens:
 
 - A **skill** loads knowledge into the conversation you're already in; the model keeps working, with the procedure in hand.
-- An **agent** is a worker with its own context window, its own tools, and (optionally) its own model. You delegate a scoped job to it; it returns a result.
+- An **agent** is a worker with its own context window, its own tools, and (optionally) its own model.
+  You delegate a scoped job to it; it returns a result.
 
-Reach for an agent when the work is isolated, repeatable, or runs in parallel (fan-out reviews, QA passes, background validation). A skill keeps the procedure with you when the work benefits from staying in the main conversation.
+Reach for an agent when the work is isolated, repeatable, or runs in parallel (fan-out reviews, QA passes, background validation).
+A skill keeps the procedure with you when the work benefits from staying in the main conversation.
 
-When a plan outlives one session, `project:agent-fanout` covers delegation inside a session, and [`project:manager-loop`](plugins/project.md#manager-loops) covers hands-off execution across many ticks: a lead-tier model writes the plan, a mechanical manager dispatches worker agents and verifies their results, and a Markdown board carries the state.
+When a plan outlives one session, `project:agent-fanout` covers delegation inside a session, and [`project:manager-loop`](plugins/project.md#manager-loops) covers hands-off execution across many ticks, short scheduled passes in which the manager checks and advances the work: a lead-tier model writes the plan, a mechanical manager dispatches worker agents and verifies their results, and a Markdown board carries the state.
 
 ## Skill vs. MCP
 
 ![Skill vs MCP: a skill teaches the agent with tools it already has; an MCP server wires in new tools to external systems](assets/diagrams/mcp-wire.svg)
 
-A skill teaches the agent using tools it already has. An **MCP server** gives it new tools by wiring to something outside the agent entirely: a database, a web API, a browser, or an external application like MATLAB/EEGLAB. If the job needs to reach the outside world, it's an MCP server's job, not a skill's.
+A skill teaches the agent using tools it already has.
+An **MCP server** gives it new tools by wiring to something outside the agent entirely: a database, a web API, a browser, or an external application like MATLAB/EEGLAB.
+If the job needs to reach the outside world, it's an MCP server's job, not a skill's.
 
 ## How a skill triggers
 
@@ -58,14 +64,16 @@ If a skill does not trigger, name the task more plainly ("search for papers on .
 
 ## Skills vs. commands
 
-This marketplace follows a skills-first surface: skills auto-trigger from natural-language intent, described by matching the task you describe against each skill's frontmatter. There is no explicit invocation step for most work. Commands exist only where a workflow needs an explicit `/command args` entry point: project init, epic/sprint management, and version bumps.
+This marketplace is skills-first: most work needs no explicit invocation step.
+Commands exist only where a workflow needs an explicit `/command args` entry point: project init, epic/sprint management, and version bumps.
 
-For example, once the `manuscript` plugin is installed, saying "review this manuscript at paper.pdf as a peer reviewer" triggers the `paper-review` skill directly. There is no `/review-paper` command to remember or look up.
+For example, once the `manuscript` plugin is installed, saying "review this manuscript at paper.pdf as a peer reviewer" triggers the `paper-review` skill directly.
+There is no `/review-paper` command to remember or look up.
 
 The `project` plugin ships five commands: `/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, and `/release-prep`.
 Not every agent has commands:
 
-- **Claude Code** and **GitHub Copilot CLI** expose them as slash commands.
+- **Claude Code** and **GitHub Copilot CLI** (command-line interface) expose them as slash commands.
 - **Codex** has skills only; ask in plain words ("start an epic for issue 42") and the matching skill, such as `epic-dev`, runs the same workflow.
 - **Antigravity** (`agy`) converts each command into a skill named `project-cmd-<name>`, such as `project-cmd-epic-dev`.
 
@@ -79,12 +87,12 @@ One set of skills serves all four agents; each agent registers them its own way.
 | Plugin install | one plugin at a time from the marketplace | one plugin at a time from the marketplace | all eight at once from the repository URL | one plugin at a time from the marketplace |
 | Skills | yes, auto-triggered | yes, auto-triggered | yes, auto-triggered or `/<skill-name>` | yes, auto-triggered |
 | Commands | yes, five slash commands | no; skills only | converted to `project-cmd-<name>` skills | yes, five slash commands |
-| Bundled agents | yes, loaded from each plugin's `agents/` | no | copied but not loaded | no |
+| Bundled agents | yes, loaded from each plugin's `agents/` | no | copied but not loaded | yes, loaded from `agents/templates/*.agent.md`, with no pinned model |
 | Native agent templates | not needed | opt-in Tom's Obvious Minimal Language (TOML) files in `agents/templates/`, copied to `~/.codex/agents/` | opt-in files installed by `project-install-agy-agents` | `agents/templates/*.agent.md`, exposed by the plugin manifest |
 | Hooks | none shipped | none shipped | none shipped | none shipped |
 
-The review and quality assurance agents run in their own context with a pinned model on Claude Code.
-On other agents, the same skills fall back to their templates, to headless processes, or to running the procedure inline.
+On Claude Code and Copilot CLI, the review and quality assurance agents run in their own context; only Claude Code pins their model.
+On Codex and Antigravity, the same skills use the opt-in agent templates once installed, run headless processes, or run the procedure inline.
 
 ## Model tiers and effort levels
 
@@ -108,9 +116,11 @@ Antigravity takes the base model id plus a separate effort (`--model gemini-4-ne
 
 ## Cross-agent design
 
-Every skill in this marketplace is written once and shared across Claude Code, Codex, Copilot CLI, and Antigravity, with thin per-runtime manifests pointing at the same `skills/` trees (Antigravity converts the Claude manifests on install). See [Cross-Agent Compatibility](cross-agent-compatibility.md) for exactly how each runtime discovers and registers plugins, skills, commands, and agents.
+Every skill in this marketplace is written once and shared across Claude Code, Codex, Copilot CLI, and Antigravity, with thin per-runtime manifests pointing at the same `skills/` trees (Antigravity converts the Claude manifests on install).
+See [Cross-Agent Compatibility](cross-agent-compatibility.md) for exactly how each runtime discovers and registers plugins, skills, commands, and agents.
 
-Want to build your own plugin on top of these patterns? The [Agentic Research Course](https://courses.osc.earth/agentic-research/) week 10, "Building Your Own Plugins," walks through skills, hooks, agents, and MCP integration end to end.
+Want to build your own plugin on top of these patterns?
+The [Agentic Research Course](https://courses.osc.earth/agentic-research/) week 10, "Building Your Own Plugins," walks through skills, hooks, agents, and MCP integration end to end.
 
 ## The review loop
 
