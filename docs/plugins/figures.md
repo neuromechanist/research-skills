@@ -19,9 +19,7 @@ When the validator fails, the fix is mechanical: rescale the panel up, increase 
 ## The plugin map
 
 The plugin is a composer at the center, five element-builder skills that feed it (`plot-styling`, `svg-figure`, `svg-primitives`, `transparent-icons`, and `ai-full-figure`), the `figure-bible` theme that every skill reads, and a QA agent that runs on every figure regardless of how it was built.
-The map below predates `svg-primitives`, the Python builder behind `svg-figure`'s conventions, and does not show it:
-
-![Figures plugin map: scientific-figure composer at the center, fed by plot-styling, svg-figure, transparent-icons, and ai-full-figure, with figure-qa running on every output](../assets/diagrams/figures-plugin-map.svg)
+![Figures plugin map: scientific-figure composer at the center, fed by plot-styling, transparent-icons, svg-primitives, svg-figure, and ai-full-figure, with figure-qa running on every output and figure-bible's theme read by every skill](../assets/diagrams/figures-plugin-map.svg)
 
 ## How figure-qa decides what to check
 
