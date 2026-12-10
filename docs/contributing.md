@@ -107,13 +107,13 @@ CI builds this site with `mkdocs build --strict` on every pull request that touc
 A new plugin gets a page at `docs/plugins/<name>.md` following the same skeleton every existing plugin page uses, in this order:
 
 1. `# Title` and a one-paragraph intro: what the plugin does, in plain terms, what it is for, and a link to its task guide under `docs/guides/` when one exists.
-2. All of the plugin's workflow sections, one to three of them, each pairing a short explanation with one diagram, if a diagram exists that illustrates that workflow well. Not every section needs one; `presentation.md` has none.
+2. All of the plugin's workflow sections, one to four of them, each pairing a short explanation with one diagram, if a diagram exists that illustrates that workflow well. Not every section needs one; `presentation.md` has none.
 3. `## Skills`, after every workflow section, not interleaved with them: every skill in the plugin, one bullet each, one line of accurate description, with the skill name linked to its reference entry (`../reference/<plugin>.md#skill-<name>`); per-skill detail belongs in the reference, not on the plugin page. Take the facts from the skill's own `SKILL.md` (its frontmatter and body are the source of truth), and treat the plugin page as the canonical prose; `README.md` summarizes the plugin pages, not the other way around. Agents go in the next step, never as skill bullets.
 4. `## Agents` (optional): the plugin's agents, linked to their reference entries (`#agent-<name>`), and how each platform runs them, for plugins that ship any. Plugin-specific sections, such as `## Commands`, `## Configuration`, or `## Helper scripts` (linked with `#command-<name>` and `#script-<name>`), follow it.
 5. `## Try it`: a fenced code block of 2-4 realistic example prompts (or commands, for `project`), matching what the skills actually do.
 6. `## Learn more`: a link to the matching [Agentic Research Course](https://courses.osc.earth/agentic-research/) week, if one exists; otherwise say so plainly (see `presentation.md`).
 
-Then add the page to `mkdocs.yml`'s `nav.Plugins` list; nav entries are manual, not auto-discovered.
+A new plugin needs three things in docs: its `docs/plugins/<name>.md` page, its generated `docs/reference/<name>.md` page (run `uv run --with pyyaml python scripts/gen_docs_reference.py` once the plugin is listed in `.claude-plugin/marketplace.json`), and manual `mkdocs.yml` nav entries under both `Plugins` and `Reference`; nav entries are not auto-discovered.
 
 A task guide goes in `docs/guides/<job>.md` and in `nav.Guides`: who it is for and what you get, prerequisites, the steps as sample prompts with what the agent does at each, how to check the result, common problems, per-platform differences where they matter, and links to the plugin page and reference entries.
 Take every claim from the skills' `SKILL.md` bodies and `references/`.
