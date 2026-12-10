@@ -55,7 +55,8 @@ def _font_rank(fname: str) -> tuple[int, int] | None:
     if ext.lower() not in _FONT_EXTS:
         return None
     stem_low = stem.lower().replace("-regular", "")
-    for index, candidate in enumerate(s.lower() for s in _FALLBACK_STEMS):
+    stems = (s.lower().replace("-regular", "") for s in _FALLBACK_STEMS)
+    for index, candidate in enumerate(stems):
         if stem_low == candidate:
             return (index, 0)
         if stem_low.startswith(candidate):
