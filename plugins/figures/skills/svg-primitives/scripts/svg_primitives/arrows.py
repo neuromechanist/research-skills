@@ -205,11 +205,12 @@ class Arrow:
                 f"{trimmed.control2.real:.3f} {trimmed.control2.imag:.3f}, "
                 f"{trimmed.end.real:.3f} {trimmed.end.imag:.3f}"
             )
-        elif (curve == "orthogonal-h" and abs(p0.real - p1.real) < 1e-9) or (
-            curve == "orthogonal-v" and abs(p0.imag - p1.imag) < 1e-9
+        elif (curve == "orthogonal-h" and abs(p0.real - p1.real) < 5e-4) or (
+            curve == "orthogonal-v" and abs(p0.imag - p1.imag) < 5e-4
         ):
-            # No travel along the primary axis (for example stacked boxes
-            # that fell back to N/S sides under orthogonal-h): the elbow's
+            # No travel along the primary axis at the 0.001 mm output
+            # precision (for example stacked boxes that fell back to N/S
+            # sides under orthogonal-h): the elbow's
             # first and last segments would have zero length, so the route
             # is one straight segment along the perpendicular axis.
             d = f"M {p0.real:.3f} {p0.imag:.3f} L {p1.real:.3f} {p1.imag:.3f}"
