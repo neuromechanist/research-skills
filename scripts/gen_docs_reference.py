@@ -495,8 +495,8 @@ def render_plugin(plugin: Plugin) -> str:
                 "",
                 f"- **Platforms:** {_platform_list(plugin.skill_platforms)}.",
             ]
-            if skill.shadowed_by_command:
-                hosts = [p for p in plugin.command_platforms if p != ANTIGRAVITY]
+            hosts = [p for p in plugin.command_platforms if p != ANTIGRAVITY]
+            if skill.shadowed_by_command and hosts:
                 out.append(
                     f"- On {_platform_list(hosts)}, the "
                     f"[`/{skill.name}`](#{anchor('command', skill.name)}) command runs instead."
