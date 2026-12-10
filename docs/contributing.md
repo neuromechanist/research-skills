@@ -77,7 +77,7 @@ The [Reference](reference/index.md) pages are generated from the plugin files by
   Keep it between 40 and 400 characters; `tests/test_gen_docs_reference.py` enforces these rules.
 - Agents and commands need no extra key.
   An agent's summary is the first sentence of its description, taken from the Claude agent, then the Codex, Copilot, or Antigravity template, in that order, so write that first sentence in the third person ("Audits ..."), not as a trigger ("Use this agent ..."); a command's summary is its description.
-- A helper script is any file with a shebang or a `__main__` block directly inside `plugins/<p>/scripts/`, `plugins/<p>/agents/*-scripts/`, or `plugins/<p>/skills/<s>/scripts/`; its summary is the first sentence of its header comment or module docstring, so give every new script one.
+- A helper script is any file with a shebang or a `__main__` block directly inside `plugins/<p>/scripts/`, `plugins/<p>/agents/*-scripts/`, or `plugins/<p>/skills/<s>/scripts/` (scaffolding templates such as `templates/` files are not listed); its summary is the first sentence of its header comment or module docstring, so give every new script one.
 - Write summaries, agent first sentences, and script headers so that every abbreviation is spelled out at its first use on the generated page.
 - After changing any skill, agent, command, helper script, or manifest, regenerate the pages and commit them with the change:
 
