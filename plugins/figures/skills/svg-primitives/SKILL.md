@@ -194,8 +194,8 @@ Each writes `<file>.svg` and `<file>.png` into `examples/out/` (gitignored).
 The skill ships an E2E pytest suite that asserts text containment, arrow tip distance to target edges, marker orientation, layer paint order, per-color marker generation, font-size unit correctness, and Diamond text containment — all on real rendered SVGs parsed from disk. No mocks.
 
 ```bash
-uv run --with pytest --with lxml --with svgelements --with svgpathtools \
-    --with drawsvg --with Pillow --with fonttools --with cairosvg --with shapely \
+uv run --with pytest --with lxml --with svgpathtools \
+    --with drawsvg --with Pillow --with fonttools --with cairosvg \
     pytest plugins/figures/skills/svg-primitives/tests/ -v
 ```
 
