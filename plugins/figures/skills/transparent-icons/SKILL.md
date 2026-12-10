@@ -2,6 +2,8 @@
 name: transparent-icons
 description: Use this skill when the user asks to "make an icon", "generate an icon", "create a scientific icon", "make a transparent icon", "make a minimal icon", "icon for a figure", "icon for a paper", "generate an icon set", "batch icons", or wants flat scientific icons (brain, neuron, DNA, EEG cap, microscope) with transparent backgrounds in a journal style. Generates PNG icons with gpt-image-2 through the Codex CLI (or the OpenAI Images API), or Atlas Cloud with explicit opt-in, keeps the model's native alpha, and reads palette and model settings from the project theme made by figures:figure-bible.
 version: 0.2.1
+metadata:
+  summary: "Generates flat scientific icons with transparent backgrounds in the project's theme, using gpt-image-2 through the Codex command line or the OpenAI Images API, with Atlas Cloud as an opt-in backend. It keeps the model's native transparency and removes the background locally only when an image comes back opaque."
 ---
 
 # Transparent Icons

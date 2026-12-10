@@ -2,6 +2,8 @@
 name: figure-bible
 description: Use this skill when the user asks to "make a figure bible", "set up a style bible", "create a figure theme", "make a theme for my figures", "set up a figure style", "palette for my paper figures", or wants a consistent figure style. Scaffolds and validates figures/theme.json; run before any figures skill generates images.
 version: 0.1.0
+metadata:
+  summary: "Scaffolds and validates the project's `figures/theme.json` style bible: palette, typography, composition rules, text limits, and image-model settings. Every other figures skill and the quality-assurance scripts read this theme, so it runs before any figure is generated."
 ---
 
 # Figure Bible

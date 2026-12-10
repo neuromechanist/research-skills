@@ -2,6 +2,8 @@
 name: plot-styling
 description: This skill should be used when the user asks to "plot data", "make a plot for a paper", "make a publication plot", "create a journal-quality plot", "matplotlib for a figure", "use seaborn", "use plotnine", "use ggplot in Python", "improve plot quality", "style my plot", "clean up my figure", "my matplotlib plot looks ugly", "apply journal style to existing script", "fix matplotlib defaults", "use SciencePlots", "make a Nature-style plot", "make an IEEE-style plot", "make a paper-ready chart", "which plotting library should I use", or wants guidance on choosing between matplotlib / seaborn / plotnine / plotly / pyvista and applying journal-quality defaults. Produces SVG-output Python scripts whose panels are consumed by the scientific-figure composer.
 version: 0.1.0
+metadata:
+  summary: "Chooses the Python plotting library that fits the chart type (matplotlib, seaborn, plotnine, plotly, or PyVista) and applies journal-quality defaults with SciencePlots styles. It produces plot scripts that export vector panels ready for the scientific-figure composer."
 ---
 
 # Plot Styling

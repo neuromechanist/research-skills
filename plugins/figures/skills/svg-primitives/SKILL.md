@@ -2,6 +2,8 @@
 name: svg-primitives
 description: 'Use when the user asks to build a programmatic SVG schematic in Python: flowcharts, boxes and arrows, auto-fit SVG text, mm-precise diagrams, edge-snapped arrows, tangent-correct curve arrowheads, orthogonal or Manhattan routing, deterministic z-order layers, labeled groups, bracket groupings, leader-line annotations, or strict Canvas.save validation for text overflow. Use figure-qa instead for after-the-fact validation of arbitrary hand-authored or exported SVGs. Built on drawsvg, svgpathtools, and fontTools; output SVGs can be composed by scientific-figure.'
 version: 0.3.1
+metadata:
+  summary: "Builds millimeter-precise Scalable Vector Graphics (SVG) schematics in Python with labeled boxes that fit their text, arrowheads that follow curves, and a fixed layer order. A strict save step fails when text overflows its container, so the guarantees hold for every output file."
 ---
 
 # SVG Primitives
