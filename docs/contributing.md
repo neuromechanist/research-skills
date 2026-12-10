@@ -26,10 +26,10 @@
 
 `CHANGELOG.md` at the repository root records each release, newest first, and is also published as the [Changelog](changelog.md) page.
 
-- Add the entry in the same PR that bumps the marketplace version for a release, under a heading of the form `## [X.Y.Z] - YYYY-MM-DD` that matches the marketplace version and the release date.
-- Open the entry with a short paragraph naming the epics or issues it covers, then group the changes under `### Added`, `### Changed`, and `### Fixed` as they apply, and end with a `### Versions` list of the plugin versions, the marketplace version, and `CITATION.cff`.
-- Name each change by plugin and version (for example **Project plugin 0.16.0:**) and say what a user sees, not how the code moved.
-- Patch releases that do not get their own entry are covered by one sentence in the next entry, such as "Releases 0.16.5 through 0.16.25 are recorded in the GitHub releases."
+- Add the entry in the PR that merges an epic branch or `dev` into `main` with a marketplace version bump, under a heading of the form `## [X.Y.Z] - YYYY-MM-DD` that matches the marketplace version and the release date.
+- Open the entry with a short paragraph naming the epics or issues it covers, then group the changes under `### Added`, `### Changed`, and `### Fixed` as they apply, add an optional `### Verification` section for the gates that passed, and end with a `### Versions` list of the plugin versions, the marketplace version, and `CITATION.cff`.
+- Prefix a change with its plugin and version (for example **Project plugin 0.16.0:**) when it belongs to one plugin, and say what a user sees, not how the code moved.
+- Patch releases merged in between do not get their own entry; they are covered by one sentence in the next entry, such as "Releases 0.16.5 through 0.16.25 are recorded in the GitHub releases."
 - The `pr-review-toolkit` seam review checks the changelog against what actually landed before an epic merges, so keep it true as phases merge.
 
 ## Development conventions
