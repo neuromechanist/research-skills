@@ -2,6 +2,61 @@
 
 All notable changes to the Research Skills marketplace are documented here.
 
+## [0.17.1] - 2026-12-10
+
+This release restructures the documentation site and adds a gate that fails when the docs fall behind the code (epic #160, phases #161 through #166).
+Every plugin gets a patch bump, because every `SKILL.md` gained a `metadata.summary`;
+the figures and neuroinformatics fixes below ride along.
+
+### Added
+
+- A **Start Here** page: a five-minute quickstart with tabs for Claude Code, Codex, Antigravity, and Copilot command-line interface (CLI),
+  covering prerequisites, a one-block install of all eight plugins, a list check, a first prompt, update paths, and three first tasks.
+- An **Install** page that replaces Getting Started, with all-plugin install loops, list and update commands per agent, and the consolidated requirements,
+  and a **Fundamentals** page that replaces Architecture and adds how skills trigger, skills versus commands per platform, a platform comparison, the model tier table, and overviews of the review, epic, and manager loops.
+  The old `getting-started` and `architecture` addresses redirect to the new pages.
+- **Guides**: six task walkthroughs (write a grant, review a paper, run an epic, make a figure, run a manager loop, convert to Brain Imaging Data Structure (BIDS)),
+  each with prerequisites, sample prompts, how to check the result, common problems, and per-platform differences.
+- A generated **Reference** section: one page per plugin listing every skill, agent, command, and helper script with its platforms and the model or tier each agent pins,
+  written by `scripts/gen_docs_reference.py` from the plugin files.
+  Every skill now carries a plain-language `metadata.summary` in its frontmatter, and agent descriptions open with a third-person sentence the reference can quote.
+- A **Changelog** page on the site that includes this file.
+- **Docs drift gate:** `./scripts/validate` and the Documentation workflow run `gen_docs_reference.py --check`, which fails when the reference pages are stale;
+  `tests/test_docs_coverage.py` fails when a plugin lacks its plugin or reference page, a nav entry, a link from its plugin page to its reference, or a home page row, or when a guide is missing from the nav;
+  and `mkdocs build --strict` now fails on broken links, missing anchors, absolute links, and pages left out of the nav.
+- **Project plugin 0.16.1:** the `pr-review-toolkit` seam review checks that the docs site, guides, generated reference, `AGENTS.md`, and README describe what an epic shipped, with the reference check and strict build passing.
+
+### Changed
+
+- Every plugin page follows one skeleton: what the plugin is for, its workflows, skills and agents linked to their reference entries, plugin-specific sections, Try it, and Learn more.
+  The Project, Presentation, and Opencite pages gain Commands, workflow, and search-strategy detail, and the figures plugin map now shows `svg-primitives`.
+- `AGENTS.md` keeps only what an agent working in the repository needs: a corrected structure tree, one or two sentences per plugin, and an Invariants section.
+  The README is an overview with one install command per agent, the plugin table, and links into the docs site.
+- **Project plugin 0.16.1:** `project-bump-version` regenerates `docs/reference/` after a bump, as the model id bot (`scripts/update_model_ids.py --apply`) does after its automated bumps.
+  The `epic-dev` skill description now calls it the skill form of the `/epic-dev` command for hosts without plugin commands, rather than a Codex-only workflow.
+- The Documentation workflow also runs when a manifest, skill, agent, command, Antigravity template, helper script, or the reference generator changes.
+- The Validation workflow installs the DejaVu and Liberation fonts, and `./scripts/validate` now runs the `svg-primitives` end-to-end tests.
+
+### Fixed
+
+- **Figures plugin 0.14.1:** `svg-primitives` finds fonts in nested directories, so text measurement works on Linux distributions that keep fonts under `/usr/share/fonts/truetype/<family>/`,
+  and it picks the best-ranked fallback font anywhere in the search path rather than the first match in directory order.
+  On macOS the default measurement font is now `Helvetica.ttc` instead of `HelveticaNeue.ttc`, so auto-sized text boxes come out slightly shorter.
+- **Figures plugin 0.14.1:** the Noto Sans and Roboto fallbacks (`NotoSans-Regular`, `Roboto-Regular`) now match; before, the `-Regular` suffix kept them from ever being found.
+- **Figures plugin 0.14.1:** an orthogonal arrow between boxes aligned on its primary axis is one straight segment instead of an elbow with zero-length segments.
+- **Neuroinformatics plugin 0.4.1:** the `bids-validator` agent on every platform tries the validator on `PATH`, then `bunx bids-validator`, then the Python validator.
+- Docs accuracy fixes from an audit against the code: the Codex review panel tiers and templates, the project helper scripts, the five figure builder skills, the Opencite capabilities and configuration, the frontier tier, and the Copilot slash commands.
+
+### Verification
+
+- `./scripts/validate` passes: the repository tests, the figures and `svg-primitives` tests, the reference `--check`, and `mkdocs build --strict` with no warnings.
+- `scripts/check_version_bump.py --base origin/main` passes, and `typos` is clean.
+
+### Versions
+
+- project 0.16.1, grant 0.6.1, manuscript 0.12.1, opencite 0.3.3, figures 0.14.1, presentation 0.2.5, neuroinformatics 0.4.1, ml-training 0.1.1,
+  marketplace and `CITATION.cff` 0.17.1.
+
 ## [0.17.0] - 2026-12-09
 
 This release onboards Google Antigravity (the `agy` CLI) as a fourth supported surface
