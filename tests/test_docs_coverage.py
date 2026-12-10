@@ -96,3 +96,20 @@ def test_every_nav_entry_exists():
     assert not missing, f"mkdocs.yml nav lists missing pages: {missing}"
     duplicates = sorted({p for p in paths if paths.count(p) > 1})
     assert not duplicates, f"mkdocs.yml nav lists pages more than once: {duplicates}"
+
+
+def test_docs_workflow_checks_the_reference_before_building():
+    steps = yaml.safe_load((ROOT / ".github" / "workflows" / "docs.yml").read_text())[
+        "jobs"
+    ]["build"]["steps"]
+    runs = [step.get("run", "") for step in steps]
+    check = next(
+        (i for i, run in enumerate(runs) if "gen_docs_reference.py --check" in run),
+        None,
+    )
+    build = next(
+        (i for i, run in enumerate(runs) if "mkdocs build --strict" in run), None
+    )
+    assert check is not None, "docs.yml does not run gen_docs_reference.py --check"
+    assert build is not None, "docs.yml does not run mkdocs build --strict"
+    assert check < build, "docs.yml must check the reference before building the site"
