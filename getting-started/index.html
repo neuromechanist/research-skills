@@ -406,6 +406,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#antigravity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Antigravity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#optional-personal-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -902,6 +913,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#antigravity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Antigravity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#optional-personal-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -984,9 +1006,21 @@
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>copilot<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>browse<span class="w"> </span>research-skills
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>copilot<span class="w"> </span>plugin<span class="w"> </span>install<span class="w"> </span>project@research-skills
 </code></pre></div>
+<h3 id="antigravity">Antigravity<a class="headerlink" href="#antigravity" title="Permanent link">&para;</a></h3>
+<p>The Antigravity CLI (<code>agy</code>) converts the Claude marketplace on install and installs all eight plugins at once; rerun the same command to update.
+<code>agy</code> cannot register a third-party catalog, so <code>name@marketplace</code> installs do not work here.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>agy<span class="w"> </span>plugin<span class="w"> </span>install<span class="w"> </span>https://github.com/neuromechanist/research-skills
+</code></pre></div>
+<p>The converter copies plugin agents, but <code>agy</code>'s loader skips them because their Claude frontmatter is not valid <code>agy</code> agent frontmatter,
+so install the native review and QA agents with the installer (optional):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>~/.gemini/config/plugins/project/scripts/project-install-agy-agents<span class="w"> </span>--scope<span class="w"> </span>user
+</code></pre></div>
+<p>Rerun <code>project-install-agy-agents</code> after <code>agy plugin install</code> updates the plugins, so the installed agents match the new templates.</p>
+<p>Commands become skills named <code>project-cmd-&lt;name&gt;</code>, and exact-tier reviews run as headless <code>agy -p</code> processes;
+see <a href="../cross-agent-compatibility/#antigravity">Cross-Agent Compatibility</a>.</p>
 <h3 id="optional-personal-defaults">Optional personal defaults<a class="headerlink" href="#optional-personal-defaults" title="Permanent link">&para;</a></h3>
 <p>After installing the project plugin, ask it to install user-level instructions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Install my user instructions for Claude Code, Codex, Copilot CLI, and Cursor.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Install my user instructions for Claude Code, Codex, Copilot CLI, Cursor, and Antigravity.
 </code></pre></div>
 <p>The <code>install-user-instructions</code> skill asks which systems you actually want,
 previews each change, and uses the documented user surface for each tool.

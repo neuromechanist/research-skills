@@ -985,7 +985,7 @@ Text placement follows a ladder: the model renders panel letters, titles, and sh
 <li><strong>svg-figure</strong> / <strong>svg-primitives</strong>: hand-authored or programmatic schematics: boxes, arrows, and labels in SVG, with <code>svg-primitives</code> preferred for new work (mm-precise, auto-fit text, tangent-correct arrows, in-process validation)</li>
 <li><strong>transparent-icons</strong>: flat scientific icons through the shared Codex or API backend, or explicit Atlas Cloud, keeping the model's native alpha</li>
 <li><strong>ai-full-figure</strong>: single panels or whole multi-panel figures rendered by gpt-image-2 (Codex CLI, default <code>gpt-6-luna</code> at <code>xhigh</code> effort) with verbatim text, panels generated in parallel with reference-image consistency and composed at journal width, plus the SVG overlay for dense labels</li>
-<li><strong>figure-qa</strong>: the QA agent described above, run against every figure regardless of how it was built</li>
+<li><strong>figure-qa</strong>: the QA agent described above, run against every figure regardless of how it was built; a thin-dispatch skill with a Claude-bundled agent, Codex and Copilot templates, headless <code>agy -p</code> dispatch with a native Antigravity template in <code>antigravity/agents/</code>, and an inline fallback</li>
 </ul>
 <h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&quot;Set up a figure bible for my Nature paper&quot;

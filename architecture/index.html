@@ -933,7 +933,7 @@ None of them ships hooks or MCP servers; the <code>project</code> plugin also sh
 <p><img alt="Skill vs MCP: a skill teaches the agent with tools it already has; an MCP server wires in new tools to external systems" src="../assets/diagrams/mcp-wire.svg" /></p>
 <p>A skill teaches the agent using tools it already has. An <strong>MCP server</strong> gives it new tools by wiring to something outside the agent entirely: a database, a web API, a browser, or an external application like MATLAB/EEGLAB. If the job needs to reach the outside world, it's an MCP server's job, not a skill's.</p>
 <h2 id="cross-agent-design">Cross-agent design<a class="headerlink" href="#cross-agent-design" title="Permanent link">&para;</a></h2>
-<p>Every skill in this marketplace is written once and shared across Claude Code, Codex, and Copilot CLI, with thin per-runtime manifests pointing at the same <code>skills/</code> trees. See <a href="../cross-agent-compatibility/">Cross-Agent Compatibility</a> for exactly how each runtime discovers and registers plugins, skills, commands, and agents.</p>
+<p>Every skill in this marketplace is written once and shared across Claude Code, Codex, Copilot CLI, and Antigravity, with thin per-runtime manifests pointing at the same <code>skills/</code> trees (Antigravity converts the Claude manifests on install). See <a href="../cross-agent-compatibility/">Cross-Agent Compatibility</a> for exactly how each runtime discovers and registers plugins, skills, commands, and agents.</p>
 <p>Want to build your own plugin on top of these patterns? The <a href="https://courses.osc.earth/agentic-research/">Agentic Research Course</a> week 10, "Building Your Own Plugins," walks through skills, hooks, agents, and MCP integration end to end.</p>
 
 

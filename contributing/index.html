@@ -985,7 +985,7 @@ suite (including manifest, skill, installer, and figure checks), and builds the
 documentation with strict link validation. The separate CI typo job still uses
 <code>typos</code>; install and run it locally when changing substantial prose.</p>
 <h2 id="cross-agent-compatibility">Cross-agent compatibility<a class="headerlink" href="#cross-agent-compatibility" title="Permanent link">&para;</a></h2>
-<p>Any plugin update must check Claude Code, Codex, and GitHub Copilot CLI manifests and install paths together; see <a href="../cross-agent-compatibility/">Cross-Agent Compatibility</a> for the researched registration paths, and <code>.rules/cross-agent-compatibility.md</code> for the update policy itself.</p>
+<p>Any plugin update must check Claude Code, Codex, GitHub Copilot CLI, and Antigravity manifests and install paths together; see <a href="../cross-agent-compatibility/">Cross-Agent Compatibility</a> for the researched registration paths, and <code>.rules/cross-agent-compatibility.md</code> for the update policy itself.</p>
 <h2 id="building-these-docs-locally">Building these docs locally<a class="headerlink" href="#building-these-docs-locally" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>serve<span class="w">   </span><span class="c1"># http://127.0.0.1:8000/</span>

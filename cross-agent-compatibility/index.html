@@ -757,6 +757,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#antigravity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Antigravity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model-routing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -928,6 +939,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#antigravity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Antigravity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model-routing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1014,7 +1036,7 @@
 
 
 <h1 id="cross-agent-compatibility">Cross-Agent Compatibility<a class="headerlink" href="#cross-agent-compatibility" title="Permanent link">&para;</a></h1>
-<p>This marketplace keeps Claude Code support while adding documented registration paths for Codex and GitHub Copilot CLI.</p>
+<p>This marketplace keeps Claude Code support while adding documented registration paths for Codex, GitHub Copilot CLI, and the Antigravity CLI (<code>agy</code>).</p>
 <h2 id="shared-instructions">Shared Instructions<a class="headerlink" href="#shared-instructions" title="Permanent link">&para;</a></h2>
 <p>Use <code>AGENTS.md</code> as the shared source of truth for repository instructions. Codex reads <code>AGENTS.md</code> before work and layers global, project, and nested instructions by directory precedence. GitHub Copilot supports repository agent instructions through <code>AGENTS.md</code>; Copilot cloud agent also supports root <code>CLAUDE.md</code> and <code>GEMINI.md</code>.</p>
 <p><code>CLAUDE.md</code> should remain a Claude Code adapter:</p>
@@ -1057,12 +1079,21 @@ block while preserving surrounding content.</p>
 <td><strong>Cursor Settings &gt; Rules</strong> (User Rules)</td>
 <td>Inspect User Rules, then start a fresh Agent chat</td>
 </tr>
+<tr>
+<td>Antigravity</td>
+<td><code>~/.gemini/GEMINI.md</code> (shared with Gemini CLI)</td>
+<td>Start a fresh <code>agy</code> session and ask it to summarize its global rules</td>
+</tr>
 </tbody>
 </table>
 <p>Cursor does not document a stable editable file path for UI User Rules, so the
 installer provides a copy/paste block instead of fabricating a home-directory
 file. Repository <code>.cursor/rules</code> remains project-scoped, while <code>.cursorrules</code>
 is legacy.</p>
+<p>Antigravity may also load <code>~/.gemini/AGENTS.md</code>, <code>~/.gemini/config/AGENTS.md</code>, or <code>~/.gemini/config/GEMINI.md</code>;
+its docs list these files as alternatives without a precedence rule.
+The installer warns, without refusing, when one of them already holds the managed block or other content, so the same rules do not load twice,
+and it refuses a result above Antigravity's 24,000-byte per-file cap instead of letting <code>agy</code> truncate it.</p>
 <h2 id="claude-code">Claude Code<a class="headerlink" href="#claude-code" title="Permanent link">&para;</a></h2>
 <p>Claude Code uses the existing marketplace manifest:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>add<span class="w"> </span>neuromechanist/research-skills
@@ -1078,7 +1109,7 @@ is legacy.</p>
 <p>Codex custom subagents are separate from plugin skills. Current Codex docs define custom agents as standalone TOML files under <code>~/.codex/agents/</code> for personal scope or <code>.codex/agents/</code> for project scope, with required <code>name</code>, <code>description</code>, and <code>developer_instructions</code> fields. Optional fields include <code>model</code>, <code>model_reasoning_effort</code>, sandbox settings, MCP servers, and skills. <code>/agent</code> inspects and switches active threads. For review/QA surfaces in this marketplace, keep <code>agents/templates/*.toml</code> as opt-in Codex custom-agent templates.</p>
 <p>The project workflow routes Codex roles by tier: Sol at <code>xhigh</code> for the
 driver, architecture, phase planning, supervision, and synthesis; Sol at
-<code>high</code> for hard implementation; Terra at <code>high</code> for straightforward
+<code>medium</code> for the loop manager; Sol at <code>high</code> for hard implementation; Terra at <code>high</code> for straightforward
 implementation; Sol at <code>medium</code> for review; and Luna at <code>max</code> only for
 brute-force, fully specified edits. Exact aliases are used only when the
 current account exposes them. The project plugin ships opt-in
@@ -1096,18 +1127,42 @@ and Terra for local Codex custom agents.</p>
 implementation-worker Copilot profiles. They use capability-class language
 instead of hard-coded model names because available Copilot model identifiers
 vary by environment.</p>
+<h2 id="antigravity">Antigravity<a class="headerlink" href="#antigravity" title="Permanent link">&para;</a></h2>
+<p>The Antigravity CLI (<code>agy</code>) installs this whole marketplace from the repository URL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>agy<span class="w"> </span>plugin<span class="w"> </span>install<span class="w"> </span>https://github.com/neuromechanist/research-skills
+</code></pre></div>
+<p>It reads <code>.claude-plugin/marketplace.json</code>, converts each Claude plugin, and installs all eight; running it again replaces the installed copies, which is the update path.
+<code>agy</code> keeps its catalog list server-side and accepts no third-party catalog, so <code>name@marketplace</code> installs do not work.
+No native <code>.antigravity-plugin/plugin.json</code> ships, on purpose: a native manifest skips the conversion and would drop the commands.</p>
+<p>What the conversion keeps and drops:</p>
+<ul>
+<li>Skills load unchanged and are invoked as <code>/&lt;skill-name&gt;</code>.</li>
+<li>Commands become skills named <code>project-cmd-&lt;name&gt;</code>, such as <code>project-cmd-epic-dev</code>.</li>
+<li>Plugin agents are copied but never loaded, because the Claude agent frontmatter (<code>tools</code> as a string, <code>model: opus</code>) is invalid in <code>agy</code>.
+  Each plugin with agents ships native templates in <code>antigravity/agents/</code>; install them with the project plugin's script:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>~/.gemini/config/plugins/project/scripts/project-install-agy-agents<span class="w"> </span>--scope<span class="w"> </span>user
+</code></pre></div>
+<ul>
+<li>Custom agents accept only the <code>inherit</code>, <code>flash_lite</code>, <code>flash</code>, and <code>pro</code> model tiers and cannot pin a family or effort.
+  Exact-tier reviews and workers run as headless <code>agy -p --model &lt;base id&gt; --effort &lt;level&gt;</code> processes;
+  the recipes live in the project plugin's <code>agent-fanout/references/antigravity-dispatch.md</code>.</li>
+<li><code>agy</code> has no installable Language Server Protocol (LSP) plugin surface; code intelligence comes from its built-in search or a Model Context Protocol (MCP) server.</li>
+</ul>
 <h2 id="model-routing">Model routing<a class="headerlink" href="#model-routing" title="Permanent link">&para;</a></h2>
-<p>Every lead role defaults to the lead tier: Claude Opus at <code>xhigh</code> and Codex Sol (<code>gpt-6.2-sol</code>).
+<p>Every lead role defaults to the lead tier: Claude Opus at <code>xhigh</code>, Codex Sol (<code>gpt-6.2-sol</code>), and Antigravity Neon (<code>gemini-4-neon</code>) at <code>xhigh</code>.
 That covers project initiation, architecture, planning, observation, supervision, and synthesis.
-The frontier tier, Claude Fable and Codex Astra (<code>gpt-6.2-astra</code>), is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
-The session driver, the loop manager, and the phase planner are also the lead tier, at <code>xhigh</code>.
-Hard implementation goes to Opus or Sol at <code>high</code>.
-Straightforward implementation from an approved plan, including computer use, goes to Opus <code>medium</code> or Codex Terra (<code>gpt-6.1-terra</code>) <code>high</code>.
-PR review runs on Opus <code>medium</code> (Sol <code>medium</code> on Codex).
-Brute-force simple edits go to Claude Haiku or Codex Luna (<code>gpt-6-luna</code>) at <code>max</code>.
+The frontier tier, Claude Fable, Codex Astra (<code>gpt-6.2-astra</code>), and Antigravity Carbon (<code>gemini-4-carbon</code>) at <code>high</code>, is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
+The session driver and the phase planner are also the lead tier, at <code>xhigh</code>.
+The loop manager is mechanical and is not the lead: it runs on the manager tier, Opus, Sol, or Neon at <code>medium</code>.
+Hard implementation goes to Opus, Sol, or Neon at <code>high</code>.
+Straightforward implementation from an approved plan, including computer use, goes to Opus <code>medium</code>, Codex Terra (<code>gpt-6.1-terra</code>) <code>high</code>, or Antigravity Hydrogen (<code>gemini-4-hydrogen</code>) <code>high</code>.
+PR review runs on Opus <code>medium</code> (Sol <code>medium</code> on Codex, Neon <code>medium</code> on Antigravity).
+Brute-force simple edits go to Claude Haiku or Codex Luna (<code>gpt-6-luna</code>) at <code>max</code>, or Antigravity Hydrogen at <code>medium</code>.
+Antigravity takes the base model id plus a separate effort (<code>--model gemini-4-neon --effort high</code>), never an effort-suffixed id.
 Sonnet is retired from Claude routing: on FrontierCode 1.1, Opus at <code>medium</code> outscores Sonnet at <code>xhigh</code> for about half the cost per task.
 Any unresolved architecture or high-risk invariant escalates back to the lead tier.
-Copilot CLI and other systems keep the same tiers (lead, hard, implement, review, simple) with whatever models the environment exposes.</p>
+Copilot CLI and other systems keep the same tiers (lead, manager, hard, implement, review, simple) with whatever models the environment exposes.</p>
 <h2 id="agent-lifecycle">Agent lifecycle<a class="headerlink" href="#agent-lifecycle" title="Permanent link">&para;</a></h2>
 <p>All supported systems should close/remove completed one-off agents after their
 reports are incorporated. Retain an agent only for a named recurring role with
