@@ -2,6 +2,8 @@
 name: opencite
 description: Use this skill for "search for papers", "find citations", "look up a DOI", "get BibTeX", "download PDF", "convert PDF to markdown", "find canonical papers", "convert identifiers", "batch download papers", "configure opencite", "literature review", "find related papers", "what papers cite this", "export references", "read this paper", or mentions of opencite, Semantic Scholar, OpenAlex, PubMed, academic literature search, citation management, or paper retrieval.
 version: 0.1.0
+metadata:
+  summary: "Drives the OpenCite command line to search Semantic Scholar, OpenAlex, PubMed, arXiv, and bioRxiv in one query and deduplicate the results. It also retrieves papers, converts them to Markdown, converts paper identifiers, and exports BibTeX."
 ---
 
 # OpenCite CLI

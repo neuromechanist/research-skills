@@ -1,6 +1,8 @@
 ---
 name: engineering-loop
 description: "Use this skill when the user asks to \"implement this change\", \"fix this issue\", \"add this feature\", \"make this change properly\", \"ship this\", or for any ordinary single-PR development task: one issue, one branch, one pull request. For multi-phase features use epic-dev; for unfamiliar code run codebase-onboarding first; for failing behavior use the debugging skill."
+metadata:
+  summary: "Runs one ordinary change from specification to merged pull request: one issue, one branch, one pull request, with review and verification. It is the lightweight counterpart to the epic-dev workflow and routes larger, unfamiliar, or failing work to the right skill first."
 ---
 
 # Engineering Loop (single change, one PR)

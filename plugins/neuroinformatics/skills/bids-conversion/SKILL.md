@@ -2,6 +2,8 @@
 name: bids-conversion
 description: "Use this skill for \"convert to BIDS\", \"BIDS format\", \"create BIDS dataset\", \"BIDS sidecar\", \"participants.tsv\", \"events.tsv\", \"EEG BIDS\", \"EMG BIDS\", \"MEG BIDS\", \"fMRI BIDS\", \"BIDS validator\", \"channel locations\", \"electrode positions\", \"BIDS metadata\", or when the user wants to convert neuroscience data to Brain Imaging Data Structure (BIDS) format or validate BIDS compliance."
 version: 0.1.0
+metadata:
+  summary: "Converts electroencephalography, electromyography, magnetoencephalography, functional magnetic resonance imaging, and behavioral datasets to the Brain Imaging Data Structure (BIDS). It covers file naming, sidecar metadata, tabular files, and validation."
 ---
 
 # BIDS Conversion

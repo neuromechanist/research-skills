@@ -1,6 +1,8 @@
 # ML Training
 
-The `ml-training` plugin covers machine-learning work that has to leave the local machine: renting cloud GPUs for training, distillation, benchmark grids, and short-lived model serving. Its first skill, `runpod`, captures a battle-tested provisioning workflow whose whole premise is that a pod should be ready in seconds rather than minutes.
+The `ml-training` plugin covers machine learning (ML) work that has to leave the local machine: renting cloud graphics processing units (GPUs) for training, distillation, benchmark grids, and short-lived model serving.
+Its first skill, `runpod`, captures a provisioning workflow tested on real, billed pods, whose whole premise is that a pod should be ready in seconds rather than minutes.
+Use it when a job needs more GPU memory or more parallel GPUs than your machine has, and you want the bill to cover work rather than setup.
 
 ## Prebake the image, do nothing on the pod
 
@@ -17,11 +19,11 @@ Weights are pulled on the pod rather than uploaded: a 17 GB model file arrived i
 
 ## Buy the constraint, not the flagship
 
-Most evaluation work is bound by aggregate VRAM rather than tensor throughput, and the price ladder is not monotonic in VRAM. In the prices observed on 2026-08-12, 2x A100-SXM ($3.18/hr, 160 GB aggregate) undercut a single H100 ($3.29/hr, 80 GB) on both price and memory, while an A40 at $0.44/hr per 48 GB was the cheapest way to buy VRAM for accuracy-only grids. A 2x A40 pod at $0.88/hr served a 30B model layer-split across both cards at 31 tok/s decode.
+Most evaluation work is bound by aggregate GPU memory (video random-access memory (VRAM)) rather than tensor throughput, and the price ladder is not monotonic in VRAM. In the prices observed on 2026-08-12, 2x A100-SXM ($3.18/hr, 160 GB aggregate) undercut a single H100 ($3.29/hr, 80 GB) on both price and memory, while an A40 at $0.44/hr per 48 GB was the cheapest way to buy VRAM for accuracy-only grids. A 2x A40 pod at $0.88/hr served a 30B model layer-split across both cards at 31 tokens per second during decoding.
 
-Availability is per (GPU type, GPU count), so a type with 1x stock may have no 2x capacity at all; the skill queries GraphQL for stock before planning a run around a card, because the REST API exposes no equivalent path.
+Availability is per (GPU type, GPU count), so a type with 1x stock may have no 2x capacity at all; the skill queries GraphQL for stock before planning a run around a card, because the representational state transfer (REST) application programming interface (API) exposes no equivalent path.
 
-Shape matters as much as size. An evaluation grid is embarrassingly parallel, so N independent single-GPU pods burn the same GPU-hours as one pod and finish in 1/N of the wall-clock time; a multi-node instant cluster is distributed-training infrastructure and the wrong instrument for independent cells. The fan-out reference covers slicing by estimated duration rather than item count (a long-context bin can run 10x a short one), queueing leftover slices onto whichever pods stock allowed, verifying one pod end to end before replicating the launch, monitoring the fleet from one detached loop with an ETA calibrated from an early throughput reading rather than from result silence, reaping each finished pod automatically (fetch, verify locally, only then terminate, since a finished pod bills until something acts), and shrinking the roughly 4-minute per-pod startup to about 90 seconds by baking the evaluation datasets and every dependency group into the image. For the rare run that genuinely needs a cluster, the GPU-selection reference includes a rung-4 pre-flight checklist: provision as an instant cluster rather than hand-wired pods, prove the fabric with an NCCL all-reduce before the real job, make checkpoint-resume mandatory, and rehearse at the smallest shape because debugging bills every node at once.
+Shape matters as much as size. An evaluation grid is embarrassingly parallel, so N independent single-GPU pods burn the same GPU-hours as one pod and finish in 1/N of the wall-clock time; a multi-node instant cluster is distributed-training infrastructure and the wrong instrument for independent cells. The fan-out reference covers slicing by estimated duration rather than item count (a long-context bin can run 10x a short one), queueing leftover slices onto whichever pods stock allowed, verifying one pod end to end before replicating the launch, monitoring the fleet from one detached loop with a completion estimate calibrated from an early throughput reading rather than from result silence, reaping each finished pod automatically (fetch, verify locally, only then terminate, since a finished pod bills until something acts), and shrinking the roughly 4-minute per-pod startup to about 90 seconds by baking the evaluation datasets and every dependency group into the image. For the rare run that genuinely needs a cluster, the GPU-selection reference includes a rung-4 pre-flight checklist: provision as an instant cluster rather than hand-wired pods, prove the fabric with an NVIDIA Collective Communications Library (NCCL) all-reduce before the real job, make checkpoint-resume mandatory, and rehearse at the smallest shape because debugging bills every node at once.
 
 ## Never hit the same pitfall twice
 
@@ -29,7 +31,9 @@ The skill ships a pitfall catalog where every entry was hit on a real, billed po
 
 ## Skills
 
-- **runpod**: fast, cost-controlled cloud GPU provisioning: prebaked images that boot in seconds, pod lifecycle scripts (`pod-up`, `pod-run`, `pod-down`), GPU selection and pricing ladders, detached job execution with marker checks, fanning a grid out across a fleet of independent pods, and the full provisioning pitfall catalog
+The [ml-training reference](../reference/ml-training.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
+- [**runpod**](../reference/ml-training.md#skill-runpod): fast, cost-controlled cloud GPU provisioning: prebaked images that boot in seconds, pod lifecycle scripts (`pod-up`, `pod-run`, `pod-down`), GPU selection and pricing ladders, detached job execution with marker checks, fanning a grid out across a fleet of independent pods, and the full provisioning pitfall catalog
 
 ## Try it
 

@@ -2,6 +2,8 @@
 name: document-processing
 description: "This skill should be used when the user says \"process documents\", \"extract text from PDF\", \"OCR this document\", \"convert PDF to markdown\", \"extract emails from documents\", \"parse document\", \"document conversion\", \"batch OCR\", \"extract structured data from PDF\", \"read PDF\", \"extract tables from PDF\", \"convert Word document\", \"convert docx to markdown\", or wants to extract, convert, or process documents and scanned images."
 version: 0.1.0
+metadata:
+  summary: "Extracts, converts, and structures content from Portable Document Format (PDF) files, scanned images, and Word documents, with optical character recognition for scans. It produces Markdown or structured data such as tables and email addresses."
 ---
 
 # Document Processing

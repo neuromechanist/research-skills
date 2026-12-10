@@ -12,5 +12,6 @@ package = false
 docs = [
     "mkdocs>=1.6.0",
     "mkdocs-material>=9.5.0",
+    "mkdocs-redirects>=1.2.1,<1.2.3",
     "pymdown-extensions>=10.10.0",
 ]

@@ -2,6 +2,8 @@
 name: manuscript-formatting
 description: "Use this skill for \"format manuscript\", \"prepare for submission\", \"journal formatting\", \"Word\", \"DOCX\", \"reference DOCX\", \"LaTeX template\", \"submission checklist\", \"format references\", \"BibTeX\", \"author guidelines\", \"page limits\", \"format for Nature\", \"format for IEEE\", or when the user wants to format a manuscript for journal submission."
 version: 0.4.0
+metadata:
+  summary: "Formats manuscripts for journal submission: author guidelines, page limits, references and BibTeX, conversion between Word, Markdown, and LaTeX, and submission checklists. It ships a polished reference Word template for Pandoc drafts and keeps semantic line breaks intact."
 ---
 
 # Manuscript Formatting and Submission Preparation

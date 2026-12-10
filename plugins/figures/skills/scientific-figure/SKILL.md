@@ -2,6 +2,8 @@
 name: scientific-figure
 description: This skill should be used when the user asks to "create a figure", "make a scientific figure", "create a paper figure", "make a figure for my paper", "make a figure for my manuscript", "compose figure panels", "assemble figure panels", "combine figure panels", "make a multi-panel figure", "figure composition", "export a figure", "generate a PDF figure", "create a Nature-style figure", "make a journal figure", "make a publication figure", or "create a figure for my grant". The skill composes multi-panel figures at exact journal dimensions (Nature 89/183 mm, Science 55/120 mm, Cell 85/174 mm, PNAS 87/180 mm) using svgutils, validates font sizes against journal minima before export, and writes PDF/PNG via Inkscape when available or cairosvg otherwise.
 version: 0.1.0
+metadata:
+  summary: "Composes multi-panel figures at exact journal dimensions with svgutils, keeping text editable so font sizes can be checked against journal minima before export. It rescales only the panels that fall below the minimum and exports print-ready files through Inkscape, or cairosvg when Inkscape is absent."
 ---
 
 # Scientific Figure

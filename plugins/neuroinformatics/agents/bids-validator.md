@@ -1,6 +1,6 @@
 ---
 name: bids-validator
-description: "Use this agent to autonomously validate a BIDS dataset, interpret validation errors, and suggest fixes. Triggers on \"validate BIDS\", \"check BIDS compliance\", \"BIDS errors\", \"fix BIDS warnings\", or when preparing a dataset for OpenNeuro/NEMAR submission."
+description: "Validates a Brain Imaging Data Structure (BIDS) dataset, interprets validation errors, and suggests fixes. Triggers on \"validate BIDS\", \"check BIDS compliance\", \"BIDS errors\", \"fix BIDS warnings\", or when preparing a dataset for OpenNeuro/NEMAR submission."
 model: opus
 effort: medium
 tools: Bash, Read, Write, Edit, Glob, Grep
@@ -22,11 +22,16 @@ find . -name "dataset_description.json" -maxdepth 2
 
 ### 2. Run BIDS Validator
 
+Use the first validator that runs, in this order:
+
 ```bash
-# Try the CLI validator first
+# 1. The CLI validator on PATH
 bids-validator /path/to/dataset --json 2>/dev/null
 
-# Fallback: Python validator
+# 2. The same CLI through Bun, with no global install (what the bids-conversion skill uses)
+bunx bids-validator /path/to/dataset --json
+
+# 3. Fallback: Python validator, for filename-level validation
 python3 -c "from bids_validator import BIDSValidator; print('available')" 2>/dev/null
 ```
 

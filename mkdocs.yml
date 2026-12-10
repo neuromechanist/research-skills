@@ -5,6 +5,17 @@ site_url: https://neuromechanist.github.io/research-skills/
 repo_url: https://github.com/neuromechanist/research-skills
 repo_name: neuromechanist/research-skills
 
+# CHANGELOG.md lives outside docs/ and reaches the site through a snippet.
+watch:
+  - CHANGELOG.md
+
+# Strict builds fail on these, so a broken link or anchor stops CI.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
 theme:
   name: material
   palette:
@@ -36,8 +47,13 @@ extra_css:
 plugins:
   - search:
       lang: en
+  - redirects:
+      redirect_maps:
+        getting-started.md: install.md
+        architecture.md: fundamentals.md
 
 markdown_extensions:
+  - attr_list
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.superfences
@@ -48,11 +64,23 @@ markdown_extensions:
   - footnotes
   - toc:
       permalink: true
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Architecture: architecture.md
+  - Start Here: start-here.md
+  - Fundamentals: fundamentals.md
+  - Install: install.md
+  - Guides:
+      - guides/index.md
+      - Write a grant: guides/write-a-grant.md
+      - Review a paper: guides/review-a-paper.md
+      - Run an epic: guides/run-an-epic.md
+      - Make a figure: guides/make-a-figure.md
+      - Run a manager loop: guides/run-a-manager-loop.md
+      - Convert to BIDS: guides/convert-to-bids.md
   - Plugins:
       - Project: plugins/project.md
       - Grant: plugins/grant.md
@@ -62,5 +90,16 @@ nav:
       - Presentation: plugins/presentation.md
       - Neuroinformatics: plugins/neuroinformatics.md
       - ML Training: plugins/ml-training.md
+  - Reference:
+      - reference/index.md
+      - Project: reference/project.md
+      - Grant: reference/grant.md
+      - Manuscript: reference/manuscript.md
+      - Opencite: reference/opencite.md
+      - Figures: reference/figures.md
+      - Presentation: reference/presentation.md
+      - Neuroinformatics: reference/neuroinformatics.md
+      - ML Training: reference/ml-training.md
   - Cross-Agent Compatibility: cross-agent-compatibility.md
   - Contributing: contributing.md
+  - Changelog: changelog.md

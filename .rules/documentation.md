@@ -2,9 +2,15 @@
 
 - Keep docs and README content aligned with the source of truth in manifests,
   skills, agents, and `.rules/`.
-- When changing plugin registration, update:
-  - `README.md` for user-facing install and capability notes.
-  - `AGENTS.md` for concise repo guidance.
+- When changing plugin registration, install paths, or capabilities, update:
+  - `docs/start-here.md` and `docs/install.md` for install commands; keep the
+    `README.md` install block short and in step with them.
+  - `docs/plugins/<name>.md` for capability notes, and `docs/guides/` when a
+    task workflow changes.
+  - `docs/reference/` by running
+    `uv run --with pyyaml python scripts/gen_docs_reference.py` (never edit it
+    by hand); `./scripts/validate` fails when it is stale.
+  - `AGENTS.md` for concise repo guidance (one or two sentences per plugin).
   - `docs/cross-agent-compatibility.md` for researched platform behavior and
     source links.
   - `.rules/cross-agent-compatibility.md` when the policy itself changes.

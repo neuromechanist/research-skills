@@ -1,6 +1,8 @@
 # Neuroinformatics
 
 The `neuroinformatics` plugin covers neuroscience data standards (Brain Imaging Data Structure (BIDS), Hierarchical Event Descriptors (HED)), experiment design (PsychoPy, Lab Streaming Layer (LSL)), and dataset validation.
+Use it to design an experiment whose output converts cleanly, to turn raw electroencephalography (EEG), electromyography (EMG), magnetoencephalography (MEG), or functional magnetic resonance imaging (fMRI) recordings into a shareable BIDS dataset, and to annotate its events with checked HED strings.
+The [Convert to BIDS](../guides/convert-to-bids.md) guide walks through a conversion step by step.
 
 ## The plugin map
 
@@ -17,8 +19,8 @@ Converting raw recordings into a shareable BIDS dataset is a fixed sequence:
 1. **Inventory**: source data formats, subjects, channels
 2. **Scaffold**: `dataset_description.json`, `participants.tsv`
 3. **Convert files**: BrainVision, EEGLAB `.set`, EDF, BDF, and others
-4. **JSON sidecars**: `SamplingFrequency`, `EEGReference`, and other required metadata
-5. **TSV tables**: channels, events, electrodes
+4. **JavaScript Object Notation (JSON) sidecars**: `SamplingFrequency`, `EEGReference`, and other required metadata
+5. **Tab-separated value (TSV) tables**: channels, events, electrodes
 6. **Validate**: `bids-validator`
 
 ## Why the layout is fixed
@@ -41,17 +43,22 @@ The HED schema is the contract; nothing in that pipeline invents vocabulary outs
 
 ## Skills
 
-- **bids-conversion**: guided conversion to BIDS for EEG, EMG, MEG, fMRI, and other modalities
-- **experiment-design**: PsychoPy + LSL experiment scaffolding, feeding BIDS-compatible output back into conversion
-- **hed-annotation**: validate HED strings and look up schema tags, library schemas included, through the public HED engine; string validation does not check definitions or sidecar placeholders
-- **bids-validator agent**: autonomous validate-and-fix: runs `bids-validator`, diagnoses errors, and applies corrections; Codex and Copilot templates, and a native Antigravity template in `antigravity/agents/`
+The [neuroinformatics reference](../reference/neuroinformatics.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
+- [**bids-conversion**](../reference/neuroinformatics.md#skill-bids-conversion): guided conversion to BIDS for EEG, EMG, MEG, fMRI, and behavioral data.
+- [**experiment-design**](../reference/neuroinformatics.md#skill-experiment-design): PsychoPy and LSL experiment scaffolding, feeding BIDS-compatible output back into conversion.
+- [**hed-annotation**](../reference/neuroinformatics.md#skill-hed-annotation): validate HED strings and look up schema tags, library schemas included, through the public HED engine; string validation does not check definitions or sidecar placeholders.
+
+## Agents
+
+- [**bids-validator**](../reference/neuroinformatics.md#agent-bids-validator): autonomous validate-and-fix: runs `bids-validator`, diagnoses errors, and applies corrections after showing each change; bundled for Claude Code, with Codex and Copilot templates in `agents/templates/` and a native Antigravity template in `antigravity/agents/`.
 
 ## Try it
 
 ```
 "Convert ./raw-data to BIDS format, modality EEG, task rest"
 "Validate the BIDS dataset at ./bids-dataset"
-"Design a visual oddball ERP paradigm with 2 conditions"
+"Design a visual oddball event-related potential (ERP) paradigm with 2 conditions"
 "Validate the HED column of events.tsv"
 ```
 

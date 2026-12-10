@@ -1,4 +1,4 @@
-"""Generate an AI figure or figure panel via the shared image backend.
+"""Generate a figure or figure panel with the image model via the shared image backend.
 
 Unlike a plain substrate script, this generator can render verbatim text
 (titles, panel letters, short labels) directly through the Codex/gpt-image-2

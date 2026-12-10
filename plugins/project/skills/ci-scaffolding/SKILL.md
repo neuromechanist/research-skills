@@ -2,6 +2,8 @@
 name: ci-scaffolding
 description: "This skill should be used when the user says \"set up CI\", \"create GitHub Actions\", \"scaffold CI pipeline\", \"add CI/CD\", \"configure continuous integration\", \"create test workflow\", \"create release workflow\", \"add pre-commit hooks\", \"set up linting pipeline\", \"configure ruff in CI\", \"configure biome in CI\", \"add typo checking\", \"CI is slow\", \"speed up CI\", \"shard tests\", \"make CI faster\", or wants to add, update, or customize CI/CD pipelines for their project. For initial project setup including basic CI, see init-project. Use ci-scaffolding for adding or customizing CI/CD in existing projects."
 version: 0.1.2
+metadata:
+  summary: "Generates and customizes GitHub Actions pipelines for continuous integration and delivery in Python (ruff, pytest, coverage) and TypeScript or JavaScript (Biome, Bun) projects, plus pre-commit hooks and release workflows. It scopes triggers, cancels superseded runs, sets job timeouts, and diagnoses slow pipelines."
 ---
 
 # CI/CD Scaffolding

@@ -2,6 +2,8 @@
 name: grant-review
 description: This skill should be used when the user asks to "review a grant", "review my proposal", "score this grant", "evaluate my specific aims", "critique my research strategy", "review as an NIH reviewer", "review as an NSF panelist", "give me reviewer feedback", "check my grant proposal", "review my R01", "review my K99", "review my SBIR", "review my STTR", "review my Phase I application", "review my Phase II application", "review my commercialization plan", "evaluate my CAREER proposal", "run a mock study section", "run a grant readability review", "check my clear sentences", "review my resubmission", "review this PDF", "check my proposal PDF", "analyze my grant layout", or mentions grant review, proposal critique, NIH scoring, NSF panel review, small business grant review, study section feedback, or proposal PDF review.
 version: 0.3.0
+metadata:
+  summary: "Sends a grant proposal to an independent reviewer that scores it against the official National Institutes of Health (NIH) or National Science Foundation (NSF) criteria, as a single reviewer or a mock panel. A separate non-scoring readability mode reports unclear prose before the merit review."
 ---
 
 # Grant Proposal Review

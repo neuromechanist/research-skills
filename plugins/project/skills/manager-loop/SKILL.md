@@ -1,6 +1,8 @@
 ---
 name: manager-loop
 description: "Use this skill when the user asks to \"run the plan hands-off\", \"act as the project manager\", \"act as the research manager\", \"manage this plan in a loop\", \"start a manager loop\", \"run one tick\", \"drive the epic with a manager agent\", \"run agent waves\", \"dispatch cards to Claude and Codex\", \"set up parity between Claude and Codex\", \"show me the board\", \"serve the board\", or for any multi-day plan that a manager agent executes by dispatching workers, verifying each step's goal, reviewing, merging, and escalating to an advisor or the owner. Covers the plan pack, the tick, waves versus slots, budgets, cross-platform parity, structured owner questions, and the Markdown board with its live web view."
+metadata:
+  summary: "Runs an approved plan hands-off: a mechanical manager dispatches self-contained cards to workers, verifies each step by observing evidence, reviews and merges, and escalates judgment to the lead, an advisor, or the owner. A Markdown board with a live local web view is the single source of truth."
 ---
 
 # Manager Loop

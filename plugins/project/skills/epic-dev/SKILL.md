@@ -1,13 +1,15 @@
 ---
 name: epic-dev
-description: Execute the project epic development workflow for Codex. Use when the user asks for "epic dev", "epic-dev", "/epic-dev", "run the epic workflow", "create an epic", "resume the epic", "--resume", "--next-phase", "--finalize", phased feature delivery, sprint phases, GitHub sub-issues, or git worktrees for multi-phase implementation.
+description: Execute the phased epic development workflow, the skill form of the /epic-dev command for hosts without plugin commands (such as Codex). Use when the user asks for "epic dev", "epic-dev", "/epic-dev", "run the epic workflow", "create an epic", "resume the epic", "--resume", "--next-phase", "--finalize", phased feature delivery, sprint phases, GitHub sub-issues, or git worktrees for multi-phase implementation.
 user-invocable: false
+metadata:
+  summary: "Executes the phased epic workflow end to end: repository detection, an epic issue with sub-issues, one worktree and one reviewed pull request per phase, and a seam review before the epic merges. It is the skill form of the /epic-dev command for hosts without plugin commands, such as Codex."
 ---
 
 # Epic Development Workflow
 
-Codex entrypoint for the same phased epic workflow exposed to Claude Code as
-`/epic-dev`. Use `workflow-reference` for command snippets, state shape, and
+Skill form of the `/epic-dev` workflow for hosts without plugin commands, such as
+Codex. Use `workflow-reference` for command snippets, state shape, and
 variation details, then follow this procedure as the execution contract.
 
 ## Operating Rules
@@ -59,8 +61,8 @@ variation details, then follow this procedure as the execution contract.
 5. If the project requires sub-issue operations and `gh-sub-issue` is absent,
    install it with `gh extension install agbiotech/gh-sub-issue` after normal
    approval rules for networked commands.
-6. Read existing state from `.claude/epic.local.md` if present. New Codex runs
-   may continue using that file for compatibility with the Claude command.
+6. Read existing state from `.claude/epic.local.md` if present. Runs on any host
+   keep using that file, so the skill and the `/epic-dev` command share one state.
 
 ## Mode Parsing
 

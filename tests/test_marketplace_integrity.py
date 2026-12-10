@@ -1192,3 +1192,17 @@ def test_experiment_design_hed_example_has_no_invalid_key_tag():
     """`Key/Left` is not a HED tag; the public engine rejects it with TAG_INVALID."""
     skill = (PLUGINS_DIR / "neuroinformatics" / "skills" / "experiment-design" / "SKILL.md").read_text()
     assert "Key/Left" not in skill
+
+
+@pytest.mark.parametrize(
+    "plugin", sorted(p.name for p in PLUGINS_DIR.iterdir() if (p / ".claude-plugin" / "plugin.json").exists())
+)
+def test_agents_and_readme_list_each_plugin_at_its_manifest_version(plugin):
+    """AGENTS.md and the README plugin table must name the version in the plugin's manifest, exactly once each."""
+    version = json.loads((PLUGINS_DIR / plugin / ".claude-plugin" / "plugin.json").read_text())["version"]
+    agents = (ROOT / "AGENTS.md").read_text()
+    readme = (ROOT / "README.md").read_text()
+    agents_hits = re.findall(rf"\*\*{re.escape(plugin)}\*\* \(v([0-9][^)]*)\)", agents)
+    readme_hits = re.findall(rf"^\| \*\*{re.escape(plugin)}\*\* \| ([^|]+?) \|", readme, re.MULTILINE)
+    assert agents_hits == [version], f"AGENTS.md lists {plugin} at {agents_hits}, manifest says {version}"
+    assert readme_hits == [version], f"README.md table lists {plugin} at {readme_hits}, manifest says {version}"

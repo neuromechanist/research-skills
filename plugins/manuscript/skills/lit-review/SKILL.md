@@ -2,6 +2,8 @@
 name: lit-review
 description: "Use this skill for \"literature review workflow\", \"multi-phase lit review\", \"direction paper\", \"review paper protocol\", \"strand-based literature review\", \"citation-grounded review\", \"systematic lit review with paper cards\", \"build a lit review corpus\", \"lit review pipeline\", \"orchestrate a literature review\", \"research directions document\", \"write a literature review\", \"synthesize papers\", \"thematic review\", \"narrative review\", \"systematic review\", \"scoping review\", \"gap analysis\", or when the user wants either a rigorous multi-phase citation-traceable lit review or a single-pass thematic synthesis for an Introduction/Background section."
 version: 0.3.0
+metadata:
+  summary: "Runs a literature review either as a single-pass thematic synthesis for an introduction or background section, or as a multi-phase protocol of strand briefs, parallel paper collection, synthesis, and direction papers. In the full protocol every claim traces back to a paper card."
 ---
 
 # Multi-Phase Literature Review Workflow

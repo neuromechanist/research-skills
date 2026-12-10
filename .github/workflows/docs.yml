@@ -3,9 +3,47 @@ name: Documentation
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'mkdocs.yml', 'pyproject.toml', '.github/workflows/docs.yml']
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'pyproject.toml'
+      - 'CHANGELOG.md'
+      - '.github/workflows/docs.yml'
+      # Inputs of the generated reference (scripts/gen_docs_reference.py).
+      - '.claude-plugin/marketplace.json'
+      - '.agents/plugins/marketplace.json'
+      - '.github/plugin/marketplace.json'
+      - 'scripts/gen_docs_reference.py'
+      - 'plugins/**/SKILL.md'
+      - 'plugins/*/agents/**'
+      - 'plugins/*/commands/**'
+      - 'plugins/*/antigravity/**'
+      - 'plugins/*/scripts/**'
+      - 'plugins/*/skills/*/scripts/**'
+      - 'plugins/*/.claude-plugin/plugin.json'
+      - 'plugins/*/.codex-plugin/**'
+      - 'plugins/*/.github/plugin/**'
   pull_request:
-    paths: ['docs/**', 'mkdocs.yml', 'pyproject.toml', '.github/workflows/docs.yml']
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'pyproject.toml'
+      - 'CHANGELOG.md'
+      - '.github/workflows/docs.yml'
+      # Inputs of the generated reference (scripts/gen_docs_reference.py).
+      - '.claude-plugin/marketplace.json'
+      - '.agents/plugins/marketplace.json'
+      - '.github/plugin/marketplace.json'
+      - 'scripts/gen_docs_reference.py'
+      - 'plugins/**/SKILL.md'
+      - 'plugins/*/agents/**'
+      - 'plugins/*/commands/**'
+      - 'plugins/*/antigravity/**'
+      - 'plugins/*/scripts/**'
+      - 'plugins/*/skills/*/scripts/**'
+      - 'plugins/*/.claude-plugin/plugin.json'
+      - 'plugins/*/.codex-plugin/**'
+      - 'plugins/*/.github/plugin/**'
 
 permissions:
   contents: write
@@ -17,10 +55,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.2
       - run: uv sync --group docs
+      - name: Check that the generated reference is current
+        run: uv run --with pyyaml python scripts/gen_docs_reference.py --check
       - run: uv run mkdocs build --strict
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: JamesIves/github-pages-deploy-action@v4

@@ -2,6 +2,8 @@
 name: svg-primitives
 description: 'Use when the user asks to build a programmatic SVG schematic in Python: flowcharts, boxes and arrows, auto-fit SVG text, mm-precise diagrams, edge-snapped arrows, tangent-correct curve arrowheads, orthogonal or Manhattan routing, deterministic z-order layers, labeled groups, bracket groupings, leader-line annotations, or strict Canvas.save validation for text overflow. Use figure-qa instead for after-the-fact validation of arbitrary hand-authored or exported SVGs. Built on drawsvg, svgpathtools, and fontTools; output SVGs can be composed by scientific-figure.'
 version: 0.3.1
+metadata:
+  summary: "Builds millimeter-precise Scalable Vector Graphics (SVG) schematics in Python with labeled boxes that fit their text, arrowheads that follow curves, and a fixed layer order. A strict save step fails when text overflows its container, so the guarantees hold for every output file."
 ---
 
 # SVG Primitives
@@ -194,8 +196,8 @@ Each writes `<file>.svg` and `<file>.png` into `examples/out/` (gitignored).
 The skill ships an E2E pytest suite that asserts text containment, arrow tip distance to target edges, marker orientation, layer paint order, per-color marker generation, font-size unit correctness, and Diamond text containment — all on real rendered SVGs parsed from disk. No mocks.
 
 ```bash
-uv run --with pytest --with lxml --with svgelements --with svgpathtools \
-    --with drawsvg --with Pillow --with fonttools --with cairosvg --with shapely \
+uv run --with pytest --with lxml --with svgpathtools \
+    --with drawsvg --with Pillow --with fonttools --with cairosvg \
     pytest plugins/figures/skills/svg-primitives/tests/ -v
 ```
 

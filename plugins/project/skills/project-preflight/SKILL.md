@@ -2,6 +2,8 @@
 name: project-preflight
 description: "Use when starting work in an existing repository or before a review, planning, or GitHub operation to identify the repository, worktree, shell, terminal, GitHub CLI, credential inheritance, native-agent, and Antigravity CLI surfaces."
 version: 0.1.0
+metadata:
+  summary: "Runs a read-only probe of the repository, worktree, shell, terminal, GitHub command line, credential inheritance, native agents, and Antigravity command line before project work. It reports each surface's state without spawning agents, changing files, or printing credentials."
 ---
 
 # Project Preflight

@@ -2,6 +2,8 @@
 name: grant-figure-qa
 description: Use this skill to review grant proposal figures for compliance, resolution, accessibility, and quality. Triggers on "check grant figures", "review proposal figures", "figure QA for grant", "NIH figure requirements", or when preparing a grant for submission.
 version: 0.1.0
+metadata:
+  summary: "Sends a grant proposal's figures to an independent reviewer that checks them against National Institutes of Health (NIH) and National Science Foundation (NSF) requirements for resolution, dimensions, fonts, color accessibility, content, and captions. It returns a structured compliance report."
 ---
 
 # Grant Figure QA

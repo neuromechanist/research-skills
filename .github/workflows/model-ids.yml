@@ -71,7 +71,7 @@ jobs:
       id: check
       if: steps.gate.outputs.run == 'true'
       run: |
-        uv run python scripts/update_model_ids.py --apply --summary "$RUNNER_TEMP/summary.md"
+        uv run --with pyyaml python scripts/update_model_ids.py --apply --summary "$RUNNER_TEMP/summary.md"
         cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Validate the updated tree

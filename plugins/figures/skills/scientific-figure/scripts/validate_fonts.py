@@ -1,4 +1,4 @@
-"""Validate that every <text> element in a composed SVG meets the target journal's font minimum.
+"""Validate that every `<text>` element in a composed SVG meets the target journal's font minimum.
 
 Walks the SVG transform stack so that text inside a panel scaled by 0.5 is reported at half its
 specified font size, and folds in the document's user-unit -> point scale from the root width and
