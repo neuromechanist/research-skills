@@ -8,7 +8,7 @@ The `bids-conversion` skill covers electroencephalography (EEG), electromyograph
 ## Before you start
 
 - Install the `neuroinformatics` plugin ([Install](../install.md)).
-- The validator runs with Bun: `bunx bids-validator <dataset>`, with no global install needed.
+- [Bun](https://bun.sh) for the default validator path: `bunx bids-validator <dataset>` runs the validator with no global install.
 - HED checks call `https://hedtools.org/hed-lsp/v1` with `curl`, so the agent needs network access to `hedtools.org`; nothing is installed.
 - Know your source format (BrainVision `.vhdr`, EEGLAB `.set`, European Data Format (EDF) `.edf`, BioSemi Data Format (BDF) `.bdf`, or NIfTI `.nii.gz`), the subjects and sessions, the task names, and the channel types.
 
@@ -39,7 +39,8 @@ Validate the BIDS dataset at ./bids-dataset and fix what you can.
 ```
 
 On Claude Code this request starts the [`bids-validator` agent](../reference/neuroinformatics.md#agent-bids-validator), which works in its own context.
-It finds the dataset root, runs the validator, sorts the results into errors (must fix), warnings (should fix), and info, and proposes a specific fix for each.
+It finds the dataset root and runs the first validator that works: `bids-validator` on your `PATH`, then `bunx bids-validator`, then the Python `bids_validator` package for filename-level checks.
+It sorts the results into errors (must fix), warnings (should fix), and info, and proposes a specific fix for each.
 For each fixable issue it shows the change, applies it, and validates again to confirm.
 The skill's `references/bids-common-errors.md` lists the usual fixes, such as adding a missing `PowerLineFrequency` or replacing empty table cells with `n/a`.
 
@@ -76,8 +77,8 @@ Which HED tags describe a participant pressing the left mouse button?
 ## Platform differences
 
 - **Claude Code** loads the bundled `bids-validator` agent automatically.
-- **Codex** uses the agent after you copy `agents/templates/bids-validator.toml` from the plugin into `~/.codex/agents/` or `.codex/agents/`.
-- **Copilot CLI** loads `agents/templates/bids-validator.agent.md` through the plugin manifest.
+- **Codex** uses the agent after you copy [`plugins/neuroinformatics/agents/templates/bids-validator.toml`](https://github.com/neuromechanist/research-skills/tree/main/plugins/neuroinformatics/agents/templates/bids-validator.toml) into `~/.codex/agents/` or `.codex/agents/`.
+- **GitHub Copilot command-line interface (CLI)** loads `agents/templates/bids-validator.agent.md` through the plugin manifest.
 - **Antigravity** uses the native template once the project plugin's [`project-install-agy-agents`](../reference/project.md#script-project-install-agy-agents) script has installed it.
 
 The two skills work the same on every platform.
