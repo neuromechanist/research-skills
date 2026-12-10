@@ -169,6 +169,7 @@ Neuroscience data standards, experiment design, and dataset validation:
 Complete project lifecycle toolkit combining initialization, epic/sprint workflow, and CI/CD management:
 
 - **init-project** -- scaffold new projects with AGENTS.md, a Claude Code CLAUDE.md import wrapper, `.rules/`, `.context/`, `.memory/`, and config files
+- **project-preflight** -- read-only startup detection of the repository, worktree, shell, terminal, GitHub CLI, credentials, and native-agent surfaces, with `KEY=VALUE` or JSON output from the bundled `scripts/project-preflight`
 - **update-rules** -- non-destructive project sync of AGENTS.md, the CLAUDE.md adapter, `.rules/`, and `.memory/` convention files against latest templates; user-level setup delegates to `install-user-instructions`
 - **install-user-instructions** -- ask which of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity to configure; preview and install a managed global-default block at each supported user surface without duplicating it in repositories
 - **epic-dev** -- Codex-facing entrypoint for the `/epic-dev` multi-phase feature workflow with git worktrees, GitHub issues, and phased PR delivery
@@ -185,7 +186,7 @@ Complete project lifecycle toolkit combining initialization, epic/sprint workflo
 - **Security audit** -- credential scanning, dependency audit, OWASP checklist, configuration hardening
 - **Document processing** -- PDF/image OCR, text extraction, markdown conversion
 
-Includes autonomous agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel. Codex gets opt-in TOML templates for PR review, Terra phase planning, and Luna implementation under `plugins/project/agents/templates/`; Copilot exposes matching `.agent.md` profiles through the native plugin manifest. On Antigravity, reviewers and workers run as headless `agy -p` processes (`agent-fanout/references/antigravity-dispatch.md`), native templates in `antigravity/agents/` install with `project-install-agy-agents`, an opt-in `.agents/hooks.json` template denies `npm`, `npx`, `pip`, and `uv pip install`, `project-diff-rules` checks `.agents/skills.json` and plugin slash commands, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`. Skills remain the portable fallback when a fresh-context agent is unavailable.
+Includes autonomous agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel. Codex gets opt-in TOML templates under `plugins/project/agents/templates/` for PR review, security audit, phase planning (Sol, `gpt-6.2-sol`, at `xhigh`), and implementation (Terra, `gpt-6.1-terra`, at `high`); Copilot exposes matching `.agent.md` profiles through the native plugin manifest. On Antigravity, reviewers and workers run as headless `agy -p` processes (`agent-fanout/references/antigravity-dispatch.md`), native templates in `antigravity/agents/` install with `project-install-agy-agents`, an opt-in `.agents/hooks.json` template denies `npm`, `npx`, `pip`, and `uv pip install`, `project-diff-rules` checks `.agents/skills.json` and plugin slash commands, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`. Skills remain the portable fallback when a fresh-context agent is unavailable.
 
 ```
 /init-project "Python EEG analysis package"
@@ -236,7 +237,7 @@ research-skills/
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code), [Codex](https://developers.openai.com/codex), or [GitHub Copilot CLI](https://docs.github.com/en/copilot)
+- [Claude Code](https://claude.com/claude-code), [Codex](https://developers.openai.com/codex), [GitHub Copilot CLI](https://docs.github.com/en/copilot), or the [Antigravity CLI](https://antigravity.google/docs) (`agy`)
 - For opencite: `opencite` CLI (`uvx opencite`)
 - For AI figures and icons: `codex login` for the Codex CLI backend (preferred; no API key needed), with an OpenAI API key for the OpenAI Images API as the fallback. Set `ATLASCLOUD_API_KEY` only when explicitly selecting the Atlas Cloud backend (icons only). Optional: `rembg` + `onnxruntime` for the BiRefNet transparency post-process (one-time ~400 MB model download).
 - For figure composition: `svgutils` plus an exporter — Inkscape is detected at runtime (`brew install inkscape`) and `cairosvg` is the no-system-deps fallback.

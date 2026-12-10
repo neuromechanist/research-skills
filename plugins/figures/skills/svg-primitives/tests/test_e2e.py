@@ -977,3 +977,49 @@ def test_canvas_validate_emit_warnings_kwarg(caplog):
         if r.levelno == logging.WARNING and r.name == "svg_primitives.canvas"
     ]
     assert any("text-overflow" in r.getMessage() for r in canvas_warnings)
+
+
+# --- Font discovery in nested directories ---
+
+def test_find_font_file_searches_nested_directories(tmp_path):
+    """Linux keeps fonts in subdirectories (/usr/share/fonts/truetype/dejavu/);
+    the finder must locate a font given only the parent directory."""
+    import shutil
+    from pathlib import Path
+
+    from svg_primitives import metrics
+
+    real_font = metrics._find_font_file()
+    if real_font is None:
+        pytest.skip("no fallback system font on this machine to copy")
+    nested = tmp_path / "truetype" / "vendor"
+    nested.mkdir(parents=True)
+    copied = nested / Path(real_font).name
+    shutil.copyfile(real_font, copied)
+
+    found = metrics._find_font_file((str(tmp_path),))
+    assert found == str(copied)
+    width_mm, height_mm = metrics.measure_text_mm("hello", 7.0, font_path=found, strict=True)
+    assert width_mm > 0 and height_mm > 0
+    assert metrics._find_font_file((str(tmp_path / "empty-missing"),)) is None
+
+
+def test_find_font_file_prefers_better_ranked_stem_anywhere(tmp_path):
+    """A better-ranked stem deeper in the tree beats a worse-ranked one at
+    the top, and an exact stem beats a bold variant of the same family."""
+    import shutil
+    from pathlib import Path
+
+    from svg_primitives import metrics
+
+    real_font = metrics._find_font_file()
+    if real_font is None:
+        pytest.skip("no fallback system font on this machine to copy")
+    ext = Path(real_font).suffix
+    (tmp_path / "deep" / "er").mkdir(parents=True)
+    shutil.copyfile(real_font, tmp_path / f"DejaVuSans{ext}")
+    shutil.copyfile(real_font, tmp_path / "deep" / f"Arial Bold{ext}")
+    shutil.copyfile(real_font, tmp_path / "deep" / "er" / f"Arial{ext}")
+
+    found = metrics._find_font_file((str(tmp_path),))
+    assert found == str(tmp_path / "deep" / "er" / f"Arial{ext}")

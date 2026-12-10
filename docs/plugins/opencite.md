@@ -8,9 +8,9 @@ The `opencite` plugin searches academic literature, explores citation graphs, do
 
 ![Opencite search strategies: query for canonical high-citation search, recent/specific search, and citation-graph traversal](../assets/diagrams/opencite-strategies.svg)
 
-- **Query**: canonical, high-citation search for foundational papers on a topic
-- **Recent / specific**: targeted search for a known paper or a narrow, recent result
-- **Cite graph**: traversal of citation links (what cites this, what this cites)
+- **Query** (`opencite canonical`): canonical, high-citation search for foundational papers on a topic
+- **Recent / specific** (`opencite search`): targeted search for a known paper or a narrow, recent result
+- **Cite graph** (`opencite cite`): traversal of citation links (what cites this, what this cites)
 
 ## Batch fetch, two parallel output trees
 
@@ -25,7 +25,13 @@ This is also the corpus format that `manuscript:lit-review`'s multi-phase mode b
 
 ## Skills
 
-- **opencite**: literature search across the aggregated sources above, citation-graph exploration, PDF download, PDF-to-markdown conversion, and BibTeX export
+- **opencite**: literature search across the aggregated sources above, canonical-paper search for the most-cited foundational work on a topic, citation-graph exploration, single-paper lookup, PDF download (single or batch), PDF-to-markdown conversion, identifier conversion between Digital Object Identifier (DOI), PubMed identifier (PMID), and PubMed Central identifier (PMCID), BibTeX export, and configuration management
+
+## Configuration
+
+`uvx opencite config init` writes a template to `~/.opencite/config.toml`, and `uvx opencite config show` prints the resolved settings with keys masked.
+Application programming interface (API) keys can also come from environment variables: `SEMANTIC_SCHOLAR_API_KEY`, `PUBMED_API_KEY`, `OPENALEX_API_KEY` (required by OpenAlex since February 2026), and the optional `MISTRAL_API_KEY` for enhanced PDF-to-markdown conversion.
+The skill's `references/api-keys-and-config.md` covers publisher tokens and the loading priority.
 
 ## Try it
 
@@ -33,6 +39,8 @@ This is also the corpus format that `manuscript:lit-review`'s multi-phase mode b
 "Find the top 10 most cited papers on brain-computer interfaces"
 "Look up DOI 10.1038/nature12373 and download the PDF"
 "Convert this PDF to markdown"
+"Convert this PMID to a DOI"
+"Find the canonical papers on predictive coding"
 ```
 
 ## Learn more

@@ -44,7 +44,10 @@ The HED schema is the contract; nothing in that pipeline invents vocabulary outs
 - **bids-conversion**: guided conversion to BIDS for EEG, EMG, MEG, fMRI, and other modalities
 - **experiment-design**: PsychoPy + LSL experiment scaffolding, feeding BIDS-compatible output back into conversion
 - **hed-annotation**: validate HED strings and look up schema tags, library schemas included, through the public HED engine; string validation does not check definitions or sidecar placeholders
-- **bids-validator agent**: autonomous validate-and-fix: runs `bids-validator`, diagnoses errors, and applies corrections; Codex and Copilot templates, and a native Antigravity template in `antigravity/agents/`
+
+## Agents
+
+- **bids-validator**: autonomous validate-and-fix: runs `bids-validator`, diagnoses errors, and applies corrections; bundled for Claude Code, with Codex and Copilot templates in `agents/templates/` and a native Antigravity template in `antigravity/agents/`
 
 ## Try it
 

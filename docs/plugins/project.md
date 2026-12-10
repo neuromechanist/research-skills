@@ -54,7 +54,7 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 - **install-user-instructions**: ask which of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity to configure, then preview and install shared personal defaults at each documented user surface without copying them into downstream repositories
 - **epic-dev**: the multi-phase feature workflow described above: git worktrees, GitHub issues, and phased PR delivery; by default, approving the epic plan also approves each phase plan and each reviewed phase merge, and the only ask is before the epic merges into the base branch
 - **workflow-reference**: branch, state-file, worktree, and GitHub command reference for epic/sprint workflows
-- **pr-review-toolkit**: PR and recent-change review across code quality, tests, error handling, comments/docs, type design, and simplification, plus a `seam` lens that runs one integration-scoped reviewer before an epic branch merges or `dev` is promoted to `main` (goal-to-evidence traceability, cross-PR seams, changelog and version truth, unresolved per-PR follow-ups, and a ready / ready-with-fixes / not-ready verdict); lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0); Codex `all`/pre-merge reviews use a bounded three-reviewer Luna/max panel when preflight detects native subagents, with single/inline fallback and explicit accounting
+- **pr-review-toolkit**: PR and recent-change review across code quality, tests, error handling, comments/docs, type design, and simplification, plus a `seam` lens that runs one integration-scoped reviewer before an epic branch merges or `dev` is promoted to `main` (goal-to-evidence traceability, cross-PR seams, changelog and version truth, unresolved per-PR follow-ups, and a ready / ready-with-fixes / not-ready verdict); lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0); Codex `all`/pre-merge reviews use a bounded panel of at most three Sol (`gpt-6.2-sol`) reviewers at `medium` effort when preflight detects native subagents, with single/inline fallback and explicit accounting
 - **codebase-onboarding**: verified reconnaissance of an unfamiliar codebase or research field before planning or editing: a fixed bootstrap sequence, parallel read-only explorer fan-out, and a report contract separating verified facts from assumptions
 - **implementation-planning**: lead-tier macro design followed by worker-executable phase plans, with two registers by stakes, pre-registered decision gates, load-bearing-claim verification, and a mandatory open-judgment-calls list
 - **engineering-loop**: the single-PR change workflow: mirror an existing pattern, pin tests first for refactors, per-commit gates against a measured baseline, review with all findings addressed or rejected with reasons
@@ -68,12 +68,32 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 - **security-audit**: credential scanning, dependency audit, Open Worldwide Application Security Project (OWASP) checklist, configuration hardening
 - **document-processing**: Portable Document Format (PDF) and image optical character recognition (OCR), text extraction, markdown conversion
 
-Includes autonomous agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
-Codex receives opt-in Sol (`xhigh`) phase-planner and Terra (`high`) implementation-worker Tom's Obvious, Minimal Language (TOML) templates; Copilot exposes matching agent profiles through its native plugin manifest.
+## Agents
+
+The plugin ships four agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
+Codex does not load plugin agents, so the plugin ships four opt-in Tom's Obvious, Minimal Language (TOML) templates in `agents/templates/` to copy into `~/.codex/agents/` or `.codex/agents/`: `pr-review-toolkit` and `security-audit` (reviewers that load their skill's `references/`), `phase-planner` (Sol, `gpt-6.2-sol`, at `xhigh`), and `implementation-worker` (Terra, `gpt-6.1-terra`, at `high`).
+Copilot exposes the matching `.agent.md` profiles through its native plugin manifest.
+Four skills (`epic-dev`, `install-user-instructions`, `manager-loop`, and `pr-review-toolkit`) also carry an `agents/openai.yaml` file: Codex interface metadata with a display name, a short description, and a default prompt for the skill; it defines no agent and sets no model.
 On Antigravity, reviewers and workers run as headless `agy -p` processes through `agent-fanout/references/antigravity-dispatch.md`, and native templates for the four agents in `antigravity/agents/` install with `scripts/project-install-agy-agents`.
 The opt-in `templates/agents/hooks.json` becomes `.agents/hooks.json`, a best-effort guardrail that denies `npm`, `npx`, `pip`, and `uv pip install`; `project-diff-rules` checks `.agents/skills.json` and plugin slash commands, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`.
 
+## Helper scripts
+
+The plugin's executables live in `scripts/` and are called by absolute path, because plugin helpers are not on `PATH`:
+
+- **project-preflight**: read-only startup probe of the repository, shell, terminal, GitHub, and native-agent surfaces; prints `KEY=VALUE` lines, or JSON with `--format json`
+- **project-templates-path**: prints the absolute path of the plugin's `templates/` directory
+- **project-init-templates**: copies the project initialization templates into a target directory
+- **project-init-labels**: installs a default GitHub label set on the current repository, updating existing labels in place
+- **project-diff-rules**: compares an existing `AGENTS.md`, `.rules/`, and configuration (or the user-level file) against the plugin templates and prints `KEY=VALUE` results for `update-rules`
+- **project-bump-version**: bumps plugin, skill, and marketplace versions together across every manifest; it does not touch `CITATION.cff` or `.zenodo.json`, which a release bump updates by hand
+- **project-install-agy-agents**: installs the marketplace's native Antigravity agent templates where `agy` discovers custom agents (user or project scope)
+
 ## Try it
+
+Slash commands such as `/init-project`, `/update-rules`, `/epic-dev`, and `/release-prep` exist on Claude Code and Copilot CLI.
+Codex gets the skills only, so ask for the same workflow in plain language;
+on Antigravity each command is a skill named `project-cmd-<name>`, such as `project-cmd-epic-dev`.
 
 ```
 /init-project "Python EEG analysis package"
