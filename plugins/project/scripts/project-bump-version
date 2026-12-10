@@ -337,7 +337,10 @@ esac
 if [ "$DRY_RUN" -eq 0 ] && [ "${ARGS[0]}" != "--check" ] \
     && [ -f "$REPO_ROOT/scripts/gen_docs_reference.py" ] && [ -d "$REPO_ROOT/docs/reference" ]; then
     if command -v uv >/dev/null; then
-        uv run --with pyyaml python "$REPO_ROOT/scripts/gen_docs_reference.py" --root "$REPO_ROOT"
+        if ! uv run --with pyyaml python "$REPO_ROOT/scripts/gen_docs_reference.py" --root "$REPO_ROOT"; then
+            printf 'error: versions were bumped but docs/reference was not refreshed; fix the error above and rerun `uv run --with pyyaml python scripts/gen_docs_reference.py`\n' >&2
+            exit 1
+        fi
     else
         printf 'warning: uv not found; run `uv run --with pyyaml python scripts/gen_docs_reference.py` to refresh docs/reference\n' >&2
     fi
