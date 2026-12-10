@@ -87,7 +87,7 @@ For AI panels, `ai-full-figure` runs this loop for you: it generates two candida
 ## Platform differences
 
 - **Claude Code** runs `figures:figure-qa` as a bundled agent, one dispatch per candidate in parallel.
-- **Codex and Copilot CLI** run the same scripts; Copilot loads the `.agent.md` reviewer through the plugin manifest, and Codex uses it after you copy `agents/templates/figure-qa.toml` into `~/.codex/agents/`.
+- **Codex and Copilot CLI** run the same scripts; Copilot loads the `.agent.md` reviewer through the plugin manifest, and Codex uses it after you copy [`plugins/figures/agents/templates/figure-qa.toml`](https://github.com/neuromechanist/research-skills/tree/main/plugins/figures/agents/templates/figure-qa.toml) into `~/.codex/agents/` or `.codex/agents/`.
   Otherwise the QA procedure runs inline, one candidate at a time.
 - **Antigravity** runs the reviewer as a headless read-only `agy -p` process whose allow-list names the three check scripts.
 

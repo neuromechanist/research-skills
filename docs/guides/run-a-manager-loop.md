@@ -23,6 +23,7 @@ Turn the approved plan in .context/plans/docs/plan.md into a manager-loop plan p
 ```
 
 The lead tier writes the pack under `.context/plans/<name>/`: the plan with a goal and a literal acceptance gate per step, one self-contained card per step in `cards/`, a shared worker preamble, the slot and collision rules (or named waves), checkpoints, and risks.
+It can also hold `runbook.md`, the manager's tick and event handlers; the runbook is optional when section 0 of the plan is enough.
 Section 0 of the plan tells the manager how to use it: the start prompt, precedence, merge authority, and any question classes allowed to take a default.
 An executability reviewer and a design reviewer then read the pack, and every finding gets a disposition before the loop starts.
 
@@ -96,7 +97,7 @@ From another machine, use a Secure Shell (SSH) tunnel (`ssh -L 8765:127.0.0.1:87
 - **Claude Code** ticks with `/loop`, asks with its question tool (up to four questions per call), and runs workers in the background so a finished worker wakes the manager.
 - **Codex** ticks an open interactive session from a scheduler, or runs `codex exec` once per tick headless; a headless manager asks only through the board and a notification.
 - **Antigravity** ticks an interactive `agy` session, or runs `agy -p` per tick with `--mode accept-edits` and an allow-list; the first denied command ends the run.
-- **Copilot CLI** ticks interactively or from a scheduler; the skill marks these flags as not yet verified on a live install, so check them with `copilot --help`.
+- **GitHub Copilot command-line interface (CLI)** ticks interactively or from a scheduler; the skill marks these flags as not yet verified on a live install, so check them with `copilot --help`.
 
 The per-host details are in the skill's `references/platforms.md` and in [Manager loops across hosts](../cross-agent-compatibility.md#manager-loops-across-hosts).
 

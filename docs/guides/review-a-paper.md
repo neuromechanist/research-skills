@@ -42,13 +42,13 @@ Run a review panel on paper.pdf with a reproducibility reviewer; it is a hardwar
 Panel mode starts independent reviewers in parallel, one per lens: methods and design, statistics, and novelty and significance, plus reproducibility for methods-heavy or hardware papers.
 Each reads the whole manuscript but weights its own lens, and a final synthesis pass merges them into one Critical, Major, and Minor review that keeps genuine disagreement visible instead of averaging it away.
 
-### 4. Audit the prose for AI-writing tells (optional)
+### 4. Audit the prose for artificial intelligence (AI) writing tells (optional)
 
 ```text
 Audit paper.md for AI-writing tells; do not rewrite it.
 ```
 
-The [`humanizer`](../reference/manuscript.md#skill-humanizer) skill in audit mode reports each pattern hit from its 45-pattern catalog of artificial intelligence (AI) writing tells with the quoted span and a suggested fix, without editing the file.
+The [`humanizer`](../reference/manuscript.md#skill-humanizer) skill in audit mode reports each pattern hit from its 45-pattern catalog of AI-writing tells with the quoted span and a suggested fix, without editing the file.
 The peer reviewer flags these patterns too; the audit gives the full list.
 
 ### 5. Act on the findings
@@ -81,9 +81,9 @@ A comment without a location or a suggestion is a sign the review needs another 
 ## Platform differences
 
 - **Claude Code** runs the bundled `manuscript:paper-review` agent; panel mode issues one agent call per lens in parallel, then a synthesis call.
-- **Codex** exposes the skill only; copy `agents/templates/paper-review.toml` from the plugin into `~/.codex/agents/` or `.codex/agents/` for a fresh-context reviewer, and make sure `max_threads` covers the panel size.
+- **Codex** exposes the skill only; copy [`plugins/manuscript/agents/templates/paper-review.toml`](https://github.com/neuromechanist/research-skills/tree/main/plugins/manuscript/agents/templates/paper-review.toml) into `~/.codex/agents/` or `.codex/agents/` for a fresh-context reviewer, and make sure `max_threads` covers the panel size.
   Without it, the review runs inline.
-- **Copilot CLI** loads the `.agent.md` reviewer through the plugin manifest and uses `/fleet` for panel mode when available.
+- **GitHub Copilot command-line interface (CLI)** loads the `.agent.md` reviewer through the plugin manifest and uses `/fleet` for panel mode when available.
 - **Antigravity** runs each reviewer as a headless read-only `agy -p` process in plan mode, one per lens for a panel, then synthesizes in your session.
   Run the PDF conversions in your session before dispatch, because the read-only reviewer may run only commands that write nothing.
 

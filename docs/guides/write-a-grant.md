@@ -96,7 +96,7 @@ The skill applies the agency format (for NIH in LaTeX: Arial 11 pt, with Helveti
 
 ## Check the result
 
-- The NIH review starts with an overall impact score and factor scores, and ends with Actionable Improvements ranked Critical, Important, and Suggested; a PDF review adds a Layout and Space Utilization section.
+- The NIH review opens with a summary of the proposal, then the overall impact score and the factor scores, and ends with Actionable Improvements ranked Critical, Important, and Suggested; a PDF review adds a Layout and Space Utilization section.
 - The figure report gives a PASS or FAIL per check for every figure and a summary of critical and recommended fixes.
 - Every item of the `grant-writing` pre-submission checklist is ticked: sections, page limits, aims consistent between the aims page and the Approach, budget matching the narrative, and agency formatting.
 - Review findings go back to an earlier stage by severity, as the [proposal pipeline](../plugins/grant.md#the-proposal-pipeline) shows, rather than being patched in place.
@@ -113,8 +113,8 @@ The skill applies the agency format (for NIH in LaTeX: Arial 11 pt, with Helveti
 ## Platform differences
 
 - **Claude Code** runs the reviewers as bundled agents (`grant:grant-review`, `grant:grant-figure-qa`) in their own context.
-- **Codex** exposes the skills; for a fresh-context reviewer, copy `agents/templates/grant-review.toml` from the plugin into `~/.codex/agents/`, otherwise the review runs inline.
-- **Copilot CLI** loads the `.agent.md` reviewers through the plugin manifest, and uses `/fleet` for panel mode when available.
+- **Codex** exposes the skills; for a fresh-context reviewer, copy [`plugins/grant/agents/templates/grant-review.toml`](https://github.com/neuromechanist/research-skills/tree/main/plugins/grant/agents/templates/grant-review.toml) into `~/.codex/agents/` or `.codex/agents/`, otherwise the review runs inline.
+- **GitHub Copilot command-line interface (CLI)** loads the `.agent.md` reviewers through the plugin manifest, and uses `/fleet` for panel mode when available.
 - **Antigravity** runs each reviewer as a headless read-only `agy -p` process in plan mode; convert PDFs in your session first, because the read-only reviewer may run only commands that write nothing.
 
 ## See also

@@ -9,7 +9,7 @@ If you have not installed the plugins yet, start with [Start Here](../start-here
 
 | Guide | You get | Plugins |
 | --- | --- | --- |
-| [Write a grant](write-a-grant.md) | A National Institutes of Health (NIH) or National Science Foundation (NSF) proposal, drafted, polished, reviewed, and figure-checked | grant, manuscript |
+| [Write a grant](write-a-grant.md) | A National Institutes of Health (NIH) or National Science Foundation (NSF) proposal, drafted, polished, reviewed, and figure-checked | grant, manuscript, opencite |
 | [Review a paper](review-a-paper.md) | A structured peer review of a manuscript, from one reviewer or a panel | manuscript, opencite |
 | [Run an epic](run-an-epic.md) | A multi-phase feature delivered as reviewed pull requests from separate worktrees | project |
 | [Make a figure](make-a-figure.md) | A journal-sized figure with a shared theme, checked by an independent reviewer | figures |
