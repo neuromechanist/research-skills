@@ -13,7 +13,7 @@ The same skills run in four agent runtimes: Claude Code, Codex, GitHub Copilot C
 
 ## Install
 
-One command per runtime adds the marketplace or installs the plugins.
+A short command block per runtime adds the marketplace or installs the plugins.
 [Start Here](https://neuromechanist.github.io/research-skills/start-here/) walks through a first install and a first task;
 [Install](https://neuromechanist.github.io/research-skills/install/) covers per-plugin requirements, updates, the HTTPS fallback for Claude Code, and the optional Antigravity agent installer.
 
@@ -24,7 +24,7 @@ claude plugin marketplace add neuromechanist/research-skills
 # Codex: add the marketplace, then install plugins from /plugins
 codex plugin marketplace add neuromechanist/research-skills
 
-# GitHub Copilot CLI: add the marketplace, then install plugins
+# GitHub Copilot CLI: add the marketplace, then install each plugin you want (example: project)
 copilot plugin marketplace add neuromechanist/research-skills
 copilot plugin install project@research-skills
 
@@ -42,12 +42,12 @@ Each plugin has its own page on the documentation site.
 | Plugin | Version | Description | Skills | Commands |
 |--------|---------|-------------|--------|----------|
 | **project** | 0.16.0 | Project lifecycle with startup preflight, bounded native PR review panels, tracked cross-agent project memory, init, cross-agent user instructions, tiered model routing, epic workflow, onboarding, planning, engineering loop, manager loop with a live board, debugging, agent fan-out, CI/CD, Docker, security, doc-processing | `init-project`, `project-preflight`, `update-rules`, `install-user-instructions`, `workflow-reference`, `epic-dev`, `pr-review-toolkit`, `codebase-onboarding`, `implementation-planning`, `engineering-loop`, `manager-loop`, `debugging`, `agent-fanout`, `ci-scaffolding`, `docker-packaging`, `security-audit`, `document-processing` | `/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, `/release-prep` |
-| **grant** | 0.6.0 | NIH/NSF and SBIR/STTR grant proposal writing, merit/readability review, and figure QA | `grant-writing`, `grant-review`, `grant-figure-qa` | -- |
+| **grant** | 0.6.0 | National Institutes of Health (NIH) and National Science Foundation (NSF) grant proposal writing, including Small Business Innovation Research and Small Business Technology Transfer (SBIR/STTR) applications, merit/readability review, and figure quality assurance (QA) | `grant-writing`, `grant-review`, `grant-figure-qa` | -- |
 | **manuscript** | 0.12.0 | Academic manuscript multi-phase + single-pass lit review, peer review, writing, semantic-line-break-safe journal formatting, Word/DOCX draft templates with inline or end-of-document figures, and a fresh-context humanizer editor agent | `lit-review`, `paper-review`, `manuscript-writing`, `manuscript-formatting`, `humanizer` | -- |
 | **opencite** | 0.3.2 | Literature search, citation management, PDF retrieval | `opencite` | -- |
 | **figures** | 0.14.0 | Publication-quality figures plugin (eight skills + QA agent; explicit Atlas Cloud icon backend) | `scientific-figure`, `figure-bible`, `transparent-icons`, `svg-figure`, `svg-primitives`, `ai-full-figure`, `plot-styling`, `figure-qa` | -- |
 | **presentation** | 0.2.4 | Interactive Reveal.js presentations from JSON | `presentation-builder` | -- |
-| **neuroinformatics** | 0.4.0 | BIDS conversion/validation, HED annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design`, `hed-annotation` | -- |
+| **neuroinformatics** | 0.4.0 | Brain Imaging Data Structure (BIDS) conversion/validation, Hierarchical Event Descriptors (HED) annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design`, `hed-annotation` | -- |
 | **ml-training** | 0.1.0 | Cloud GPU provisioning: prebaked images, pod lifecycle scripts, GPU selection, cost control | `runpod` | -- |
 
 The `opencite` plugin here is a snapshot of the standalone [`neuromechanist/opencite`](https://github.com/neuromechanist/opencite) plugin; install one or the other, not both, or the skills appear twice.
