@@ -5,7 +5,7 @@
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
-         <loc>https://neuromechanist.github.io/research-skills/architecture/</loc>
+         <loc>https://neuromechanist.github.io/research-skills/changelog/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
@@ -17,7 +17,43 @@
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
-         <loc>https://neuromechanist.github.io/research-skills/getting-started/</loc>
+         <loc>https://neuromechanist.github.io/research-skills/fundamentals/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/install/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/start-here/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/convert-to-bids/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/make-a-figure/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/review-a-paper/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/run-a-manager-loop/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/run-an-epic/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/guides/write-a-grant/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
@@ -50,6 +86,42 @@
     </url>
     <url>
          <loc>https://neuromechanist.github.io/research-skills/plugins/project/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/figures/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/grant/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/manuscript/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/ml-training/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/neuroinformatics/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/opencite/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/presentation/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://neuromechanist.github.io/research-skills/reference/project/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
 </urlset>
