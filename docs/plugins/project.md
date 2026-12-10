@@ -38,7 +38,7 @@ The board template ships defaults for both, plus budget limits, and the owner's 
 Cards name a tier, not a model, so the manager can place work wherever there is capacity.
 
 The board is `board.md`, a Markdown file that is the single source of truth, with `board-log.md` beside it for decisions and the log.
-The manager writes it only through `manager_board.py`, which validates the board, computes the dispatch plan, checks each card before dispatch, holds a single-manager lease, enforces the budget limits, and serves a live localhost kanban page that records the owner's answers.
+The manager writes it only through `manager_board.py`, which validates the board, computes the dispatch plan, checks each card before dispatch, holds a single-manager lease, enforces the budget limits, and serves a live localhost kanban page that records the owner's answers; the page refuses requests with a foreign `Host` header and guards answers with a per-run token.
 Host-specific mechanics (how each host wakes the manager and asks questions) are in [Manager loops across hosts](../cross-agent-compatibility.md#manager-loops-across-hosts).
 
 ## Skills
@@ -48,7 +48,7 @@ The [project reference](../reference/project.md) lists every skill, agent, comma
 Setup and configuration:
 
 - [**init-project**](../reference/project.md#skill-init-project): scaffolds a new project with `AGENTS.md`, a Claude Code `CLAUDE.md` import wrapper, `.rules/`, `.context/`, `.memory/`, and config files.
-- [**update-rules**](../reference/project.md#skill-update-rules): syncs an existing project's instructions, rules, and memory scaffolding with the latest templates without overwriting customizations.
+- [**update-rules**](../reference/project.md#skill-update-rules): syncs an existing project's instructions, rules, and memory scaffolding with the latest templates without overwriting customizations; a former template rule is reported as `RULE_RETIRED` (for example `serena_mcp.md`, replaced by `lsp.md`) and deleted only on approval.
 - [**install-user-instructions**](../reference/project.md#skill-install-user-instructions): installs shared personal defaults at the user level of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity.
 - [**project-preflight**](../reference/project.md#skill-project-preflight): read-only startup detection of the repository, shell, terminal, GitHub, and native-agent surfaces.
 
@@ -64,7 +64,7 @@ Engineering workflows:
 
 Review, CI/CD, and operations:
 
-- [**pr-review-toolkit**](../reference/project.md#skill-pr-review-toolkit): PR review through code, tests, errors, comments, types, and simplify lenses, plus the `seam` lens for integration review; lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0).
+- [**pr-review-toolkit**](../reference/project.md#skill-pr-review-toolkit): PR review through code, tests, errors, comments, types, and simplify lenses, plus the `seam` lens for integration review; on Codex, `all` and pre-merge reviews use a bounded panel of at most three Sol reviewers at `medium` effort; lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0).
 - [**ci-scaffolding**](../reference/project.md#skill-ci-scaffolding): GitHub Actions workflows for Python (ruff, pytest) and TypeScript (Biome, Bun), and guidance for speeding up slow pipelines.
 - [**docker-packaging**](../reference/project.md#skill-docker-packaging): multi-stage Dockerfiles with uv or Bun, health checks, and hardening.
 - [**security-audit**](../reference/project.md#skill-security-audit): credential scanning, Open Worldwide Application Security Project (OWASP) checks, and configuration hardening, with a parallel dependency audit.
@@ -101,6 +101,8 @@ They are slash commands on Claude Code and Copilot CLI; Codex has no commands, s
 
 The plugin's executables live in `scripts/` and are called by absolute path, because plugin helpers are not on `PATH`.
 The reference describes each: [`project-preflight`](../reference/project.md#script-project-preflight), [`project-templates-path`](../reference/project.md#script-project-templates-path), [`project-init-templates`](../reference/project.md#script-project-init-templates), [`project-init-labels`](../reference/project.md#script-project-init-labels), [`project-diff-rules`](../reference/project.md#script-project-diff-rules), [`project-bump-version`](../reference/project.md#script-project-bump-version), and [`project-install-agy-agents`](../reference/project.md#script-project-install-agy-agents).
+`project-bump-version` bumps plugin, skill, and marketplace versions together and regenerates `docs/reference/`, but does not touch `CITATION.cff` or `.zenodo.json`, which a release bump updates by hand.
+`project-diff-rules` also checks `.agents/skills.json` and plugin slash commands for Antigravity.
 Two skills carry their own scripts: [`manager_board.py`](../reference/project.md#script-manager-board-py) for the manager-loop board and [`install_user_instructions.py`](../reference/project.md#script-install-user-instructions-py).
 
 `project-preflight --format json` is the startup probe every epic and PR workflow runs first.
