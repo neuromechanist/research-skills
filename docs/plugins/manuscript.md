@@ -1,6 +1,8 @@
 # Manuscript
 
-The `manuscript` plugin covers the full manuscript lifecycle: literature review, writing (IMRAD structure, section templates), peer review (methodology, statistics, reproducibility), journal-specific formatting, guarded semantic line breaks for source readability, Word/DOCX draft templates with inline or end-of-document figures, and a final humanizer pass that strips AI-writing tells.
+The `manuscript` plugin covers the full manuscript lifecycle: literature review, writing (the introduction, methods, results, and discussion (IMRAD) structure, with section templates), peer review (methodology, statistics, reproducibility), journal-specific formatting, guarded semantic line breaks for source readability, Word (DOCX) draft templates with inline or end-of-document figures, and a final humanizer pass that strips artificial intelligence (AI) writing tells.
+Use it to build a citation-traceable literature corpus, draft a paper section by section, get an independent peer review before submission, and format the result for a journal.
+The [Review a paper](../guides/review-a-paper.md) guide walks through a peer review step by step.
 
 ## The manuscript pipeline
 
@@ -26,7 +28,7 @@ Convergence in one review pass is treated as a red flag, not a good sign: critic
 
 ![Literature review pipeline: Direction, Collect, Synthesize, Draft, Review, with gaps found in review boomeranging back to collection, not just the prose](../assets/diagrams/lit-review-pipeline.svg)
 
-Every claim in a multi-phase review must trace back to a paper-card on disk: a markdown file with YAML front matter (slug, type, year, DOI, license, relevance, PDF status) and six required sections, defined by the paper-card schema in `manuscript:lit-review`:
+Every claim in a multi-phase review must trace back to a paper-card on disk: a Markdown file with YAML Ain't Markup Language (YAML) front matter (slug, type, year, Digital Object Identifier (DOI), license, relevance, and Portable Document Format (PDF) status) and six required sections, defined by the paper-card schema in `manuscript:lit-review`:
 
 ![Paper-card anatomy: YAML front matter plus TL;DR, Summary, Relevance, Notable details, Open questions, and Citations sections, the same shape across every card](../assets/diagrams/paper-card-anatomy.svg)
 
@@ -36,11 +38,24 @@ The same shape across every card is what lets synthesis scan the corpus quickly 
 
 The [manuscript reference](../reference/manuscript.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
 
-- **lit-review**: both literature-review modes described above; Phase 1 runs one `lit-strand-collector` agent per strand in parallel, each from its brief alone; on Antigravity each collector runs as a headless `agy -p` process, with a native Antigravity template in `antigravity/agents/`
-- **manuscript-writing**: IMRAD structure and section templates
-- **paper-review**: the peer-review simulation described above; thin-dispatch with a Claude-bundled fresh-context agent, a Codex agent template, a Copilot plugin-agent template, and headless `agy -p` dispatch with a native Antigravity template in `antigravity/agents/`
-- **manuscript-formatting**: journal-specific formatting (IEEE, Nature, PNAS, Elsevier, LaTeX/BibTeX management), a polished Pandoc reference DOCX, and inline or end-of-document figure placement
-- **humanizer**: a final natural-writing pass that removes AI-writing tells while preserving meaning and discipline conventions, including 16 research- and grant-prose patterns common in AI-assisted drafts (sentence-shape tells, hidden actors, and unanchored pronouns) and a quick scan that counts them; thin-dispatch to a fresh-context editor agent (Opus at `medium`) in rewrite or audit mode, with Codex and Copilot templates, headless `agy -p` dispatch with a native Antigravity template in `antigravity/agents/`, and an inline fallback
+- [**lit-review**](../reference/manuscript.md#skill-lit-review): both literature-review modes described above; Phase 1 runs one `lit-strand-collector` agent per strand in parallel, each from its brief alone.
+- [**manuscript-writing**](../reference/manuscript.md#skill-manuscript-writing): IMRAD structure and section templates, titles, abstracts, and responses to reviewers.
+- [**paper-review**](../reference/manuscript.md#skill-paper-review): the peer-review simulation described above, as a single reviewer or a panel of complementary lenses.
+- [**manuscript-formatting**](../reference/manuscript.md#skill-manuscript-formatting): journal-specific formatting (Institute of Electrical and Electronics Engineers (IEEE), Nature, PNAS, Elsevier, LaTeX/BibTeX management), a polished Pandoc reference DOCX, and inline or end-of-document figure placement.
+- [**humanizer**](../reference/manuscript.md#skill-humanizer): a final natural-writing pass that removes AI-writing tells while preserving meaning and discipline conventions, including 16 research- and grant-prose patterns (sentence-shape tells, hidden actors, and unanchored pronouns) and a quick scan that counts them; it rewrites, or in audit mode reports each hit with a suggested fix.
+
+## Agents
+
+- [**paper-review**](../reference/manuscript.md#agent-paper-review): the fresh-context peer reviewer behind `paper-review`.
+- [**humanizer**](../reference/manuscript.md#agent-humanizer): the fresh-context editor behind `humanizer`, in rewrite or audit mode; long documents can be split into parallel per-section editors on request.
+- [**lit-strand-collector**](../reference/manuscript.md#agent-lit-strand-collector): the Phase 1 corpus collector, one per strand, which builds paper-cards, sources, BibTeX, and the strand index from its brief alone.
+
+Claude Code runs the bundled agents; Codex uses the agent templates once copied to `~/.codex/agents/`; Copilot CLI loads the `.agent.md` templates through its plugin manifest; Antigravity runs each agent as a headless `agy -p` process, with native templates in `antigravity/agents/`.
+When no agent is available, `paper-review` and `humanizer` run the same reference procedure inline.
+
+## Helper scripts
+
+`manuscript-formatting` ships two scripts: [`create_docx_template.py`](../reference/manuscript.md#script-create-docx-template-py) builds the clean, editable Pandoc reference Word document for drafts, and [`semantic_breaks.py`](../reference/manuscript.md#script-semantic-breaks-py) applies semantic line breaks to source files with conservative guards.
 
 ## Try it
 
@@ -48,7 +63,7 @@ The [manuscript reference](../reference/manuscript.md) lists every skill, agent,
 "Review this manuscript at paper.pdf as a peer reviewer"
 "Format my paper for Nature Neuroscience"
 "Create a polished Word draft with figures inline or grouped before References"
-"Start a multi-phase lit review on EEG-based BCIs with strands tools, data, science"
+"Start a multi-phase lit review on electroencephalography (EEG)-based brain-computer interfaces with strands tools, data, science"
 "Write a single-pass literature review on motor cortex oscillations"
 ```
 
