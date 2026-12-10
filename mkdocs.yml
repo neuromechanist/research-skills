@@ -9,6 +9,13 @@ repo_name: neuromechanist/research-skills
 watch:
   - CHANGELOG.md
 
+# Strict builds fail on these, so a broken link or anchor stops CI.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
 theme:
   name: material
   palette:
