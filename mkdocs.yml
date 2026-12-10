@@ -51,8 +51,9 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Architecture: architecture.md
+  - Start Here: start-here.md
+  - Fundamentals: fundamentals.md
+  - Install: install.md
   - Plugins:
       - Project: plugins/project.md
       - Grant: plugins/grant.md
