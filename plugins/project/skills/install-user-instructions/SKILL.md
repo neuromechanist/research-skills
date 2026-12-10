@@ -1,6 +1,6 @@
 ---
 name: install-user-instructions
-description: "Install, update, or audit general user-level AI coding instructions across Claude Code, OpenAI Codex, GitHub Copilot CLI, and Cursor. Use when the user asks to set up global instructions, personal AGENTS.md or CLAUDE.md defaults, configure instructions for multiple agent systems, avoid repeated downstream project rules, install model-routing defaults, or migrate Claude-only user rules to cross-agent user scope."
+description: "Install, update, or audit general user-level AI coding instructions across Claude Code, OpenAI Codex, GitHub Copilot CLI, Cursor, and Antigravity (agy). Use when the user asks to set up global instructions, personal AGENTS.md or CLAUDE.md defaults, configure instructions for multiple agent systems, avoid repeated downstream project rules, install model-routing defaults, or migrate Claude-only user rules to cross-agent user scope."
 ---
 
 # Install User Instructions
@@ -13,8 +13,8 @@ repository.
 
 1. Detect available systems with read-only checks (`command -v` plus existing
    target files). Do not infer that every detected system should be modified.
-2. Ask the user which of Claude Code, Codex, Copilot CLI, and Cursor to
-   configure. This selection is required before any user-home write.
+2. Ask the user which of Claude Code, Codex, Copilot CLI, Cursor, and
+   Antigravity to configure. This selection is required before any user-home write.
 3. Read `references/platform-paths.md` for the selected systems. Resolve
    documented home overrides before default paths.
 4. Choose the instruction content:
@@ -26,6 +26,10 @@ repository.
    `--apply`. This is the mandatory dry-run and diff preview.
 6. Show every destination and diff. For Cursor, show the copy/paste block for
    **Cursor Settings > Rules**; do not invent a filesystem destination.
+   For Antigravity, relay every `NOTE=` and `WARNING=` line:
+   `~/.gemini/GEMINI.md` is shared with Gemini CLI, and agy may also load
+   another global rule file (its docs list them as alternatives without a
+   precedence rule), which would duplicate the rules.
 7. Ask for confirmation of the exact selected destinations and changes.
 8. After confirmation, rerun with `--apply`. Writing outside the workspace may
    require the runtime's normal filesystem approval.
@@ -42,6 +46,8 @@ repository.
   `<!-- research-skills:global-instructions:end -->`.
 - Preserve all content outside the managed block byte-for-byte.
 - Fail on unmatched or repeated markers instead of guessing.
+- Fail, before writing any target, when an Antigravity result would exceed
+  agy's 24,000-byte per-file cap; never let agy truncate the file.
 - Default to preview mode. `--apply` is required for writes.
 - Write only explicitly selected systems.
 - Keep Cursor manual until its official User Rules surface exposes a stable,
@@ -68,6 +74,12 @@ uv run python scripts/install_user_instructions.py \
   --systems claude,codex,copilot --apply
 ```
 
+Preview the Antigravity target (`~/.gemini/GEMINI.md`):
+
+```bash
+uv run python scripts/install_user_instructions.py --systems antigravity
+```
+
 Preview Cursor's manual User Rules block:
 
 ```bash
@@ -80,7 +92,7 @@ not this skill directory.
 ## Content policy
 
 The bundled defaults encode the central `agent-fanout` routing contract:
-lead-tier judgment and driving (Opus or Sol at `xhigh`; Fable or Astra only on request), then hard (Opus or Sol `high`), implement (Opus `medium`, Terra `high`), review (Opus or Sol `medium`), and simple (Haiku or Luna `max`) workers with explicit tests and gates; never Sonnet.
+lead-tier judgment and driving (Opus, Sol, or Neon at `xhigh`; Fable, Astra, or Carbon only on request), a loop manager below the lead (Opus, Sol, or Neon `medium`), then hard (Opus, Sol, or Neon `high`), implement (Opus `medium`, Terra `high`, Hydrogen `high`), review (Opus, Sol, or Neon `medium`), and simple (Haiku or Luna `max`, Hydrogen `medium`) workers with explicit tests and gates; never Sonnet.
 They also require closing/removing completed one-off agents.
 
 Use semantic line breaks in prose source generally. Text posted to GitHub

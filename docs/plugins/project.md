@@ -30,9 +30,9 @@ It is read-only, never spawns agents, and keeps optional capability failures sep
 ## Manager loops
 
 For a plan of many steps that should run for hours or days without supervision, `manager-loop` splits the work by capability.
-A lead-tier model (Claude Opus at `xhigh`; on Codex, Sol) writes the plan pack: one self-contained card per step with a literal acceptance gate, the slot and collision rules or named waves, and the checkpoints.
-The frontier tier (Fable; on Codex, Astra) is used only when the owner asks, for long-horizon planning the owner names, or when the approved plan lists a frontier trigger.
-A mechanical manager on the lead tier (Claude Opus at `xhigh`; Codex Sol at `xhigh`) runs the plan tick by tick: it dispatches cards, verifies each step by observing the PR, the diff, and the gate output rather than trusting a report, runs reviews, merges within its authority, and asks the owner only through structured questions.
+A lead-tier model (Claude Opus at `xhigh`; on Codex, Sol; on Antigravity, Neon) writes the plan pack: one self-contained card per step with a literal acceptance gate, the slot and collision rules or named waves, and the checkpoints.
+The frontier tier (Fable; on Codex, Astra; on Antigravity, Carbon) is used only when the owner asks, for long-horizon planning the owner names, or when the approved plan lists a frontier trigger.
+A mechanical manager on the manager tier, below the lead (Claude Opus at `medium`; Codex Sol at `medium`; Antigravity Neon at `medium`), runs the plan tick by tick: it dispatches cards, verifies each step by observing the PR, the diff, and the gate output rather than trusting a report, runs reviews, merges within its authority, and asks the owner only through structured questions.
 Judgment goes up a ladder: the lead for design, an advisor on the lead tier for stuck steps, the frontier tier only on request or by a plan-listed trigger, and the owner for decisions only the owner can make.
 
 The owner keeps a live parity table that maps capability tiers to models on each platform (Claude, Codex, Copilot, or any product added later), and the slots that say how many workers each platform may run and what it can do (browser, graphical user interface (GUI), graphics processing unit (GPU)).
@@ -51,8 +51,8 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
   `.memory/` contains one Markdown observation per file plus an index; reruns add only missing convention files.
 - **project-preflight**: read-only startup detection of repository, shell, terminal, GitHub, and native-agent surfaces with `KEY=VALUE` or JavaScript Object Notation (JSON) output
 - **update-rules**: non-destructive project sync of `AGENTS.md`, the `CLAUDE.md` adapter, `.rules/`, and `.memory/` convention files; reports a former template rule as `RULE_RETIRED` (for example the Serena `serena_mcp.md`, replaced by the language-server rule `lsp.md`) and deletes it only on approval; user-level setup delegates to `install-user-instructions`
-- **install-user-instructions**: ask which of Claude Code, Codex, Copilot CLI, and Cursor to configure, then preview and install shared personal defaults at each documented user surface without copying them into downstream repositories
-- **epic-dev**: the multi-phase feature workflow described above: git worktrees, GitHub issues, and phased PR delivery
+- **install-user-instructions**: ask which of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity to configure, then preview and install shared personal defaults at each documented user surface without copying them into downstream repositories
+- **epic-dev**: the multi-phase feature workflow described above: git worktrees, GitHub issues, and phased PR delivery; by default, approving the epic plan also approves each phase plan and each reviewed phase merge, and the only ask is before the epic merges into the base branch
 - **workflow-reference**: branch, state-file, worktree, and GitHub command reference for epic/sprint workflows
 - **pr-review-toolkit**: PR and recent-change review across code quality, tests, error handling, comments/docs, type design, and simplification, plus a `seam` lens that runs one integration-scoped reviewer before an epic branch merges or `dev` is promoted to `main` (goal-to-evidence traceability, cross-PR seams, changelog and version truth, unresolved per-PR follow-ups, and a ready / ready-with-fixes / not-ready verdict); lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0); Codex `all`/pre-merge reviews use a bounded three-reviewer Luna/max panel when preflight detects native subagents, with single/inline fallback and explicit accounting
 - **codebase-onboarding**: verified reconnaissance of an unfamiliar codebase or research field before planning or editing: a fixed bootstrap sequence, parallel read-only explorer fan-out, and a report contract separating verified facts from assumptions
@@ -60,7 +60,7 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 - **engineering-loop**: the single-PR change workflow: mirror an existing pattern, pin tests first for refactors, per-commit gates against a measured baseline, review with all findings addressed or rejected with reasons
 - **manager-loop**: hands-off execution of an approved plan by a manager agent, described above
 - **debugging**: reproduce-isolate-prove-fix-verify with anti-shortcut gates (never weaken tests or guardrails, no silent fallbacks)
-- **agent-fanout**: orchestrating subagents and teammates within a session with explicit model tiers: Claude Opus lead and driver at `xhigh` (Fable only on request or for long-horizon planning), Opus `high` for hard work, Opus `medium` for implementation and review, Haiku `max` for simple edits; Codex Sol lead and driver at `xhigh` (Astra only on request or for long-horizon planning), Sol `high` for hard work, Terra `high` for implementation, Sol `medium` for review, Luna `max` for simple edits.
+- **agent-fanout**: orchestrating subagents and teammates within a session with explicit model tiers: Claude Opus lead and driver at `xhigh` (Fable only on request or for long-horizon planning), Opus `high` for hard work, Opus `medium` for implementation and review, Haiku `max` for simple edits; Codex Sol lead and driver at `xhigh` (Astra only on request or for long-horizon planning), Sol `high` for hard work, Terra `high` for implementation, Sol `medium` for review, Luna `max` for simple edits; Antigravity Neon lead and driver at `xhigh` (Carbon `high` only on request), Neon `high` for hard work, Hydrogen `high` for implementation, Neon `medium` for review, Hydrogen `medium` for simple edits; the loop manager runs on Opus, Sol, or Neon at `medium`.
   It adds full-lifecycle briefs, mechanical gates, lead verification, mandatory cleanup of completed one-off agents, and a hard cap of 40 agents per run.
   This is in-session delegation, distinct from the git-tracked epic/worktree workflow above.
 - **ci-scaffolding**: generate GitHub Actions workflows for Python (ruff + pytest) or TypeScript (biome + bun test); `references/ci-speed.md` covers measuring and speeding up a slow pipeline (time-balanced sharding behind gate jobs, setup fixes, parallel jobs)
@@ -70,13 +70,15 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 
 Includes autonomous agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
 Codex receives opt-in Sol (`xhigh`) phase-planner and Terra (`high`) implementation-worker Tom's Obvious, Minimal Language (TOML) templates; Copilot exposes matching agent profiles through its native plugin manifest.
+On Antigravity, reviewers and workers run as headless `agy -p` processes through `agent-fanout/references/antigravity-dispatch.md`, and native templates for the four agents in `antigravity/agents/` install with `scripts/project-install-agy-agents`.
+The opt-in `templates/agents/hooks.json` becomes `.agents/hooks.json`, a best-effort guardrail that denies `npm`, `npx`, `pip`, and `uv pip install`; `project-diff-rules` checks `.agents/skills.json` and plugin slash commands, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`.
 
 ## Try it
 
 ```
 /init-project "Python EEG analysis package"
 /update-rules project
-"Install user instructions for Claude Code, Codex, Copilot, and Cursor"
+"Install user instructions for Claude Code, Codex, Copilot, Cursor, and Antigravity"
 /epic-dev "build a community dashboard"
 /release-prep --minor
 "Set up CI for this Python project with ruff and pytest"

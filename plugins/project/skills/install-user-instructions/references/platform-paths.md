@@ -5,7 +5,8 @@ the default paths.
 
 The installer follows the same precedence. Its `--home` option changes only
 the fallback base; `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `COPILOT_HOME` still
-win when set. For an isolated preview or test, unset those variables or point
+win when set. Antigravity documents no home override, so its target always
+follows `--home`. For an isolated preview or test, unset those variables or point
 all of them at the isolated tree explicitly.
 
 ## Claude Code
@@ -59,3 +60,29 @@ all of them at the isolated tree explicitly.
 - Verify: open **Cursor Settings > Rules**, confirm the User Rule, then start a
   fresh Agent chat and inspect the applied rules.
 - Source: https://docs.cursor.com/context/rules
+
+## Antigravity
+
+- Target: `~/.gemini/GEMINI.md`, an always-on global rule file of the
+  Antigravity CLI (`agy`). Gemini CLI reads the same file, so the managed
+  block applies to both tools.
+- Alternatives: agy's docs also list `~/.gemini/AGENTS.md`,
+  `~/.gemini/config/AGENTS.md`, `~/.gemini/config/GEMINI.md`, and modular
+  `~/.gemini/config/rules/*.md` as global rules, as alternatives without a
+  precedence rule; whether agy loads several at once is not verified. The
+  installer warns, and does not refuse, when one of the first three holds the
+  managed block or other content, because agy may load it too and the same
+  rules would then load twice.
+- Limits: agy truncates any rule file above 24,000 bytes, and always-on rules
+  share a 20,000-token budget. agy counts the bytes after expanding
+  `@[label](path)` includes. The installer refuses a result whose own bytes
+  exceed the cap instead of writing it, and warns when the file uses includes,
+  because the expanded file can still be truncated.
+- Composition: global rules load with workspace `AGENTS.md` or `GEMINI.md`
+  files from the working directory up to the repository root. Keep personal
+  defaults here and shared project rules in the repository `AGENTS.md`.
+- User agents: `~/.gemini/config/agents/<name>.md`; the project plugin's
+  `scripts/project-install-agy-agents` installs the marketplace templates.
+- Verify: start a fresh `agy` session and ask it to summarize its global
+  rules.
+- Source: https://antigravity.google/docs/rules

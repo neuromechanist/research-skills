@@ -2,7 +2,7 @@
 
 Research Skills is a cross-agent plugin marketplace for academic research and development workflows. It ships **skills**, agent-callable capabilities that auto-trigger from natural-language intent, covering the parts of a research group's work that AI coding agents are good at automating: literature search, grant writing, manuscript preparation, publication figures, presentations, project lifecycle management, neuroinformatics data standards, and cloud GPU provisioning for model training.
 
-It targets three agent runtimes from one shared set of skill definitions: [Claude Code](https://claude.com/claude-code), [OpenAI Codex](https://developers.openai.com/codex), and [GitHub Copilot CLI](https://docs.github.com/en/copilot).
+It targets four agent runtimes from one shared set of skill definitions: [Claude Code](https://claude.com/claude-code), [OpenAI Codex](https://developers.openai.com/codex), [GitHub Copilot CLI](https://docs.github.com/en/copilot), and the [Antigravity CLI](https://antigravity.google/docs) (`agy`).
 
 !!! tip "Learn it hands-on"
     This marketplace is taught week-by-week in the free [Agentic Research Course](https://courses.osc.earth/agentic-research/) from the Open Science Collective.

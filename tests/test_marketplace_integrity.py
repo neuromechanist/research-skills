@@ -247,16 +247,19 @@ def test_claude_routing_has_no_sonnet_tier():
     ]
     assert claude_cells and not any("Sonnet" in cell for cell in claude_cells), claude_cells
     manager = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "SKILL.md").read_text()
-    assert "| Manager | lead tier" in manager, "the loop manager is a driver and runs on the lead tier"
+    assert "| Manager | manager tier" in manager, "the loop manager is mechanical and runs below the lead"
 
 
-# The owner's tier ladder: tier -> (Claude model and effort, Codex model id and effort).
+# The owner's tier ladder: tier -> (Claude, Codex, Antigravity), each a model and effort.
+# Antigravity names the base id plus a separate effort, never an effort-suffixed id.
 TIER_LADDER = {
-    "simple": ("Haiku max", "gpt-6-luna max"),
-    "implement": ("Opus medium", "gpt-6.1-terra high"),
-    "hard": ("Opus high", "gpt-6.2-sol high"),
-    "reviewer": ("Opus medium", "gpt-6.2-sol medium"),
-    "lead": ("Opus xhigh", "gpt-6.2-sol xhigh"),
+    "simple": ("Haiku max", "gpt-6-luna max", "gemini-4-hydrogen medium"),
+    "implement": ("Opus medium", "gpt-6.1-terra high", "gemini-4-hydrogen high"),
+    "hard": ("Opus high", "gpt-6.2-sol high", "gemini-4-neon high"),
+    "reviewer": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
+    "manager": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
+    "lead": ("Opus xhigh", "gpt-6.2-sol xhigh", "gemini-4-neon xhigh"),
+    "frontier": ("Fable xhigh", "gpt-6.2-astra xhigh", "gemini-4-carbon high"),
 }
 
 
@@ -273,19 +276,205 @@ def _table_rows(text: str, header: str) -> dict[str, list[str]]:
 
 def test_routing_tables_follow_the_tier_ladder():
     board = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "board-template.md").read_text()
-    parity = _table_rows(board, "| Tier | Claude | Codex | Copilot | Notes |")
+    parity = _table_rows(board, "| Tier | Claude | Codex | Antigravity | Copilot | Notes |")
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
     routing = _table_rows(fanout, "| Tier | Claude Code | OpenAI Codex |")
-    for tier, (claude, codex) in TIER_LADDER.items():
-        assert parity[tier][1:3] == [claude, codex], f"board Parity {tier}: {parity[tier][1:3]}"
-        model, effort = codex.split()
-        assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
-        assert model in routing[tier][2] and f"`{effort}`" in routing[tier][2], f"agent-fanout {tier}: {routing[tier][2]}"
+    routing["frontier"] = routing["frontier (opt-in only)"]
+    for tier, (claude, codex, antigravity) in TIER_LADDER.items():
+        assert parity[tier][1:4] == [claude, codex, antigravity], f"board Parity {tier}: {parity[tier][1:4]}"
+        if tier == "frontier":
+            # agent-fanout offers Fable and Astra at `high` or `xhigh`; the board pins one effort.
+            assert "Fable" in routing[tier][1] and "gpt-6.2-astra" in routing[tier][2]
+        else:
+            assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
+            model, effort = codex.split()
+            assert model in routing[tier][2] and f"`{effort}`" in routing[tier][2], (
+                f"agent-fanout {tier}: {routing[tier][2]}"
+            )
+        model, effort = antigravity.split()
+        assert model in routing[tier][3] and f"`{effort}`" in routing[tier][3], (
+            f"agent-fanout {tier} Antigravity: {routing[tier][3]}"
+        )
+    assert "manager" not in parity["lead"][-1], "the manager runs on the manager tier, not the lead"
     assert "frontier (opt-in only)" in routing and "frontier" in parity
 
     card = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "card-template.md").read_text()
     card_tier = re.search(r"^Tier: (\S+)", card, re.MULTILINE)
     assert card_tier and card_tier.group(1) in parity, "card template tier must be a board Parity tier"
+
+
+def test_antigravity_ids_are_never_effort_suffixed():
+    suffixed = re.compile(r"gemini-\d+(?:\.\d+)?-(?:neon|carbon|hydrogen)-(?:low|medium|high|xhigh|max)\b")
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    stale = [
+        name
+        for name in filter(None, tracked.split("\0"))
+        if Path(name).suffix in {".md", ".toml", ".json", ".py", ".sh"} and suffixed.search((ROOT / name).read_text())
+    ]
+    assert not stale, f"use the base id plus a separate effort, not a suffixed Antigravity id, in: {stale}"
+
+
+AGY_ESCALATION = "only when a worker's gate needs more than an allow-list can name"
+
+
+def _tracked_docs() -> list[Path]:
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    return [ROOT / name for name in filter(None, tracked.split("\0")) if Path(name).suffix in {".md", ".toml"}]
+
+
+def test_agy_permission_bypass_appears_only_in_the_worker_escalation_sentence():
+    """``--dangerously-skip-permissions`` is a worker escalation, never a reviewer or default flag."""
+    stray = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in _tracked_docs()
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if "--dangerously-skip-permissions" in line and AGY_ESCALATION not in line
+    ]
+    assert not stray, f"--dangerously-skip-permissions outside the worker-escalation sentence: {stray}"
+
+
+ANTIGRAVITY_BULLET = "- **Antigravity (`agy`):**"
+AGY_COMMAND_RE = re.compile(r"`(agy -p [^`]*)`")
+# Modes each skill's headless agy runs use; read-only reviewers and QA agents use plan mode only.
+AGY_DISPATCH_MODES = {
+    "project/pr-review-toolkit": {"plan"},
+    "project/security-audit": {"plan"},
+    "grant/grant-review": {"plan"},
+    "grant/grant-figure-qa": {"plan"},
+    "manuscript/paper-review": {"plan"},
+    "manuscript/humanizer": {"plan", "accept-edits"},
+    "manuscript/lit-review": {"accept-edits"},
+    "figures/figure-qa": {"plan"},
+}
+
+
+def test_every_copilot_dispatch_has_an_antigravity_dispatch():
+    """A skill that dispatches a Copilot agent also says how to run it headless on Antigravity."""
+    with_copilot = {
+        f"{skill.parent.parent.parent.name}/{skill.parent.name}"
+        for skill in PLUGINS_DIR.glob("*/skills/*/SKILL.md")
+        if any(line.startswith("- **Copilot CLI:**") for line in skill.read_text().splitlines())
+    }
+    assert with_copilot, "expected skills with a Copilot dispatch bullet"
+    assert with_copilot == set(AGY_DISPATCH_MODES), (
+        f"Copilot dispatch without a pinned Antigravity dispatch: {sorted(with_copilot - set(AGY_DISPATCH_MODES))}; "
+        f"stale entries: {sorted(set(AGY_DISPATCH_MODES) - with_copilot)}"
+    )
+
+
+def _antigravity_bullet(skill_md: Path) -> str:
+    lines = [line for line in skill_md.read_text().splitlines() if line.startswith(ANTIGRAVITY_BULLET)]
+    assert len(lines) == 1, f"{skill_md.relative_to(ROOT)}: expected one Antigravity dispatch bullet"
+    return lines[0]
+
+
+AGY_SETTINGS_RE = re.compile(r"--settings '(\{.*?\})'")
+AGY_READ_BASELINE = {"command(git status)", "command(ls)"}
+# Rules a read-only (plan-mode) run may hold: allow-listed commands run unsandboxed,
+# so plan mode accepts only known read-only prefixes and exact check-script paths;
+# anything new fails by default.
+AGY_PLAN_READ_ONLY = {
+    "command(git status)",
+    "command(ls)",
+    "command(git diff)",
+    "command(git log)",
+    "command(git show)",
+    "command(git grep)",
+    "command(git ls-files)",
+    "command(git check-ignore)",
+    "command(gh pr view)",
+    "command(gh pr diff)",
+    "command(identify)",
+    "command(uvx opencite search)",
+    "command(uvx opencite canonical)",
+}
+AGY_PLAN_READ_ONLY_RE = re.compile(
+    r"^read_file\([^)]+\)$"
+    r"|^command\(uv run --no-project (?:--with \S+ )*python <[^>]+>/\S+\.py\)$"
+)
+AGY_BRIEF_RULE = "run only the listed commands"
+AGY_FAILURE_RULE = "a non-empty `denied_actions` in the result is a failed run"
+AGY_HOOK_FAILURE_RULE = (
+    "a `step_update` event with state `ERROR` whose message starts with `tool call denied by pre-tool hook` "
+    "is also a failed run (hook denials never appear in `denied_actions`)"
+)
+
+
+def _agy_allow_list(command: str) -> list[str]:
+    settings = AGY_SETTINGS_RE.search(command)
+    assert settings, f"agy -p without a --settings allow-list: {command}"
+    allow = json.loads(settings.group(1))["permissions"]["allow"]
+    assert allow and all(isinstance(rule, str) for rule in allow), f"empty or malformed allow-list: {command}"
+    return allow
+
+
+def _check_agy_command(label: str, command: str) -> str:
+    assert "--dangerously-skip-permissions" not in command, f"{label}: dispatch bypasses permissions: {command}"
+    mode = re.search(r"--mode (plan|accept-edits)\b", command)
+    assert mode, f"{label}: agy -p without --mode plan or --mode accept-edits: {command}"
+    allow = _agy_allow_list(command)
+    missing = AGY_READ_BASELINE - set(allow)
+    assert not missing, f"{label}: allow-list lacks the read baseline {sorted(missing)}"
+    if mode.group(1) == "plan":
+        unsafe = [
+            rule for rule in allow if rule not in AGY_PLAN_READ_ONLY and not AGY_PLAN_READ_ONLY_RE.match(rule)
+        ]
+        assert not unsafe, f"{label}: plan-mode allow-list holds write- or code-capable rules {unsafe}"
+    return mode.group(1)
+
+
+@pytest.mark.parametrize("skill", sorted(AGY_DISPATCH_MODES))
+def test_antigravity_dispatch_pins_tier_mode_and_read_only_rules(skill):
+    plugin, name = skill.split("/")
+    bullet = _antigravity_bullet(PLUGINS_DIR / plugin / "skills" / name / "SKILL.md")
+    commands = AGY_COMMAND_RE.findall(bullet)
+    assert commands, f"{skill}: the Antigravity bullet documents no agy -p command"
+    modes = set()
+    for command in commands:
+        assert "--model gemini-4-neon --effort medium " in command, (
+            f"{skill}: reviewer, QA, and collector runs use Neon at medium effort: {command}"
+        )
+        modes.add(_check_agy_command(skill, command))
+    assert modes == AGY_DISPATCH_MODES[skill], f"{skill}: agy -p modes {modes} != {AGY_DISPATCH_MODES[skill]}"
+    assert AGY_BRIEF_RULE in bullet, f"{skill}: the brief must say to {AGY_BRIEF_RULE!r}"
+    assert AGY_FAILURE_RULE in bullet, f"{skill}: the bullet must say how to recognize a failed run"
+    assert AGY_HOOK_FAILURE_RULE in bullet, f"{skill}: the bullet must say a pre-tool hook denial is a failed run"
+
+
+def test_antigravity_shared_reference_and_worker_recipe():
+    reference = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "references" / "antigravity-dispatch.md").read_text()
+    assert "| reviewer and QA | `--model gemini-4-neon --effort medium` |" in reference
+    assert "The first denied command or file read ends the whole run" in reference
+    assert "jq -e '(.denied_actions // []) | length == 0'" in reference
+    assert "does not sandbox shell commands" in reference
+    assert "Plan mode is what keeps" not in reference
+    platforms = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "references" / "platforms.md").read_text()
+    block = platforms[platforms.index("### Antigravity worker") :]
+    block = block[block.index("```bash") : block.index("```", block.index("```bash") + 3)]
+    assert _check_agy_command("platforms.md Antigravity worker", block.replace("\\\n", " ")) == "accept-edits"
+    assert "jq -e '(.denied_actions // []) | length == 0'" in block
+    hook_check = (
+        "jq -e -s 'all(.[]; (.event == \"step_update\" and .step_update.state == \"ERROR\" and "
+        "((.step_update.tool_info.error.message // \"\") | startswith(\"tool call denied by pre-tool hook\"))) | not)' "
+        "<evidence>/agy-events.jsonl > /dev/null"
+    )
+    assert hook_check in block, "the worker recipe must catch PreToolUse hook denials"
+    assert hook_check in reference, "the dispatch command shape must catch PreToolUse hook denials"
+    assert "absent from `denied_actions`" in reference
+    assert "grep -qF 'tool call denied" not in reference + block, "a text grep false-fails on quoted output"
+
+
+def test_no_doc_claims_plan_mode_alone_keeps_a_run_read_only():
+    stale = [str(path.relative_to(ROOT)) for path in _tracked_docs() if "Plan mode is what keeps" in path.read_text()]
+    assert not stale, f"plan mode does not sandbox allow-listed commands; reword: {stale}"
 
 
 def test_retired_tier_names_are_gone():
@@ -359,6 +548,62 @@ def test_manager_loop_requires_a_pr_review_before_every_merge():
     assert "has not had its own `project:pr-review-toolkit` review" in never
     preamble = (manager / "references" / "plan-pack.md").read_text()
     assert "only after the PR's own `project:pr-review-toolkit` review" in preamble
+
+
+def test_epic_dev_default_approval_asks_once_before_the_epic_merge():
+    project = PLUGINS_DIR / "project"
+    for path in [
+        project / "commands" / "epic-dev.md",
+        project / "skills" / "epic-dev" / "SKILL.md",
+        project / "skills" / "workflow-reference" / "SKILL.md",
+    ]:
+        text = path.read_text()
+        rel = path.relative_to(ROOT)
+        for stop in (
+            "per-phase implementation plan approval",
+            "Ask for approval of the",
+            "Wait for user to approve the plan",
+            "produces the plan, wait for approval",
+        ):
+            assert stop not in text, f"{rel} still stops for each phase plan: {stop!r}"
+        assert "I ask once, before merging the epic" in text, f"{rel} lacks the default line"
+        assert "approval_mode" in text, f"{rel} lacks the approval_mode override"
+
+        assert "`per-phase` (the owner approves each phase plan and each phase merge" in text, (
+            f"{rel} does not define per-phase as plan and merge approval"
+        )
+        assert "a missing value means `epic`" in text or "missing means epic" in text, (
+            f"{rel} does not default a missing approval_mode"
+        )
+
+        assert "Heavyweight-register work the approved epic plan did not name" in text, (
+            f"{rel} lacks the unnamed Heavyweight-work stop"
+        )
+        assert "I ask once, before merging this PR into" in text, (
+            f"{rel} lets a single-phase PR merge without the one ask"
+        )
+
+    for path in [project / "commands" / "epic-dev.md", project / "skills" / "epic-dev" / "SKILL.md"]:
+        merge = path.read_text().split("Squash merge", 1)[1][:400]
+        assert "per-phase" in merge, f"{path.relative_to(ROOT)}: phase merge ignores approval_mode"
+        assert "single-phase PR" in merge, f"{path.relative_to(ROOT)}: phase merge skips the single-phase ask"
+
+    workflow = (project / "skills" / "workflow-reference" / "SKILL.md").read_text()
+    assert "EnterPlanMode" not in workflow, "shared skill names a Claude-only tool"
+    plan_mode = next(line for line in workflow.splitlines() if "**Plan mode**" in line)
+    assert "per-phase" in plan_mode and "proceeds" in plan_mode
+
+
+def test_manager_loop_merge_authority_states_the_default():
+    manager = PLUGINS_DIR / "project" / "skills" / "manager-loop"
+    pack = (manager / "references" / "plan-pack.md").read_text()
+    authority = pack.split("4. Merge authority:", 1)[1].split("\n5. ", 1)[0]
+    assert "merges every step PR into the epic or integration branch" in authority
+    assert "never merges the epic or a release into the base branch" in authority
+    assert "step PRs auto-merge into the epic or integration branch" in authority
+    assert "I ask once, before merging into <base>" in authority
+    skill = (manager / "SKILL.md").read_text()
+    assert "where the owner approves each phase" not in skill
 
 
 def test_pr_workflows_cap_review_rounds_and_link_unblock_rules():
@@ -744,6 +989,176 @@ def test_project_plugin_root_placeholder_is_defined_where_used():
         and "parent of the `skills/` directory" not in p.read_text()
     ]
     assert undefined == []
+
+
+# Antigravity custom-agent capability names verified on agy 1.5.27
+# (.context/antigravity-onboarding.md, "Native agents"). An unknown name stops
+# the agent before it starts, and the init-event names list_dir, grep_search,
+# and find_by_name grant nothing, so templates use only these (manage_task is
+# implied by run_command).
+AGY_AGENT_TOOLS = {"read_file", "edit_file", "write_file", "run_command", "manage_task", "send_message"}
+AGY_AGENT_TIERS = {"inherit", "flash_lite", "flash", "pro"}
+AGY_BUILTIN_AGENTS = {"self", "browser", "research", "deepagent", "review-agent"}
+# Reviewers, QA agents, and auditors: read-only by instruction, like the Claude
+# agents that hold Bash. They may run commands in the sandbox but hold no edit tool.
+AGY_READ_ONLY_AGENTS = {
+    "pr-review-toolkit",
+    "security-audit",
+    "grant-review",
+    "grant-figure-qa",
+    "paper-review",
+    "figure-qa",
+    "dependency-auditor",
+    "release-prep",
+}
+AGY_READ_ONLY_TOOLS = {"read_file", "run_command", "manage_task", "send_message"}
+AGY_INSTALLER = PLUGINS_DIR / "project" / "scripts" / "project-install-agy-agents"
+
+
+def _agy_agent_templates() -> list[Path]:
+    return sorted(PLUGINS_DIR.glob("*/antigravity/agents/*.md"))
+
+
+def test_every_claude_agent_has_an_antigravity_template():
+    claude = {
+        f"{agent.parents[1].name}/{agent.stem}" for agent in PLUGINS_DIR.glob("*/agents/*.md")
+    }
+    native = {f"{t.parents[2].name}/{t.stem}" for t in _agy_agent_templates()}
+    assert claude, "expected Claude agents under plugins/*/agents/"
+    assert claude == native, (
+        f"missing Antigravity templates: {sorted(claude - native)}; "
+        f"templates without a Claude agent: {sorted(native - claude)}"
+    )
+    assert not list(PLUGINS_DIR.glob("*/agents/**/antigravity")), (
+        "Antigravity templates must not live under agents/, which Claude Code scans"
+    )
+
+
+@pytest.mark.parametrize("template", _agy_agent_templates(), ids=lambda p: f"{p.parents[2].name}/{p.stem}")
+def test_antigravity_agent_template_frontmatter(template: Path):
+    import yaml
+
+    rel = template.relative_to(ROOT)
+    match = FRONTMATTER.match(template.read_text())
+    assert match, f"{rel}: missing YAML frontmatter"
+    meta = yaml.safe_load(match.group("body"))
+    assert meta["name"] == template.stem, f"{rel}: name {meta['name']!r} must equal the file name"
+    assert meta["name"] not in AGY_BUILTIN_AGENTS, f"{rel}: name clashes with a built-in agy agent"
+    assert isinstance(meta.get("description"), str) and meta["description"].strip(), f"{rel}: empty description"
+    assert meta.get("subagent") is True, f"{rel}: subagent must be true"
+    assert meta.get("mainAgent") is False, f"{rel}: mainAgent must be false"
+    assert meta.get("model") in AGY_AGENT_TIERS, f"{rel}: model {meta.get('model')!r} is not an agy tier"
+    assert "effort" not in meta, f"{rel}: agy ignores effort; tiers cannot pin it"
+    tools = meta.get("tools")
+    assert isinstance(tools, list) and tools, f"{rel}: tools must be a non-empty YAML list"
+    assert set(tools) <= AGY_AGENT_TOOLS, f"{rel}: unknown tool names {sorted(set(tools) - AGY_AGENT_TOOLS)}"
+    assert "read_file" in tools and "send_message" in tools, f"{rel}: needs read_file and send_message"
+    if "run_command" in tools:
+        assert meta.get("commandExecutionPolicy") == "sandbox", f"{rel}: run_command needs the sandbox policy"
+    if meta["name"] in AGY_READ_ONLY_AGENTS:
+        assert set(tools) <= AGY_READ_ONLY_TOOLS, f"{rel}: read-only agent has edit or write tools"
+
+
+def test_antigravity_read_only_set_matches_templates():
+    names = {t.stem for t in _agy_agent_templates()}
+    assert AGY_READ_ONLY_AGENTS <= names
+
+
+def test_agy_agent_installer_is_executable_and_documented():
+    assert AGY_INSTALLER.stat().st_mode & stat.S_IXUSR, "project-install-agy-agents is not executable"
+    dispatch = (PLUGINS_DIR / "project/skills/agent-fanout/references/antigravity-dispatch.md").read_text()
+    assert "## Native agents" in dispatch and "project-install-agy-agents" in dispatch
+    rules = (ROOT / ".rules/cross-agent-compatibility.md").read_text()
+    assert "antigravity/agents/" in rules and "project-install-agy-agents" in rules
+
+
+def test_antigravity_bullets_offer_native_agents_without_replacing_headless_runs():
+    """Every skill whose plugin ships native agents mentions the opt-in installer and the tier limit."""
+    plugins_with_templates = {t.parents[2].name for t in _agy_agent_templates()}
+    checked = 0
+    for skill in PLUGINS_DIR.glob("*/skills/*/SKILL.md"):
+        plugin = skill.parents[2].name
+        if plugin not in plugins_with_templates or not any(
+            line.startswith(ANTIGRAVITY_BULLET) for line in skill.read_text().splitlines()
+        ):
+            continue
+        bullet = _antigravity_bullet(skill)
+        if "agy -p" not in bullet:
+            continue
+        rel = skill.relative_to(ROOT)
+        assert "project-install-agy-agents" in bullet, f"{rel}: Antigravity bullet omits the native-agent installer"
+        assert "(`pro`)" in bullet and "headless recipe" in bullet, f"{rel}: bullet must keep exact-tier work headless"
+        checked += 1
+    assert checked >= 8, f"expected at least 8 Antigravity dispatch bullets, checked {checked}"
+
+
+AGY_INSTALLED_PLUGINS = "~/.gemini/config/plugins/"
+BACKTICKED = re.compile(r"`([^`\s]+)`")
+
+
+def _missing_template_paths(plugin: str, body: str) -> list[str]:
+    """Paths and reference names a native template body names that do not exist in the repo.
+
+    `~/.gemini/config/plugins/<p>/...` maps to `plugins/<p>/...`; other relative paths
+    with a slash are plugin-relative; a bare `*.md` (or `references/<x>.md`) must be in
+    one of the `references/` directories the body names.
+    """
+    missing: list[str] = []
+    reference_dirs: list[Path] = []
+    bare: list[str] = []
+    for token in sorted(set(BACKTICKED.findall(body))):
+        if token.startswith(("/", "<")) or token == "references/":
+            continue
+        if token.startswith("references/") and token.endswith(".md"):
+            bare.append(token.removeprefix("references/"))
+            continue
+        if "/" not in token:
+            if token.endswith(".md"):
+                bare.append(token)
+            continue
+        if token.startswith(AGY_INSTALLED_PLUGINS):
+            path = ROOT / "plugins" / token.removeprefix(AGY_INSTALLED_PLUGINS)
+        elif token.startswith("plugins/"):
+            path = ROOT / token
+        else:
+            path = PLUGINS_DIR / plugin / token
+        if not path.exists():
+            missing.append(token)
+        elif path.is_dir() and path.name == "references":
+            reference_dirs.append(path)
+    for name in bare:
+        if not any((d / name).is_file() for d in reference_dirs):
+            missing.append(name)
+    return missing
+
+
+def _template_body(template: Path) -> str:
+    text = template.read_text()
+    match = FRONTMATTER.match(text)
+    assert match, f"{template.relative_to(ROOT)}: missing YAML frontmatter"
+    return text[match.end() :]
+
+
+@pytest.mark.parametrize("template", _agy_agent_templates(), ids=lambda p: f"{p.parents[2].name}/{p.stem}")
+def test_antigravity_template_paths_exist(template: Path):
+    missing = _missing_template_paths(template.parents[2].name, _template_body(template))
+    assert not missing, f"{template.relative_to(ROOT)} names paths that do not exist: {missing}"
+
+
+def test_antigravity_template_path_check_catches_a_renamed_reference():
+    template = PLUGINS_DIR / "project" / "antigravity" / "agents" / "pr-review-toolkit.md"
+    body = _template_body(template)
+    assert "`review-procedure.md`" in body
+    assert "`~/.gemini/config/plugins/project/skills/pr-review-toolkit/references/`" in body
+    renamed = body.replace("`review-procedure.md`", "`review-procedur.md`")
+    assert _missing_template_paths("project", renamed) == ["review-procedur.md"]
+    mutated = renamed.replace(
+        "plugins/project/skills/pr-review-toolkit/references/", "plugins/project/skills/pr-review-tools/references/"
+    )
+    missing = _missing_template_paths("project", mutated)
+    assert "review-procedur.md" in missing
+    assert "~/.gemini/config/plugins/project/skills/pr-review-tools/references/" in missing
+    assert "plugins/project/skills/pr-review-tools/references/" in missing
 
 
 def test_hed_annotation_skill_contract():

@@ -7,7 +7,7 @@ abstract: >-
   grant writing and review, manuscript preparation, publication figures,
   presentations, project lifecycle management, neuroinformatics, and cloud
   graphics processing unit (GPU) provisioning for model training. It targets
-  Claude Code, Codex, and Copilot CLI from shared skill definitions.
+  Claude Code, Codex, Copilot CLI, and Antigravity from shared skill definitions.
 type: software
 authors:
   - family-names: Shirazi
@@ -18,12 +18,13 @@ authors:
       ror: "https://ror.org/01bt2qm76"
 repository-code: "https://github.com/neuromechanist/research-skills"
 license: BSD-3-Clause
-version: 0.16.25
-date-released: "2026-12-05"
+version: 0.17.0
+date-released: "2026-12-09"
 keywords:
   - claude-code
   - codex
   - copilot
+  - antigravity
   - research-workflows
   - literature-search
   - grant-writing

@@ -15,7 +15,7 @@ Invoke sibling skills through the host's own skill mechanism.
 | Work | Use |
 | --- | --- |
 | One change, one pull request (PR) | `project:engineering-loop` |
-| A phased feature where the owner approves each phase | `project:epic-dev` |
+| A phased feature the driver runs in this session, phase by phase | `project:epic-dev` |
 | Parallel agents inside one session | `project:agent-fanout` |
 | A plan of many steps and PRs, run hands-off by a manager that ticks | This skill; it uses the three above for each step |
 
@@ -26,15 +26,16 @@ If it does not, stop and plan first.
 
 | Role | Default tier | Does | Never |
 | --- | --- | --- | --- |
-| Owner | person | approves the plan, and with it the defaults for Parity, Slots, budgets, and merge authority; answers questions; takes outward actions | |
+| Owner | person | approves the plan, and with it the defaults for Parity, Slots, budgets, and merge authority (every reviewed step PR merges into the epic or integration branch without another ask); approves the final merge into the base branch; answers questions; takes outward actions | |
 | Lead | lead tier; frontier tier only when the owner asks, for long-horizon planning the owner names, or a frontier trigger the approved plan lists | writes the plan pack and cards, completes outline cards at checkpoints, decides design and contested findings | dispatch, merge |
-| Manager | lead tier (Opus or Sol `xhigh`) | runs the tick: dispatch, verify, review, merge, board, questions, proposals | design, product code, change the plan, a card, or a gate |
+| Manager | manager tier (Opus, Sol, or Neon `medium`) | runs the tick: dispatch, verify, review, merge, board, questions, proposals | design, product code, change the plan, a card, or a gate |
 | Advisor | lead tier; frontier tier on the same conditions as for the lead | one read-only consult per escalation, from a brief | edit anything |
 | Implementer | by the card's tier and the parity table | one card, one branch, one PR | merge, change scope |
 | Reviewer | `project:pr-review-toolkit`, a different model family from the implementer when possible | | edit |
 
 Tier names map to models in the board's Parity table.
 The lead tier is the default for every lead role, including project initiation and planning.
+The manager is mechanical, so it runs on the manager tier, below the lead; judgment it cannot make goes up the advisor ladder.
 The lead and the manager may be one agent only when the owner says so; that agent then records every judgment call with `decide`.
 
 ## Setup (once, before the first tick)
@@ -47,6 +48,8 @@ The lead and the manager may be one agent only when the owner says so; that agen
 4. **Defaults and owner approval.**
    The defaults are the board template's Parity, Slots, and Budget, the plan's merge authority, and "no question takes a default answer".
    The owner's approval of the plan accepts them, including the budget limits that `project:agent-fanout`'s cap asks the user to approve, per wave and per day.
+   By default the merge authority lets the manager merge every step PR into the epic or integration branch once its review gate passes; the one default ask is the final merge of the epic or a release into the base branch, after the seam review's findings are resolved.
+   The plan pack presented for approval ends with the default line from `references/plan-pack.md` ("Merge authority"), so the owner can choose per-step plan approval or another merge rule; the choice is recorded in the plan pack's merge authority.
    Ask only about what has no default (for example the notification channel when the host has none), in one batch of structured questions (see "Owner questions").
 5. **Start.** Run the plan's start prompt on the host's self-paced loop with no interval, as `references/platforms.md` says for each host.
    Optional: `manager_board.py serve <board>` in a detached shell for the owner's live view.

@@ -22,6 +22,14 @@
 #   PROJECT_SECTION=<line>      -- H2 header from project AGENTS.md (or CLAUDE.md fallback)
 #   PROJECT_SECTION_SOURCE=agents|claude  -- which file PROJECT_SECTION lines came from
 #   TEMPLATE_SECTION=<line>     -- H2 header from template AGENTS.md
+#   HAS_AGY_SKILLS_JSON=true|false -- .agents/skills.json exists (Antigravity)
+#   AGY_SKILLS_UNLISTED=<dir>   -- skills dir under .claude/ that Antigravity
+#                                  does not scan and .agents/skills.json omits
+#   AGY_SKILLS_LISTED=<dir>     -- such a dir that .agents/skills.json lists
+#   HAS_AGY_HOOKS=true|false    -- .agents/hooks.json exists (Antigravity)
+#   AGENTS_SLASH_COMMAND=<line>:<command> -- plugin slash command such as
+#                                  /project:epic-dev in AGENTS.md, which only
+#                                  Claude Code resolves
 #
 # Output keys (user level):
 #   HAS_USER_CLAUDE=true
@@ -52,6 +60,11 @@ emit_h2() {
     while IFS= read -r line; do
         echo "$prefix=$line"
     done <<< "$headers"
+}
+
+# Escape a literal string for use inside an extended regular expression.
+ere_escape() {
+    printf '%s' "$1" | sed 's/[][\\.*^$+?(){}|]/\\&/g'
 }
 
 # Template rules that were removed, mapped to their replacement rule.
@@ -190,6 +203,79 @@ case "$LEVEL" in
 
         # --- Template AGENTS.md section headers ---
         emit_h2 TEMPLATE_SECTION "$TEMPLATES_DIR/agents/AGENTS.md"
+
+        # --- Antigravity (agy) surfaces ---
+        # agy scans .agents/skills/ but not .claude/skills/ or
+        # .claude/plugins/<p>/skills/; a root .agents/skills.json with
+        # {"entries": [{"path": "<dir>"}]} exposes those without copies.
+        skills_json="$TARGET_DIR/.agents/skills.json"
+        if [ -f "$skills_json" ]; then
+            echo "HAS_AGY_SKILLS_JSON=true"
+        else
+            echo "HAS_AGY_SKILLS_JSON=false"
+        fi
+        for skills_dir in "$TARGET_DIR/.claude/skills" "$TARGET_DIR/.claude/plugins/"*/skills; do
+            [ -d "$skills_dir" ] || continue
+            has_skill=false
+            for skill_file in "$skills_dir"/*/SKILL.md; do
+                if [ -f "$skill_file" ]; then
+                    has_skill=true
+                    break
+                fi
+            done
+            [ "$has_skill" = true ] || continue
+            relative="${skills_dir#"$TARGET_DIR"/}"
+            listed=false
+            if [ -f "$skills_json" ]; then
+                escaped="$(ere_escape "$relative")"
+                grep_status=0
+                grep -Eq "\"path\"[[:space:]]*:[[:space:]]*\"(\./)?${escaped}/?\"" "$skills_json" || grep_status=$?
+                if [ "$grep_status" -eq 0 ]; then
+                    listed=true
+                elif [ "$grep_status" -gt 1 ]; then
+                    echo "ERROR: Failed to read $skills_json" >&2
+                    exit 1
+                fi
+            fi
+            if [ "$listed" = true ]; then
+                echo "AGY_SKILLS_LISTED=$relative"
+            else
+                echo "AGY_SKILLS_UNLISTED=$relative"
+            fi
+        done
+
+        if [ -f "$TARGET_DIR/.agents/hooks.json" ]; then
+            echo "HAS_AGY_HOOKS=true"
+        else
+            echo "HAS_AGY_HOOKS=false"
+        fi
+
+        # Plugin slash commands (/plugin:command) resolve only in Claude Code.
+        # `_` counts before the slash only at a word start (_/project:x_
+        # emphasis), so a path such as a_/b:c is not reported.
+        if [ -f "$TARGET_DIR/AGENTS.md" ]; then
+            slash_status=0
+            slash_hits="$(grep -nEo '(^|[[:space:]`("'"'"'[*<>]|^_|[[:space:]]_)/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*' "$TARGET_DIR/AGENTS.md")" || slash_status=$?
+            if [ "$slash_status" -gt 1 ]; then
+                echo "ERROR: Failed to scan $TARGET_DIR/AGENTS.md for slash commands" >&2
+                exit 1
+            fi
+            if [ -n "$slash_hits" ]; then
+                while IFS= read -r hit; do
+                    line_number="${hit%%:*}"
+                    command_text="/${hit#*/}"
+                    # Drop a trailing Markdown emphasis marker (_/project:x_).
+                    while [ "${command_text%_}" != "$command_text" ]; do
+                        command_text="${command_text%_}"
+                    done
+                    # Volume mount modes such as /data:ro are paths, not commands.
+                    case "${command_text##*:}" in
+                        ro|rw|z|cached|delegated|consistent|shared|slave|private|rshared|rslave|rprivate|nocopy|exec|noexec|suid|nosuid|dev|nodev) continue ;;
+                    esac
+                    echo "AGENTS_SLASH_COMMAND=$line_number:$command_text"
+                done <<< "$slash_hits"
+            fi
+        fi
         ;;
 
     user)

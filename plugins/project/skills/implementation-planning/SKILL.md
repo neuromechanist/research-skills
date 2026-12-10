@@ -11,12 +11,13 @@ your reasoning, with success criteria fixed before any result is seen.
 ## Model handoff
 
 Use the lead tier for problem framing, macro architecture, irreversible
-decisions, and plan approval. In Codex this is Sol; in Claude it is Opus at `xhigh`.
+decisions, and plan approval. In Codex this is Sol; in Claude it is Opus at `xhigh`;
+in Antigravity it is Neon (`gemini-4-neon`) at `xhigh`.
 Planning defaults to the lead tier; the frontier tier (Claude Fable, Codex
-Astra) is used only when the user explicitly asks for it or for long-horizon
+Astra, Antigravity Carbon) is used only when the user explicitly asks for it or for long-horizon
 planning the user names.
-Phase planning also stays on the lead tier (Opus or Sol at `xhigh`).
-Write the resulting brief so an implementation worker (Claude Opus at `medium`, Codex Terra at `high`) can implement it without reconstructing design intent.
+Phase planning also stays on the lead tier (Opus, Sol, or Neon at `xhigh`).
+Write the resulting brief so an implementation worker (Claude Opus at `medium`, Codex Terra at `high`, Antigravity Hydrogen at `high`) can implement it without reconstructing design intent.
 See `agent-fanout` for the full routing and escalation policy.
 
 ## Pick the register (by stakes, not size)
@@ -104,6 +105,11 @@ default for other prose source.
    If a question times out unanswered, proceed with the recommended option
    and disclose that at the next checkpoint the user will read ("approving
    this plan also approves X").
+   For an epic, approving the epic plan approves its phase plans and its
+   reviewed phase merges by default; only the epic's merge into the base
+   branch asks again (see `project:epic-dev`).
+   That covers Heavyweight-register work the epic plan names; a phase that
+   needs Heavyweight work the epic plan did not name stops for approval.
 6. **Persist the plan-of-record outside chat.** GitHub epic/issue plus a
    Definition of Done with measurable criteria; make gates self-enforcing
    where possible (a strict expected-failure test on the exact metric beats
@@ -116,7 +122,7 @@ default for other prose source.
    be read-only, cite file:line for its claims, and end with its own open
    judgment calls; you then re-verify its load-bearing claims (rule 1) before
    adopting the plan. Macro architecture and phase planning use the lead tier
-   (Opus or Sol `xhigh`); unresolved judgment returns to the lead.
+   (Opus, Sol, or Neon `xhigh`); unresolved judgment returns to the lead.
 9. **Kill cleanly.** When a gate fails, execute the named fallback: revert
    prototype code (with authorization), record the dead end (what was tried,
    what it cost, why it failed) in the tracker and scratch notes, and mark

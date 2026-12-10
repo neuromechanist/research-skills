@@ -18,6 +18,11 @@ Ask the user before installing any language server, plugin, or binary, whichever
   It reads `.github/lsp.json` in the repository first, then servers bundled with installed plugins, then `~/.copilot/lsp-config.json`.
   If no server is configured for the language, ask the user before installing the binary (see the table) or adding a configuration;
   otherwise use the text-based fallback.
+- **Antigravity (`agy`):** Antigravity has no installable LSP surface;
+  its plugins carry only skills, agents, rules, MCP servers, and hooks, and its "language server" names its own local backend (checked with `agy` 1.5.27).
+  Code intelligence comes from the built-in search tools or from an MCP server registered in `~/.gemini/config/mcp_config.json` or a plugin's `mcp_config.json`;
+  agy does not read `.claude/settings*.json` or `.mcp.json`.
+  Ask the user before registering any server; otherwise use the text-based fallback.
 - **Cursor and other IDE-based agents:** use the IDE's built-in code intelligence;
   otherwise use the text-based fallback.
 

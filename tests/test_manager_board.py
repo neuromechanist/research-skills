@@ -100,6 +100,26 @@ def test_dispatch_respects_dependencies_tiers_needs_and_capacity(board: Path):
     assert lanes["S4"] == "todo" and lanes["S2"] == "ready" and lanes["S1"] == "done"
 
 
+def test_antigravity_slot_resolves_its_parity_column(board: Path):
+    run("set", str(board), "slots", "claude-worker", "Max=0")
+    run("set", str(board), "slots", "antigravity", "Max=1")
+    add_step(board, "S1", "Tier=hard", "State=todo")
+    add_step(board, "S2", "Tier=lead", "State=todo")
+
+    data = status(board)
+    plan = {d["step"]: d for d in data["dispatch"]}
+    assert plan["S1"] == {
+        "step": "S1",
+        "slot": "antigravity",
+        "model": "gemini-4-neon high",
+    }
+    # The antigravity slot never takes the lead tier; the lead stays on claude-opus.
+    assert plan["S2"] == {"step": "S2", "slot": "claude-opus", "model": "Opus xhigh"}
+    parity = {row["Tier"]: row for row in data["parity"]}
+    assert parity["manager"]["Antigravity"] == "gemini-4-neon medium"
+    assert parity["manager"]["Claude"] == "Opus medium"
+
+
 def test_waves_gate_readiness(board: Path):
     run(
         "set",

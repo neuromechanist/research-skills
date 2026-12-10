@@ -44,6 +44,6 @@ A skill teaches the agent using tools it already has. An **MCP server** gives it
 
 ## Cross-agent design
 
-Every skill in this marketplace is written once and shared across Claude Code, Codex, and Copilot CLI, with thin per-runtime manifests pointing at the same `skills/` trees. See [Cross-Agent Compatibility](cross-agent-compatibility.md) for exactly how each runtime discovers and registers plugins, skills, commands, and agents.
+Every skill in this marketplace is written once and shared across Claude Code, Codex, Copilot CLI, and Antigravity, with thin per-runtime manifests pointing at the same `skills/` trees (Antigravity converts the Claude manifests on install). See [Cross-Agent Compatibility](cross-agent-compatibility.md) for exactly how each runtime discovers and registers plugins, skills, commands, and agents.
 
 Want to build your own plugin on top of these patterns? The [Agentic Research Course](https://courses.osc.earth/agentic-research/) week 10, "Building Your Own Plugins," walks through skills, hooks, agents, and MCP integration end to end.
