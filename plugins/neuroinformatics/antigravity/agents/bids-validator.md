@@ -35,8 +35,12 @@ approves the specific changes.
 ## Procedure
 
 1. Locate the BIDS dataset root by finding `dataset_description.json` (one `find <dir> -maxdepth 2 -name dataset_description.json` command, or the path the caller gives).
-2. Run the best available validator, preferring `bids-validator <dataset> --json`.
-3. If the CLI is unavailable, check whether Python `bids_validator` is available
+2. Run the validator in this order, using the first that works:
+   `bids-validator <dataset> --json` from PATH; then `bunx bids-validator <dataset> --json`
+   (Bun, no global install), the command the bids-conversion skill uses.
+   `bunx` downloads the validator on first use, so it needs network access;
+   if it fails in a sandbox that blocks the network, go to the Python validator.
+3. If neither CLI runs, check whether Python `bids_validator` is available
    and use it for filename-level validation where possible.
 4. Categorize findings as errors, warnings, or informational notes.
 5. Diagnose common issues with concrete file paths and exact corrections:
