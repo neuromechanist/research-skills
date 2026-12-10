@@ -2,6 +2,8 @@
 name: runpod
 description: "This skill should be used when the user says \"spin up a RunPod pod\", \"rent a GPU\", \"run this on a cloud GPU\", \"RunPod\", \"prebake a GPU image\", \"my pod takes 10 minutes to install\", \"boot-to-ready\", \"which GPU should I rent\", \"2x A100 or 1x H100\", \"is Modal cheaper\", \"multi-GPU pod\", \"fan out this grid across pods\", \"run the benchmark in parallel\", \"pod fleet\", \"only one pod launched\", \"pod ssh permission denied\", \"ssh exit 255\", \"GLIBC not found on my pod\", \"terminate the pod\", \"how much did that pod cost\", or wants to provision, script, fan out, debug, or cost-control ephemeral cloud GPU pods for training, benchmarking, or serving."
 version: 0.1.0
+metadata:
+  summary: "Provisions RunPod cloud graphics processing unit (GPU) pods from a prebaked container image, so a pod is ready in seconds instead of minutes. It ships lifecycle templates and references for choosing hardware, running detached jobs, fanning work out across pods, and avoiding known provisioning pitfalls."
 ---
 
 # RunPod Fast Provisioning
