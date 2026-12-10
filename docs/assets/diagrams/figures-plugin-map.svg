@@ -75,8 +75,8 @@
   <g>
     <rect x="760" y="314" width="180" height="62" rx="6" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.4"/>
     <text x="850" y="332" font-family="monospace" font-size="10" fill="#831843" font-weight="bold" text-anchor="middle">/figures:ai-full-figure</text>
-    <text x="850" y="350" font-family="sans-serif" font-size="10.5" fill="#831843" font-weight="bold" text-anchor="middle">Pictorial substrates</text>
-    <text x="850" y="366" font-family="sans-serif" font-size="9.5" fill="#831843" text-anchor="middle">substrate + programmatic overlay</text>
+    <text x="850" y="350" font-family="sans-serif" font-size="10.5" fill="#831843" font-weight="bold" text-anchor="middle">AI panels and figures</text>
+    <text x="850" y="366" font-family="sans-serif" font-size="9.5" fill="#831843" text-anchor="middle">gpt-image-2, verbatim titles, overlay</text>
   </g>
   <line x1="760" y1="345" x2="625" y2="291" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow-builder)"/>
 
