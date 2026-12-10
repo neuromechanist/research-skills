@@ -1,6 +1,8 @@
 ---
 name: codebase-onboarding
 description: "Use this skill when the user asks to \"explore this codebase\", \"understand this repo\", \"map the architecture\", \"review our stack\", \"get up to speed\", \"break ground\" on an unfamiliar project or research field, \"what is the state of this project\", \"audit the architecture\", or before planning changes in a codebase you have not worked in. Produces a verified reconnaissance report before any design or edit."
+metadata:
+  summary: "Builds a verified map of an unfamiliar codebase, project, or research field before any planning or editing. It produces a reconnaissance report that separates verified facts from assumptions and ends in a one-paragraph diagnosis."
 ---
 
 # Codebase and Field Onboarding

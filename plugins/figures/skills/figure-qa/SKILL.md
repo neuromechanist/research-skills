@@ -2,6 +2,8 @@
 name: figure-qa
 description: Use this skill to QA a scientific figure for journal compliance, alignment, palette correctness, and text legibility. Triggers on "QA this figure", "check this figure", "review my figure", "is this figure paper-ready", "validate figure", "check the text in this figure", or when invoked after a figures skill produces output (unless the caller passes no-qa). Dispatches on input type (SVG, raster PNG/JPG/TIFF, Python plot script, or composed-figure directory), runs the programmatic checks including OCR of expected strings and palette compliance against the project theme, adds a vision rubric pass, and returns a report with a machine-readable JSON verdict that drives the generate, QA, fix loop.
 version: 0.2.0
+metadata:
+  summary: "Sends a figure to an independent quality assurance (QA) reviewer that detects the input type (vector file, raster image, plot script, or composed directory), runs scripted checks on fonts, palette, geometry, transparency, resolution, and rendered text, and adds a visual rubric pass. It returns a report ending in a machine-readable verdict that drives the generate, check, and fix loop."
 ---
 
 # Figure QA

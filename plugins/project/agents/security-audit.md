@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Independent fresh-context security auditor for credentials, code vulnerability patterns, authentication, configuration, Docker, and CI/CD. Invoked by the security-audit skill; not triggered directly by the user.
+description: Independent fresh-context security auditor for credentials, code vulnerability patterns, authentication, configuration, Docker, and continuous integration and delivery. Invoked by the security-audit skill; not triggered directly by the user.
 model: opus
 effort: medium
 tools: Bash, Read, Glob, Grep

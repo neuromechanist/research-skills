@@ -2,6 +2,8 @@
 name: humanizer
 description: "Use this skill for \"humanize this text\", \"remove AI tells\", \"make this less AI-sounding\", \"strip AI patterns\", \"de-AI my writing\", \"reduce AI-isms\", \"final natural-writing pass\", \"check for AI vocabulary\", \"em dash overuse\", \"rule of three overuse\", \"AI vocabulary\", \"signs of AI writing\", \"AI tells in grant prose\", \"too much passive voice\", \"ambiguous pronouns\", or when polishing prose (papers, grants, lit reviews, abstracts, cover letters, responses to reviewers) to remove signs of AI-generated text while preserving meaning and discipline-appropriate conventions."
 version: 0.4.0
+metadata:
+  summary: "Sends prose to an independent editor that finds and removes signs of artificial intelligence (AI) writing with a 45-pattern catalog, while keeping the meaning and the conventions of the discipline. It rewrites the text or, in audit mode, reports each pattern hit with a suggested fix."
 ---
 
 # Humanizer: Remove AI Writing Patterns

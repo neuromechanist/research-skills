@@ -54,12 +54,39 @@ It runs, in order:
 2. The repository test suite in `tests/` (manifest, skill, installer, routing, and documentation-wording checks).
 3. The figures plugin tests in `plugins/figures/tests/` (theme, image backend, prompting, composition, and QA scripts).
 4. The `svg-primitives` end-to-end tests in `plugins/figures/skills/svg-primitives/tests/`, which render real SVGs and parse them back from disk.
-5. `uv sync --group docs` and `uv run mkdocs build --strict` for this site.
+5. `uv run --with pyyaml python scripts/gen_docs_reference.py --check`, which fails when the generated [reference pages](reference/index.md) are stale.
+6. `uv sync --group docs` and `uv run mkdocs build --strict` for this site.
 
 Each pytest run gets its dependencies from `uv run --with`, so no project environment is needed beyond the docs group.
 Other plugin-local tests, if a plugin adds them, run only when added to `scripts/validate`.
 The Validation workflow runs the same script on pull requests into `main`, followed by the version-bump check;
 the separate CI typo job uses `typos`, so install and run it locally when changing substantial prose.
+
+## Skill summaries and the generated reference
+
+The [Reference](reference/index.md) pages are generated from the plugin files by `scripts/gen_docs_reference.py`; do not edit `docs/reference/` by hand.
+
+- Give every new skill a `metadata.summary` in its `SKILL.md` frontmatter, next to `name` and `description`:
+
+  ```yaml
+  metadata:
+    summary: "One or two plain sentences: what the skill does and what it produces."
+  ```
+
+- Write the summary from the skill's body, not its trigger list: present tense, no quoted trigger phrases, no marketing, American English, no em dashes, and every abbreviation spelled out on first use within the summary.
+  Keep it between 40 and 400 characters; `tests/test_gen_docs_reference.py` enforces these rules.
+- Agents and commands need no extra key.
+  An agent's summary is the first sentence of its description, taken from the Claude agent, then the Codex, Copilot, or Antigravity template, in that order, so write that first sentence in the third person ("Audits ..."), not as a trigger ("Use this agent ..."); a command's summary is its description.
+- A helper script is any file with a shebang or a `__main__` block directly inside `plugins/<p>/scripts/`, `plugins/<p>/agents/*-scripts/`, or `plugins/<p>/skills/<s>/scripts/`; its summary is the first sentence of its header comment or module docstring, so give every new script one.
+- Write summaries, agent first sentences, and script headers so that every abbreviation is spelled out at its first use on the generated page.
+- After changing any skill, agent, command, helper script, or manifest, regenerate the pages and commit them with the change:
+
+  ```bash
+  uv run --with pyyaml python scripts/gen_docs_reference.py
+  ```
+
+- The pages print plugin versions, so any manual version bump also needs `uv run --with pyyaml python scripts/gen_docs_reference.py`.
+  `plugins/project/scripts/project-bump-version` and the model id updater (`scripts/update_model_ids.py --apply`) regenerate the pages themselves.
 
 ## Cross-agent compatibility
 

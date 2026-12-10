@@ -2,6 +2,8 @@
 name: docker-packaging
 description: "This skill should be used when the user says \"create Dockerfile\", \"dockerize project\", \"Docker packaging\", \"container setup\", \"multi-stage build\", \"Docker Compose\", \"containerize application\", \"create docker-compose.yml\", \"create .dockerignore\", \"optimize Docker image\", or wants to containerize their project or create Docker configurations."
 version: 0.1.0
+metadata:
+  summary: "Generates Docker configurations that follow project conventions: multi-stage builds, uv-based Python images, health checks, Docker Compose files for development, and ignore files that keep images small."
 ---
 
 # Docker Packaging

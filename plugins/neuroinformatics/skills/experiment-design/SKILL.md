@@ -2,6 +2,8 @@
 name: experiment-design
 description: "Use this skill for \"design experiment\", \"create PsychoPy experiment\", \"stimulus presentation\", \"experiment protocol\", \"timing validation\", \"trial structure\", \"block design\", \"event-related design\", \"PsychoPy builder\", \"create stimuli\", \"LSL markers\", \"Lab Streaming Layer\", \"event markers\", \"trigger codes\", or when the user wants to design or implement a neuroscience experiment."
 version: 0.1.0
+metadata:
+  summary: "Designs and implements neuroscience experiments in PsychoPy, from trial and block structure to stimulus presentation. It covers timing validation and event markers sent through Lab Streaming Layer (LSL) or a parallel port."
 ---
 
 # Experiment Design

@@ -331,6 +331,21 @@ case "${ARGS[0]}" in
         ;;
 esac
 
+# A repository that publishes generated reference pages (docs/reference/, written by
+# scripts/gen_docs_reference.py) prints plugin versions in them; refresh the pages so
+# their staleness check keeps passing.
+if [ "$DRY_RUN" -eq 0 ] && [ "${ARGS[0]}" != "--check" ] \
+    && [ -f "$REPO_ROOT/scripts/gen_docs_reference.py" ] && [ -d "$REPO_ROOT/docs/reference" ]; then
+    if command -v uv >/dev/null; then
+        if ! uv run --with pyyaml python "$REPO_ROOT/scripts/gen_docs_reference.py" --root "$REPO_ROOT"; then
+            printf 'error: versions were bumped but docs/reference was not refreshed; fix the error above and rerun `uv run --with pyyaml python scripts/gen_docs_reference.py`\n' >&2
+            exit 1
+        fi
+    else
+        printf 'warning: uv not found; run `uv run --with pyyaml python scripts/gen_docs_reference.py` to refresh docs/reference\n' >&2
+    fi
+fi
+
 if [ "$DRY_RUN" -eq 0 ]; then
-    printf '\nDone. Review with: git diff -- .claude-plugin .github/plugin plugins/*/.claude-plugin plugins/*/.codex-plugin\n'
+    printf '\nDone. Review with: git diff -- .claude-plugin .github/plugin plugins/*/.claude-plugin plugins/*/.codex-plugin docs/reference\n'
 fi

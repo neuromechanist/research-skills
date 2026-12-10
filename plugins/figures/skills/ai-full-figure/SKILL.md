@@ -2,6 +2,8 @@
 name: ai-full-figure
 description: Use this skill when the user asks to "generate an AI figure", "make an AI-generated figure", "make a poster figure", "make a presentation figure", "generate a figure with AI", "generate figure panels with Codex", "make a multi-panel AI figure", "AI background for a figure", or wants a pictorial figure or panel (brain scene, apparatus, anatomy, pipeline illustration) rendered by gpt-image-2 through the Codex CLI with large verbatim titles and panel letters, then QA'd and iterated until it passes. Expects a theme from figures:figure-bible. Data plots, axes, numerals, and equations go to figures:plot-styling or figures:svg-primitives instead.
 version: 0.2.1
+metadata:
+  summary: "Generates pictorial panels or whole multi-panel figures with the gpt-image-2 image model through the Codex command line, with large titles, panel letters, and short labels rendered by the model. It runs figure-qa on every candidate, iterates until the figure passes, and composes the panels at journal width."
 ---
 
 # AI Full Figure

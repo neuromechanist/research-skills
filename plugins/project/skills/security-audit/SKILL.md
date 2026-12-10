@@ -2,6 +2,8 @@
 name: security-audit
 description: "This skill should be used when the user says \"security audit\", \"check for vulnerabilities\", \"security review\", \"harden project\", \"dependency audit\", \"credential scan\", \"check for secrets\", \"scan for secrets\", \"OWASP review\", \"security checklist\", \"audit dependencies\", \"find vulnerabilities\", or wants to review their project for security issues, exposed credentials, or vulnerable dependencies."
 version: 0.2.0
+metadata:
+  summary: "Sends a security review to an independent auditor that checks credential exposure, code vulnerability patterns, authentication, configuration, Docker, and continuous integration, while the dependency-auditor agent scans packages in parallel. It merges both into one severity-ranked report."
 ---
 
 # Security Audit

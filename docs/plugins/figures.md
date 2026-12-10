@@ -44,6 +44,8 @@ Text placement follows a ladder: the model renders panel letters, titles, and sh
 
 ## Skills
 
+The [figures reference](../reference/figures.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **figure-bible**: step zero; scaffolds and validates `figures/theme.json`, the single palette and model-settings source for every other skill and for QA
 - **scientific-figure**: the composer (the sink): `svgutils`-based, exact mm coordinates, `validate_fonts.py` before export, Inkscape/cairosvg backend
 - **plot-styling**: data plots via matplotlib, seaborn, plotnine, plotly, or PyVista, with SciencePlots recipes for Nature/IEEE/Science/Cell/PNAS/APS

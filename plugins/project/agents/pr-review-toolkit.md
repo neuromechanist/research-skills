@@ -1,6 +1,6 @@
 ---
 name: pr-review-toolkit
-description: Fresh-context PR reviewer invoked by the pr-review-toolkit skill. Loads the skill's references and reviews pull requests or local diffs across code, tests, errors, comments, types, simplification, and seam (integration) review.
+description: Fresh-context pull request (PR) reviewer invoked by the pr-review-toolkit skill. Loads the skill's references and reviews pull requests or local diffs across code, tests, errors, comments, types, simplification, and seam (integration) review.
 model: opus
 effort: medium
 tools: Bash, Read, Glob, Grep

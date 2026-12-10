@@ -34,6 +34,8 @@ The same shape across every card is what lets synthesis scan the corpus quickly 
 
 ## Skills
 
+The [manuscript reference](../reference/manuscript.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **lit-review**: both literature-review modes described above; Phase 1 runs one `lit-strand-collector` agent per strand in parallel, each from its brief alone; on Antigravity each collector runs as a headless `agy -p` process, with a native Antigravity template in `antigravity/agents/`
 - **manuscript-writing**: IMRAD structure and section templates
 - **paper-review**: the peer-review simulation described above; thin-dispatch with a Claude-bundled fresh-context agent, a Codex agent template, a Copilot plugin-agent template, and headless `agy -p` dispatch with a native Antigravity template in `antigravity/agents/`

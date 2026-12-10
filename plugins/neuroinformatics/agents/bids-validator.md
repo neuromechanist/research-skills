@@ -1,6 +1,6 @@
 ---
 name: bids-validator
-description: "Use this agent to autonomously validate a BIDS dataset, interpret validation errors, and suggest fixes. Triggers on \"validate BIDS\", \"check BIDS compliance\", \"BIDS errors\", \"fix BIDS warnings\", or when preparing a dataset for OpenNeuro/NEMAR submission."
+description: "Validates a Brain Imaging Data Structure (BIDS) dataset, interprets validation errors, and suggests fixes. Triggers on \"validate BIDS\", \"check BIDS compliance\", \"BIDS errors\", \"fix BIDS warnings\", or when preparing a dataset for OpenNeuro/NEMAR submission."
 model: opus
 effort: medium
 tools: Bash, Read, Write, Edit, Glob, Grep

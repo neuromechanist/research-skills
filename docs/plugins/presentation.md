@@ -7,6 +7,8 @@ The skill runs the builder's `apb` command-line tool (`validate`, `present`, `ex
 
 ## Skills
 
+The [presentation reference](../reference/presentation.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
+
 - **presentation-builder**: JSON-schema authoring for Reveal.js decks: slide structure, element types, themes, progressive reveals, speaker notes, and math
 
 ## Try it

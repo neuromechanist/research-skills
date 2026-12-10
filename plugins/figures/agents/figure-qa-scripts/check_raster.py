@@ -1,4 +1,4 @@
-"""Programmatic raster (PNG/JPG/TIFF) checks for figure-qa.
+"""Programmatic raster image checks for figure-qa.
 
 Detects:
 - Alpha-channel correctness (does the file claim transparency? are the corners

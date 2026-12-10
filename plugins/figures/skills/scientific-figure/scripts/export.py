@@ -1,4 +1,4 @@
-"""Export a composed SVG to PDF or PNG.
+"""Export a composed Scalable Vector Graphics (SVG) figure to Portable Document Format (PDF) or Portable Network Graphics (PNG).
 
 Runtime exporter detection:
 

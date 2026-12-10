@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# fetch-niaid-samples.sh
-#
-# Downloads the NIAID small-business sample applications and summary statements
-# listed in niaid-samples.txt, and optionally converts each PDF to markdown.
+# Downloads the National Institute of Allergy and Infectious Diseases (NIAID)
+# small-business sample applications and summary statements listed in
+# niaid-samples.txt, and optionally converts each Portable Document Format (PDF)
+# file to Markdown.
 #
 # The samples are copyrighted by the awardees and licensed for nonprofit
 # educational use only, provided the material remains unchanged and the

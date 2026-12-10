@@ -16,7 +16,10 @@ out, or listing nothing), and that skip does not make the check incomplete. When
    at any depth);
 2. records the new id as ``current`` and adds the old id to ``retired``;
 3. bumps the patch version of every plugin with a changed file outside its
-   ``tests/`` directory, the marketplace version once, and ``CITATION.cff``.
+   ``tests/`` directory, the marketplace version once, and ``CITATION.cff``;
+4. regenerates ``docs/reference/`` with ``scripts/gen_docs_reference.py`` when the
+   repository has both, because those pages print plugin versions and model ids.
+   That step needs PyYAML, so run ``--apply`` with ``uv run --with pyyaml``.
 
 Without ``--apply`` it only reports. Writes a Markdown summary with ``--summary``,
 and ``changed`` and ``incomplete`` (a required provider skipped or a family
@@ -31,6 +34,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fnmatch
+import importlib.util
 import json
 import os
 import re
@@ -378,6 +382,37 @@ def rewrite(root: Path, globs: list[str], updates: list[dict]) -> list[Path]:
     return changed
 
 
+# --- generated docs -----------------------------------------------------------
+
+
+def regenerate_reference(root: Path) -> list[Path]:
+    """Rewrite ``docs/reference/`` when the repository publishes generated pages.
+
+    The pages print plugin versions and agent model ids, so a bump without a
+    regeneration fails ``gen_docs_reference.py --check`` in ``scripts/validate``.
+    """
+    generator = root / "scripts" / "gen_docs_reference.py"
+    if not generator.is_file() or not (root / "docs" / "reference").is_dir():
+        return []
+    spec = importlib.util.spec_from_file_location("_gen_docs_reference", generator)
+    if spec is None or spec.loader is None:
+        raise UpdateError(f"cannot load {generator}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses look the module up while loading
+    try:
+        spec.loader.exec_module(module)
+    except ModuleNotFoundError as exc:
+        raise UpdateError(
+            f"regenerating docs/reference needs {exc.name}; run with `uv run --with pyyaml`"
+        ) from exc
+    finally:
+        sys.modules.pop(spec.name, None)
+    try:
+        return module.write_pages(root)
+    except module.ReferenceDataError as exc:
+        raise UpdateError(f"cannot regenerate docs/reference: {exc}") from exc
+
+
 # --- versions -----------------------------------------------------------------
 
 
@@ -608,6 +643,7 @@ def main(argv: list[str] | None = None) -> int:
                 registry["retired"].append(re.escape(update["old"]))
             registry_path.write_text(json.dumps(registry, indent=2) + "\n")
             bumps = bump_versions(root, changed)
+            changed += [p for p in regenerate_reference(root) if p not in changed]
     except UpdateError as error:
         print(f"::error::{error}", file=sys.stderr)
         return 1

@@ -1,6 +1,8 @@
 ---
 name: implementation-planning
 description: "Use this skill when the user asks to \"plan this feature\", \"write an implementation plan\", \"design before coding\", \"think through the approach\", \"review this plan\", or before any multi-file change, architectural decision, experiment with a go/no-go outcome, or strategic pivot. Produces a verifiable plan with pre-registered decision gates and an explicit list of open judgment calls."
+metadata:
+  summary: "Writes implementation plans that another, possibly weaker, model can execute without re-deriving the reasoning, with success criteria and decision gates fixed before any result is seen. Each plan ends with an explicit list of open judgment calls."
 ---
 
 # Implementation Planning
