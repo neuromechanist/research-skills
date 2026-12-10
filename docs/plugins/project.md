@@ -1,6 +1,8 @@
 # Project
 
 The `project` plugin is the marketplace's development-lifecycle toolkit: initialization, tracked cross-agent project memory, cross-agent user instructions, tiered model routing, epic/sprint workflow, pull request (PR) review, continuous integration and delivery (CI/CD) scaffolding, and core engineering workflows for onboarding, planning, implementation, debugging, multi-agent orchestration, and hands-off execution of approved plans.
+Use it to set up a repository for artificial intelligence (AI) coding agents, to ship one change or a multi-phase feature with reviewed PRs, and to run a long plan with a manager agent.
+The task guides [Run an epic](../guides/run-an-epic.md) and [Run a manager loop](../guides/run-a-manager-loop.md) walk through the two largest workflows step by step.
 
 ## Epics, phases, and worktrees
 
@@ -12,6 +14,9 @@ Each phase gets its own worktree, checked out from the epic branch, so you can h
 
 ![Worktree layout: main, epic-hbn, and per-phase feature worktrees (feature/epic-hbn-phase1, feature/epic-hbn-phase2) checked out side by side](../assets/diagrams/worktree.svg)
 
+Each phase PR is reviewed by `pr-review-toolkit` (at most two rounds) and merged into the epic branch; a `seam` review checks the whole epic before it merges into the base branch.
+By default, approving the epic plan also approves each phase plan and each reviewed phase merge, and the one question comes before the final merge.
+
 The same epic → sub-issue → worktree shape generalizes beyond code changes.
 `epic-dev` is the entry point other skills delegate to when they need git-tracked, parallelizable phase decomposition.
 For example, `manuscript:lit-review`'s multi-phase mode delegates strand orchestration (one strand per literature-review theme, each with its own sub-issue, worktree, and collection folder) to `project:epic-dev`:
@@ -19,86 +24,93 @@ For example, `manuscript:lit-review`'s multi-phase mode delegates strand orchest
 ![Strand fan-out: one epic issue decomposed into four strand sub-issues, each with its own collection folder and acceptance criteria](../assets/diagrams/strand-fanout.svg)
 
 `workflow-reference` documents the branch, state-file, worktree, and GitHub command conventions this pattern relies on.
-
-Before an epic or PR workflow, invoke the bundled
-`<project-plugin-root>/scripts/project-preflight --format json` executable by absolute path;
-plugin helpers are not on `PATH`.
-`<project-plugin-root>` is the plugin directory that holds `skills/`, `scripts/`, and `templates/`.
-It reports the actual repository root, branch/worktree state, shell and terminal, GitHub command-line interface (CLI) command/network/auth/token status, child-shell credential inheritance, and native-agent capability.
-It is read-only, never spawns agents, and keeps optional capability failures separate from repository detection failures.
+Before an epic or PR workflow, the skills run the read-only `project-preflight` script (see [Helper scripts](#helper-scripts)) to detect the repository, branch, GitHub command-line interface (CLI) status, and native-agent support.
 
 ## Manager loops
 
 For a plan of many steps that should run for hours or days without supervision, `manager-loop` splits the work by capability.
 A lead-tier model (Claude Opus at `xhigh`; on Codex, Sol; on Antigravity, Neon) writes the plan pack: one self-contained card per step with a literal acceptance gate, the slot and collision rules or named waves, and the checkpoints.
-The frontier tier (Fable; on Codex, Astra; on Antigravity, Carbon) is used only when the owner asks, for long-horizon planning the owner names, or when the approved plan lists a frontier trigger.
-A mechanical manager on the manager tier, below the lead (Claude Opus at `medium`; Codex Sol at `medium`; Antigravity Neon at `medium`), runs the plan tick by tick: it dispatches cards, verifies each step by observing the PR, the diff, and the gate output rather than trusting a report, runs reviews, merges within its authority, and asks the owner only through structured questions.
-Judgment goes up a ladder: the lead for design, an advisor on the lead tier for stuck steps, the frontier tier only on request or by a plan-listed trigger, and the owner for decisions only the owner can make.
+A mechanical manager on the manager tier (Opus, Sol, or Neon at `medium`) runs the plan tick by tick: it dispatches cards, verifies each step by observing the PR, the diff, and the gate output rather than trusting a report, runs reviews, merges within its authority, and asks the owner only through structured questions.
+Judgment goes up a ladder: the lead for design, an advisor on the lead tier for stuck steps, the frontier tier (Fable, Astra, or Carbon) only when the owner asks or the approved plan lists a trigger, and the owner for decisions only the owner can make.
 
-The owner keeps a live parity table that maps capability tiers to models on each platform (Claude, Codex, Copilot, or any product added later), and the slots that say how many workers each platform may run and what it can do (browser, graphical user interface (GUI), graphics processing unit (GPU)).
-The board template ships defaults for both, plus budget limits, and the owner's approval of the plan accepts them; the manager asks only when something does not match, such as a refused model id or a quota near its end.
-Cards name a tier, not a model, so the manager can place work wherever there is capacity, and the owner can move budget between platforms by editing one row.
+The owner keeps a live parity table that maps capability tiers to models on each platform, and the slots that say how many workers each platform may run and what it can do (browser, graphical user interface (GUI), graphics processing unit (GPU)).
+The board template ships defaults for both, plus budget limits, and the owner's approval of the plan accepts them.
+Cards name a tier, not a model, so the manager can place work wherever there is capacity.
 
 The board is `board.md`, a Markdown file that is the single source of truth, with `board-log.md` beside it for decisions and the log.
-The manager writes it only through `scripts/manager_board.py`, a standard-library Python helper that the skill calls by absolute path.
-The helper validates the board, computes the dispatch plan, checks that each card is complete before it is dispatched, holds a single-manager lease, enforces the owner's budget limits, and serves a live localhost kanban that refuses requests with a foreign `Host` header and guards answers with a per-run token.
-Every owner question is recorded on the board first, then asked with the host's structured question tool when the host offers one; the owner can answer in the session or on the live board page.
+The manager writes it only through `manager_board.py`, which validates the board, computes the dispatch plan, checks each card before dispatch, holds a single-manager lease, enforces the budget limits, and serves a live localhost kanban page that records the owner's answers.
 Host-specific mechanics (how each host wakes the manager and asks questions) are in [Manager loops across hosts](../cross-agent-compatibility.md#manager-loops-across-hosts).
 
 ## Skills
 
 The [project reference](../reference/project.md) lists every skill, agent, command, and helper script in this plugin with the platforms each runs on.
 
-- **init-project**: scaffold new projects with `AGENTS.md`, a Claude Code `CLAUDE.md` import wrapper, `.rules/`, `.context/`, `.memory/`, and config files.
-  `.memory/` contains one Markdown observation per file plus an index; reruns add only missing convention files.
-- **project-preflight**: read-only startup detection of repository, shell, terminal, GitHub, and native-agent surfaces with `KEY=VALUE` or JavaScript Object Notation (JSON) output
-- **update-rules**: non-destructive project sync of `AGENTS.md`, the `CLAUDE.md` adapter, `.rules/`, and `.memory/` convention files; reports a former template rule as `RULE_RETIRED` (for example the Serena `serena_mcp.md`, replaced by the language-server rule `lsp.md`) and deletes it only on approval; user-level setup delegates to `install-user-instructions`
-- **install-user-instructions**: ask which of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity to configure, then preview and install shared personal defaults at each documented user surface without copying them into downstream repositories
-- **epic-dev**: the multi-phase feature workflow described above: git worktrees, GitHub issues, and phased PR delivery; by default, approving the epic plan also approves each phase plan and each reviewed phase merge, and the only ask is before the epic merges into the base branch
-- **workflow-reference**: branch, state-file, worktree, and GitHub command reference for epic/sprint workflows
-- **pr-review-toolkit**: PR and recent-change review across code quality, tests, error handling, comments/docs, type design, and simplification, plus a `seam` lens that runs one integration-scoped reviewer before an epic branch merges or `dev` is promoted to `main` (goal-to-evidence traceability, cross-PR seams, changelog and version truth, unresolved per-PR follow-ups, and a ready / ready-with-fixes / not-ready verdict); lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0); Codex `all`/pre-merge reviews use a bounded panel of at most three Sol (`gpt-6.2-sol`) reviewers at `medium` effort when preflight detects native subagents, with single/inline fallback and explicit accounting
-- **codebase-onboarding**: verified reconnaissance of an unfamiliar codebase or research field before planning or editing: a fixed bootstrap sequence, parallel read-only explorer fan-out, and a report contract separating verified facts from assumptions
-- **implementation-planning**: lead-tier macro design followed by worker-executable phase plans, with two registers by stakes, pre-registered decision gates, load-bearing-claim verification, and a mandatory open-judgment-calls list
-- **engineering-loop**: the single-PR change workflow: mirror an existing pattern, pin tests first for refactors, per-commit gates against a measured baseline, review with all findings addressed or rejected with reasons
-- **manager-loop**: hands-off execution of an approved plan by a manager agent, described above
-- **debugging**: reproduce-isolate-prove-fix-verify with anti-shortcut gates (never weaken tests or guardrails, no silent fallbacks)
-- **agent-fanout**: orchestrating subagents and teammates within a session with explicit model tiers: Claude Opus lead and driver at `xhigh` (Fable only on request or for long-horizon planning), Opus `high` for hard work, Opus `medium` for implementation and review, Haiku `max` for simple edits; Codex Sol lead and driver at `xhigh` (Astra only on request or for long-horizon planning), Sol `high` for hard work, Terra `high` for implementation, Sol `medium` for review, Luna `max` for simple edits; Antigravity Neon lead and driver at `xhigh` (Carbon `high` only on request), Neon `high` for hard work, Hydrogen `high` for implementation, Neon `medium` for review, Hydrogen `medium` for simple edits; the loop manager runs on Opus, Sol, or Neon at `medium`.
-  It adds full-lifecycle briefs, mechanical gates, lead verification, mandatory cleanup of completed one-off agents, and a hard cap of 40 agents per run.
-  This is in-session delegation, distinct from the git-tracked epic/worktree workflow above.
-- **ci-scaffolding**: generate GitHub Actions workflows for Python (ruff + pytest) or TypeScript (biome + bun test); `references/ci-speed.md` covers measuring and speeding up a slow pipeline (time-balanced sharding behind gate jobs, setup fixes, parallel jobs)
-- **docker-packaging**: multi-stage Dockerfiles with uv/bun, health checks, and security hardening
-- **security-audit**: credential scanning, dependency audit, Open Worldwide Application Security Project (OWASP) checklist, configuration hardening
-- **document-processing**: Portable Document Format (PDF) and image optical character recognition (OCR), text extraction, markdown conversion
+Setup and configuration:
+
+- [**init-project**](../reference/project.md#skill-init-project): scaffolds a new project with `AGENTS.md`, a Claude Code `CLAUDE.md` import wrapper, `.rules/`, `.context/`, `.memory/`, and config files.
+- [**update-rules**](../reference/project.md#skill-update-rules): syncs an existing project's instructions, rules, and memory scaffolding with the latest templates without overwriting customizations.
+- [**install-user-instructions**](../reference/project.md#skill-install-user-instructions): installs shared personal defaults at the user level of Claude Code, Codex, Copilot CLI, Cursor, and Antigravity.
+- [**project-preflight**](../reference/project.md#skill-project-preflight): read-only startup detection of the repository, shell, terminal, GitHub, and native-agent surfaces.
+
+Engineering workflows:
+
+- [**codebase-onboarding**](../reference/project.md#skill-codebase-onboarding): a verified map of an unfamiliar codebase or research field before planning or editing.
+- [**implementation-planning**](../reference/project.md#skill-implementation-planning): lead-tier design and worker-executable phase plans with pre-registered decision gates.
+- [**engineering-loop**](../reference/project.md#skill-engineering-loop): one issue, one branch, one reviewed PR.
+- [**debugging**](../reference/project.md#skill-debugging): reproduce, isolate, prove, fix, and verify, with gates against shortcut fixes.
+- [**epic-dev**](../reference/project.md#skill-epic-dev) and [**workflow-reference**](../reference/project.md#skill-workflow-reference): the epic workflow above and its branch, state-file, and worktree conventions.
+- [**manager-loop**](../reference/project.md#skill-manager-loop): hands-off execution of an approved plan, described above.
+- [**agent-fanout**](../reference/project.md#skill-agent-fanout): in-session delegation to subagents, with the model-tier routing table (see [Fundamentals](../fundamentals.md#model-tiers-and-effort-levels)) and a hard cap of 40 agents per run.
+
+Review, CI/CD, and operations:
+
+- [**pr-review-toolkit**](../reference/project.md#skill-pr-review-toolkit): PR review through code, tests, errors, comments, types, and simplify lenses, plus the `seam` lens for integration review; lens rubrics track Anthropic's upstream `pr-review-toolkit` v1.0.1 (Apache License 2.0).
+- [**ci-scaffolding**](../reference/project.md#skill-ci-scaffolding): GitHub Actions workflows for Python (ruff, pytest) and TypeScript (Biome, Bun), and guidance for speeding up slow pipelines.
+- [**docker-packaging**](../reference/project.md#skill-docker-packaging): multi-stage Dockerfiles with uv or Bun, health checks, and hardening.
+- [**security-audit**](../reference/project.md#skill-security-audit): credential scanning, Open Worldwide Application Security Project (OWASP) checks, and configuration hardening, with a parallel dependency audit.
+- [**document-processing**](../reference/project.md#skill-document-processing): Portable Document Format (PDF) and image optical character recognition (OCR), text extraction, and Markdown conversion.
 
 ## Agents
 
-The plugin ships four agents: **dependency-auditor** (package vulnerability, version, and license scanning), **release-prep** (pre-release validation), and Claude-bundled **pr-review-toolkit** and **security-audit** reviewers; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
-Codex does not load plugin agents, so the plugin ships four opt-in Tom's Obvious, Minimal Language (TOML) templates in `agents/templates/` to copy into `~/.codex/agents/` or `.codex/agents/`: `pr-review-toolkit` and `security-audit` (reviewers that load their skill's `references/`), `phase-planner` (Sol, `gpt-6.2-sol`, at `xhigh`), and `implementation-worker` (Terra, `gpt-6.1-terra`, at `high`).
-Copilot exposes the matching `.agent.md` profiles through its native plugin manifest.
-Four skills (`epic-dev`, `install-user-instructions`, `manager-loop`, and `pr-review-toolkit`) also carry an `agents/openai.yaml` file: Codex interface metadata with a display name, a short description, and a default prompt for the skill; it defines no agent and sets no model.
-On Antigravity, reviewers and workers run as headless `agy -p` processes through `agent-fanout/references/antigravity-dispatch.md`, and native templates for the four agents in `antigravity/agents/` install with `scripts/project-install-agy-agents`.
-The opt-in `templates/agents/hooks.json` becomes `.agents/hooks.json`, a best-effort guardrail that denies `npm`, `npx`, `pip`, and `uv pip install`; `project-diff-rules` checks `.agents/skills.json` and plugin slash commands, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`.
+- [**pr-review-toolkit**](../reference/project.md#agent-pr-review-toolkit) and [**security-audit**](../reference/project.md#agent-security-audit): fresh-context reviewers that load their skill's `references/`; the `security-audit` skill runs its auditor and `dependency-auditor` in parallel.
+- [**dependency-auditor**](../reference/project.md#agent-dependency-auditor): package vulnerability, version, and license scanning.
+- [**release-prep**](../reference/project.md#agent-release-prep): pre-release validation.
+- [**phase-planner**](../reference/project.md#agent-phase-planner) and [**implementation-worker**](../reference/project.md#agent-implementation-worker): Codex and Copilot templates for the planning and implementation tiers.
+
+Claude Code loads the bundled agents; Codex uses the Tom's Obvious, Minimal Language (TOML) templates in `agents/templates/` after you copy them to `~/.codex/agents/` or `.codex/agents/`; Copilot CLI loads the matching `.agent.md` profiles through its plugin manifest.
+On Antigravity, reviewers and workers run as headless `agy -p` processes, and the native templates in `antigravity/agents/` install with `project-install-agy-agents`.
+The reference lists the model each file pins on each platform.
+
+Four skills (`epic-dev`, `install-user-instructions`, `manager-loop`, and `pr-review-toolkit`) also carry an `agents/openai.yaml` file: Codex interface metadata with a display name, a short description, and a default prompt; it defines no agent and sets no model.
+For Antigravity, the opt-in `templates/agents/hooks.json` becomes `.agents/hooks.json`, a best-effort guardrail that denies `npm`, `npx`, `pip`, and `uv pip install`, and `project-preflight` reports `HAS_AGY` and `AGY_GIT_WARNING`.
+
+## Commands
+
+The five commands are explicit entry points for workflows that need arguments.
+They are slash commands on Claude Code and Copilot CLI; Codex has no commands, so ask in plain words and the matching skill runs; Antigravity converts each command into a skill named `project-cmd-<name>`.
+
+| Command | Arguments | What it does |
+| --- | --- | --- |
+| [`/init-project`](../reference/project.md#command-init-project) | `<project-description>` | Copies the templates (`AGENTS.md`, `CLAUDE.md`, `.rules/`, `.context/` with its decision records), customizes `AGENTS.md` from the description and the detected language, offers Cursor templates, offers the default GitHub labels once the repository is on GitHub, and verifies the files exist. |
+| [`/update-rules`](../reference/project.md#command-update-rules) | `user` or `project` | `project` compares `AGENTS.md`, the `CLAUDE.md` adapter, `.rules/`, and `.memory/` with the templates, presents a numbered update plan, and applies only what you approve; `user` hands over to `install-user-instructions`. With no argument, it asks which level. |
+| [`/epic-dev`](../reference/project.md#command-epic-dev) | `<epic description>`, `--resume`, `--next-phase`, or `--finalize` | Starts a new epic from the description, continues the current phase, starts the next pending phase, or skips to the final epic PR and cleanup. |
+| [`/epic-status`](../reference/project.md#command-epic-status) | none | Shows the active epic from `.claude/epic.local.md`: branches, a phase checklist with issues and PRs, the epic's worktrees, and GitHub links. |
+| [`/release-prep`](../reference/project.md#command-release-prep) | `<version>`, `--patch`, `--minor`, or `--major` | Detects the current version, runs the tests, checks for uncommitted changes and recent CI runs, stops when this release's security or dependency audit report has a Critical finding, bumps and commits the version, and creates the release tag after you confirm. |
 
 ## Helper scripts
 
-The plugin's executables live in `scripts/` and are called by absolute path, because plugin helpers are not on `PATH`:
+The plugin's executables live in `scripts/` and are called by absolute path, because plugin helpers are not on `PATH`.
+The reference describes each: [`project-preflight`](../reference/project.md#script-project-preflight), [`project-templates-path`](../reference/project.md#script-project-templates-path), [`project-init-templates`](../reference/project.md#script-project-init-templates), [`project-init-labels`](../reference/project.md#script-project-init-labels), [`project-diff-rules`](../reference/project.md#script-project-diff-rules), [`project-bump-version`](../reference/project.md#script-project-bump-version), and [`project-install-agy-agents`](../reference/project.md#script-project-install-agy-agents).
+Two skills carry their own scripts: [`manager_board.py`](../reference/project.md#script-manager-board-py) for the manager-loop board and [`install_user_instructions.py`](../reference/project.md#script-install-user-instructions-py).
 
-- **project-preflight**: read-only startup probe of the repository, shell, terminal, GitHub, and native-agent surfaces; prints `KEY=VALUE` lines, or JSON with `--format json`
-- **project-templates-path**: prints the absolute path of the plugin's `templates/` directory
-- **project-init-templates**: copies the project initialization templates into a target directory
-- **project-init-labels**: installs a default GitHub label set on the current repository, updating existing labels in place
-- **project-diff-rules**: compares an existing `AGENTS.md`, `.rules/`, and configuration (or the user-level file) against the plugin templates and prints `KEY=VALUE` results for `update-rules`
-- **project-bump-version**: bumps plugin, skill, and marketplace versions together across every manifest; it does not touch `CITATION.cff` or `.zenodo.json`, which a release bump updates by hand
-- **project-install-agy-agents**: installs the marketplace's native Antigravity agent templates where `agy` discovers custom agents (user or project scope)
+`project-preflight --format json` is the startup probe every epic and PR workflow runs first.
+It reports the repository root, branch and worktree state, shell and terminal, GitHub CLI command, network, authentication, and token status, and native-agent capability, and it keeps optional capability failures separate from repository detection failures.
+It is read-only and never spawns agents.
 
 ## Try it
 
-Slash commands such as `/init-project`, `/update-rules`, `/epic-dev`, and `/release-prep` exist on Claude Code and Copilot CLI.
-Codex gets the skills only, so ask for the same workflow in plain language;
-on Antigravity each command is a skill named `project-cmd-<name>`, such as `project-cmd-epic-dev`.
-
 ```
-/init-project "Python EEG analysis package"
+/init-project "Python package for electrophysiology analysis"
 /update-rules project
 "Install user instructions for Claude Code, Codex, Copilot, Cursor, and Antigravity"
 /epic-dev "build a community dashboard"
