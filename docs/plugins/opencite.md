@@ -36,7 +36,7 @@ After a search, the agent summarizes the results by citation count, relevance, r
 
 For several papers, the skill saves the search results as JSON and passes them to `batch-fetch --convert`, which writes two parallel folders:
 
-![Opencite output tree: papers/pdf/ (open or paywall per file) and papers/markdown/ (always present) plus img/ for figures](../assets/diagrams/opencite-output-tree.svg)
+![Opencite output tree: papers/pdf/ holds each downloaded PDF and papers/markdown/ one Markdown file per downloaded PDF, with img/ figures from the Mistral converter only; a paper whose PDF was not found gets no file, and opencite reports the sources it tried; --summary writes an optional JSON report of the run](../assets/diagrams/opencite-output-tree.svg)
 
 - `papers/pdf/` holds the downloaded PDFs.
 - `papers/markdown/` holds the converted Markdown, ready for the agent to read.
