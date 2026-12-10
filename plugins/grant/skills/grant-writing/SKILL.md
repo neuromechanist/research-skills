@@ -2,6 +2,8 @@
 name: grant-writing
 description: This skill should be used when the user asks to "write a grant proposal", "draft specific aims", "write a research strategy", "create an NIH proposal", "create an NSF proposal", "write a significance section", "write an innovation section", "write an approach section", "draft a DP2 essay", "write an R01", "write an R21", "write a K99", "write an R03", "write a K08", "write a K23", "write an F31", "write an F32", "write a CAREER proposal", "write an SBIR", "write an STTR", "write an R43, R44, R41, or R42", "write a Phase I or Phase II application", "write a Fast-Track application", "write a commercialization plan", "write SBIR milestones", "write preliminary data", "write rigor and reproducibility", "draft potential problems and alternatives", "write a budget justification", "respond to reviewer comments", "write a resubmission introduction", "strengthen my specific aims", or mentions grant writing, proposal drafting, specific aims, research strategy, small business grants, or any NIH/NSF mechanism.
 version: 0.2.1
+metadata:
+  summary: "Guides drafting of National Institutes of Health (NIH) and National Science Foundation (NSF) proposals with mechanism-specific page limits, section structure, and writing practice, from the specific aims to a resubmission introduction. It starts from the funding announcement and covers research, career, fellowship, and small business mechanisms."
 ---
 
 # Grant Writing Skill
