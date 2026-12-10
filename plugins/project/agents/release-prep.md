@@ -1,6 +1,6 @@
 ---
 name: release-prep
-description: "Use this agent to autonomously prepare a project release by running pre-release checks, validating CI, checking test coverage, and verifying changelog. Triggers on \"prepare release\", \"pre-release check\", \"ready to release\", or when validating release readiness."
+description: "Prepares a project release by running pre-release checks, validating continuous integration (CI), checking test coverage, and verifying the changelog. Triggers on \"prepare release\", \"pre-release check\", \"ready to release\", or when validating release readiness."
 model: opus
 effort: medium
 tools: Bash, Read, Glob, Grep
