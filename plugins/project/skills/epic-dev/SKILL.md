@@ -8,8 +8,8 @@ metadata:
 
 # Epic Development Workflow
 
-Codex entrypoint for the same phased epic workflow exposed to Claude Code as
-`/epic-dev`. Use `workflow-reference` for command snippets, state shape, and
+Skill form of the `/epic-dev` workflow for hosts without plugin commands, such as
+Codex. Use `workflow-reference` for command snippets, state shape, and
 variation details, then follow this procedure as the execution contract.
 
 ## Operating Rules
@@ -61,8 +61,8 @@ variation details, then follow this procedure as the execution contract.
 5. If the project requires sub-issue operations and `gh-sub-issue` is absent,
    install it with `gh extension install agbiotech/gh-sub-issue` after normal
    approval rules for networked commands.
-6. Read existing state from `.claude/epic.local.md` if present. New Codex runs
-   may continue using that file for compatibility with the Claude command.
+6. Read existing state from `.claude/epic.local.md` if present. Runs on any host
+   keep using that file, so the skill and the `/epic-dev` command share one state.
 
 ## Mode Parsing
 
