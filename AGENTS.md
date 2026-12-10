@@ -164,8 +164,10 @@ The full versioning and changelog rules are in `docs/contributing.md`.
 
 - The marketplace version lives in `.claude-plugin/marketplace.json` and `.github/plugin/marketplace.json` (the Codex `.agents/plugins/marketplace.json` carries no top-level version).
 - CI fails a PR that changes a plugin (outside its `tests/`) without raising that plugin's version and the marketplace version (`scripts/check_version_bump.py --base origin/main`).
-  `plugins/project/scripts/project-bump-version` keeps the Claude, Codex, Copilot, and marketplace declarations in step.
-- A plugin version also appears in this file (`**name** (vX.Y.Z)`) and in the README plugin table; `scripts/update_model_ids.py` rewrites both and fails when it cannot find them, so keep that form.
+  `plugins/project/scripts/project-bump-version` keeps the Claude, Codex, Copilot, and marketplace declarations in step and regenerates `docs/reference/`.
+- A plugin version also appears in this file (`**name** (vX.Y.Z)`) and in the README plugin table (`| **name** | X.Y.Z |`).
+  `project-bump-version` edits neither, so a manual bump updates both by hand in the same commit; `scripts/update_model_ids.py` rewrites both on its automated bumps.
+  `./scripts/validate` fails when either differs from the plugin's `.claude-plugin/plugin.json` version (`tests/test_marketplace_integrity.py`), so keep that form.
 - The repository is archived to Zenodo on every GitHub release, minting a versioned DOI under a stable concept DOI. When you bump the marketplace version for a release, also bump `version` (and `date-released`) in `CITATION.cff` and keep `.zenodo.json` in sync. Merging that bump to `main` makes `.github/workflows/release.yml` tag `vX.Y.Z` and create the GitHub release automatically; do not tag by hand.
 - The PR that merges an epic or `dev` into `main` with a marketplace bump adds a `CHANGELOG.md` entry.
 - The concept DOI, added to `CITATION.cff` (`doi:`) and the README badge after the first Zenodo deposit, is stable across versions and does not change.
