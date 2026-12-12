@@ -104,7 +104,7 @@ research-skills/
 ## Plugins
 Each plugin's canonical description is its docs page; keep these entries to one or two sentences.
 
-- **project** (v0.16.1): Project lifecycle toolkit: startup preflight, initialization, rule and user-instruction updates, epic/sprint workflow, PR review, onboarding, planning, engineering, manager, and debugging loops, agent fan-out, CI/CD scaffolding, Docker packaging, security audit, and document processing.
+- **project** (v0.16.2): Project lifecycle toolkit: startup preflight, initialization, rule and user-instruction updates, epic/sprint workflow, PR review, onboarding, planning, engineering, manager, and debugging loops, agent fan-out, CI/CD scaffolding, Docker packaging, security audit, and document processing.
   Commands: `/init-project`, `/update-rules`, `/epic-dev`, `/epic-status`, `/release-prep`. See `docs/plugins/project.md`.
 - **grant** (v0.6.1): NIH/NSF grant proposal writing, merit and non-scoring readability review, and figure quality assurance.
   See `docs/plugins/grant.md`.

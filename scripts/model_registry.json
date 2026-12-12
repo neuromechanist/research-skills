@@ -27,7 +27,7 @@
       "families": {
         "astra": {
           "pattern": "^gpt-(\\d+(?:\\.\\d+)?)-astra$",
-          "current": "gpt-6.2-astra"
+          "current": "gpt-6.3-astra"
         },
         "sol": {
           "pattern": "^gpt-(\\d+(?:\\.\\d+)?)-sol$",
@@ -78,6 +78,7 @@
   "retired": [
     "gpt-5[.]6-(?:astra|sol|terra|luna)",
     "gpt\\-6\\-astra",
-    "gpt\\-6\\.1\\-sol"
+    "gpt\\-6\\.1\\-sol",
+    "gpt\\-6\\.2\\-astra"
   ]
 }

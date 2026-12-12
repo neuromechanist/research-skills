@@ -87,7 +87,7 @@ Route roles explicitly when the current account exposes the aliases:
 - PR review and validation: `gpt-6.2-sol` at `medium`;
 - brute-force, simple, fully specified edits: `gpt-6-luna` at `max`;
 - frontier tier, opt-in only (the user asks for it, or a long-horizon job or
-  planning the user names): `gpt-6.2-astra` at `high` or `xhigh`.
+  planning the user names): `gpt-6.3-astra` at `high` or `xhigh`.
 
 Use the built-in `explorer` for bounded read-heavy mapping and `worker` for
 execution when custom role files are unnecessary. Use `/agent` in the CLI, or
