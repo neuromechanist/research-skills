@@ -11,7 +11,7 @@ The board template ships both as defaults, and the owner's approval of the plan 
 The default ladder: simple cards on Haiku max, Luna max, or Hydrogen medium; straightforward implementation on Opus medium, Terra high, or Hydrogen high (computer use only on Claude, since the codex and antigravity slots never take it); hard cards on Opus high, Sol high, or Neon high; reviews on Opus medium, Sol medium, or Neon medium; the manager on Opus medium, Sol medium, or Neon medium, below the lead; the lead and planning on Opus xhigh, Sol xhigh, or Neon xhigh; Fable, Astra, or Carbon only as an opt-in long-horizon advisor.
 Claude Sonnet is retired and appears in no tier.
 The lead tier (Opus at `xhigh`; Codex Sol, `gpt-6.2-sol`; Antigravity Neon, `gemini-4-neon`) is the default for every lead role, including project initiation and planning.
-The frontier tier (Fable; Codex Astra, `gpt-6.2-astra`; Antigravity Carbon, `gemini-4-carbon`) is used only when the owner explicitly asks, for long-horizon jobs or planning the owner names, or when the approved plan's routing lists a frontier trigger.
+The frontier tier (Fable; Codex Astra, `gpt-6.3-astra`; Antigravity Carbon, `gemini-4-carbon`) is used only when the owner explicitly asks, for long-horizon jobs or planning the owner names, or when the approved plan's routing lists a frontier trigger.
 
 Models get renamed, new products ship, and quotas move, so:
 
@@ -57,7 +57,7 @@ Whatever the host, record every question on the board first; the host's question
   It takes one to three short questions with two or three choices each.
   It is offered only when the tool is listed for the session: in Plan collaboration mode, or with the `default_mode_request_user_input` feature, which is "under development" and off by default in Codex 0.167.0.
   Otherwise Codex asks in plain text in the session; the board record stays.
-- Model ids (read from `~/.codex/models_cache.json`; re-check on the installed version): `gpt-6.2-astra` (frontier, Fable level), `gpt-6.2-sol` (lead, Opus level), `gpt-6.2-sol` at high (hard) and medium (reviewer and manager), `gpt-6.1-terra` (implement), `gpt-6-luna` (simple).
+- Model ids (read from `~/.codex/models_cache.json`; re-check on the installed version): `gpt-6.3-astra` (frontier, Fable level), `gpt-6.2-sol` (lead, Opus level), `gpt-6.2-sol` at high (hard) and medium (reviewer and manager), `gpt-6.1-terra` (implement), `gpt-6-luna` (simple).
 - Headless ticks: nothing wakes the manager early, so workers are detached and write report files; a refused tick ends the run, and the scheduler's next run retries.
 
 ### Antigravity mechanics

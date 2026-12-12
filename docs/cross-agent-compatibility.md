@@ -127,7 +127,7 @@ What the conversion keeps and drops:
 
 Every lead role defaults to the lead tier: Claude Opus at `xhigh`, Codex Sol (`gpt-6.2-sol`), and Antigravity Neon (`gemini-4-neon`) at `xhigh`.
 That covers project initiation, architecture, planning, observation, supervision, and synthesis.
-The frontier tier, Claude Fable and Codex Astra (`gpt-6.2-astra`) at `high` or `xhigh`, and Antigravity Carbon (`gemini-4-carbon`) at `high`, is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
+The frontier tier, Claude Fable and Codex Astra (`gpt-6.3-astra`) at `high` or `xhigh`, and Antigravity Carbon (`gemini-4-carbon`) at `high`, is opt-in: use it only when the user explicitly asks for it, or for long-horizon jobs or planning the user names.
 The session driver and the phase planner are also the lead tier, at `xhigh`.
 The loop manager is mechanical and is not the lead: it runs on the manager tier, Opus, Sol, or Neon at `medium`.
 Hard implementation goes to Opus, Sol, or Neon at `high`.
