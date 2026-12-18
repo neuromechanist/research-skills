@@ -104,7 +104,7 @@ The table is the routing table from the `project:agent-fanout` skill; Copilot CL
 
 | Tier | Claude Code | OpenAI Codex | Antigravity | Copilot CLI and other systems | Use for |
 | --- | --- | --- | --- | --- | --- |
-| frontier (opt-in only) | Fable `high` or `xhigh` | Astra (`gpt-6.2-astra`) `high` or `xhigh` | Carbon (`gemini-4-carbon`) `high` | a frontier model only if the user names one | long-horizon advice the user asks for or names |
+| frontier (opt-in only) | Fable `high` or `xhigh` | Astra (`gpt-6.3-astra`) `high` or `xhigh` | Carbon (`gemini-4-carbon`) `high` | a frontier model only if the user names one | long-horizon advice the user asks for or names |
 | lead | Opus `xhigh` | Sol (`gpt-6.2-sol`) `xhigh` | Neon (`gemini-4-neon`) `xhigh` | strongest available model | session driver, requirements, architecture, phase planning, supervision, synthesis |
 | manager | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | the mechanical loop manager of `project:manager-loop`: dispatch, verify, review, merge |
 | hard | Opus `high` | Sol (`gpt-6.2-sol`) `high` | Neon (`gemini-4-neon`) `high` | strong reasoning model | hard implementation: high-risk invariants, repeated non-mechanical failures |

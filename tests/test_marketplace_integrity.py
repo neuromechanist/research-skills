@@ -259,7 +259,7 @@ TIER_LADDER = {
     "reviewer": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
     "manager": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
     "lead": ("Opus xhigh", "gpt-6.2-sol xhigh", "gemini-4-neon xhigh"),
-    "frontier": ("Fable xhigh", "gpt-6.2-astra xhigh", "gemini-4-carbon high"),
+    "frontier": ("Fable xhigh", "gpt-6.3-astra xhigh", "gemini-4-carbon high"),
 }
 
 
@@ -284,7 +284,7 @@ def test_routing_tables_follow_the_tier_ladder():
         assert parity[tier][1:4] == [claude, codex, antigravity], f"board Parity {tier}: {parity[tier][1:4]}"
         if tier == "frontier":
             # agent-fanout offers Fable and Astra at `high` or `xhigh`; the board pins one effort.
-            assert "Fable" in routing[tier][1] and "gpt-6.2-astra" in routing[tier][2]
+            assert "Fable" in routing[tier][1] and "gpt-6.3-astra" in routing[tier][2]
         else:
             assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
             model, effort = codex.split()
