@@ -8,7 +8,7 @@ Each plugin page lists the platforms each item runs on and links to its source.
 
 | Plugin | Version | Skills | Agents | Commands | Scripts |
 | --- | --- | --- | --- | --- | --- |
-| [project](project.md) | 0.16.1 | 17 | 6 | 5 | 9 |
+| [project](project.md) | 0.16.2 | 17 | 6 | 5 | 9 |
 | [grant](grant.md) | 0.6.1 | 3 | 2 | 0 | 1 |
 | [manuscript](manuscript.md) | 0.12.1 | 5 | 3 | 0 | 2 |
 | [opencite](opencite.md) | 0.3.3 | 1 | 0 | 0 | 0 |
