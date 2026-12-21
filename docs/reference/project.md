@@ -2,7 +2,7 @@
 
 # project reference
 
-Version 0.16.2.
+Version 0.17.0.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [project plugin guide](../plugins/project.md).
 
@@ -118,6 +118,13 @@ Read, check, update, render, and serve a manager-loop board.
 
 - **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
 - **Source:** [`plugins/project/skills/manager-loop/scripts/manager_board.py`](https://github.com/neuromechanist/research-skills/blob/main/plugins/project/skills/manager-loop/scripts/manager_board.py).
+
+### model-router {#skill-model-router}
+
+Holds the canonical model-tier parity table across Claude Code, OpenAI Codex, Antigravity, and Copilot CLI, plus seat-based routing rules and same-host versus cross-platform dispatch recipes used by all other skills and plugins.
+
+- **Platforms:** Claude Code, Codex, Copilot CLI, and Antigravity.
+- **Source:** [`plugins/project/skills/model-router/SKILL.md`](https://github.com/neuromechanist/research-skills/blob/main/plugins/project/skills/model-router/SKILL.md).
 
 ### pr-review-toolkit {#skill-pr-review-toolkit}
 

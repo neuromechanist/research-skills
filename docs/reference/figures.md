@@ -2,7 +2,7 @@
 
 # figures reference
 
-Version 0.14.1.
+Version 0.14.2.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [figures plugin guide](../plugins/figures.md).
 

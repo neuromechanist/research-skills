@@ -100,7 +100,7 @@ The [Reference](reference/index.md) lists every skill, agent, command, and helpe
 
 Agents that delegate work (to pull request (PR) reviewers, implementers, or a loop manager) pick a model for each job by tier.
 A tier names a model family and an effort level, which sets how long the model reasons before it answers: `medium`, `high`, `xhigh` (extra high), or `max`.
-The table is the routing table from the `project:agent-fanout` skill; Copilot CLI and other systems keep the same tiers with whatever models they expose.
+The table is the canonical routing table from the `project:model-router` skill (mirrored in `project:agent-fanout` and `project:manager-loop`); Copilot CLI and other systems keep the same tiers with whatever models they expose.
 
 | Tier | Claude Code | OpenAI Codex | Antigravity | Copilot CLI and other systems | Use for |
 | --- | --- | --- | --- | --- | --- |
@@ -108,13 +108,13 @@ The table is the routing table from the `project:agent-fanout` skill; Copilot CL
 | lead | Opus `xhigh` | Sol (`gpt-6.2-sol`) `xhigh` | Neon (`gemini-4-neon`) `xhigh` | strongest available model | session driver, requirements, architecture, phase planning, supervision, synthesis |
 | manager | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | the mechanical loop manager of `project:manager-loop`: dispatch, verify, review, merge |
 | hard | Opus `high` | Sol (`gpt-6.2-sol`) `high` | Neon (`gemini-4-neon`) `high` | strong reasoning model | hard implementation: high-risk invariants, repeated non-mechanical failures |
-| implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | Hydrogen (`gemini-4-hydrogen`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
+| implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | Helium (`gemini-helium`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
 | reviewer | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | PR review lenses, QA, and validation agents |
-| simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | Hydrogen (`gemini-4-hydrogen`) `medium` | fastest model that passes the gates | brute-force, simple, fully specified changes |
+| simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | Helium (`gemini-helium`) `medium` | fastest model that passes the gates | brute-force, simple, fully specified changes |
 
 In short: the session you talk to is the lead; it plans and checks, and it hands bounded work down the ladder with the model and effort named explicitly.
 The frontier tier is never a default; use it only when you ask for it.
-Antigravity takes the base model id plus a separate effort (`--model gemini-4-neon --effort high`).
+Antigravity headless runs take the base model id plus a separate effort (`--model gemini-helium --effort high`, `--model gemini-4-neon --effort high`), while interactive `agy` 1.6.1+ subagents (`invoke_subagent`) take the exact display name (`Gemini Helium (High)`, `Gemini Neon (Medium)`).
 
 ## Cross-agent design
 

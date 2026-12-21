@@ -171,18 +171,22 @@ def test_same_name_command_and_skill_do_not_double_list_in_claude_code():
 
 
 def test_project_model_routing_contract_is_cross_agent():
+    router = (PLUGINS_DIR / "project" / "skills" / "model-router" / "SKILL.md").read_text()
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
-    for model in ("Fable", "Opus", "Astra", "Sol", "Terra", "Luna"):
-        assert model in fanout, f"agent-fanout routing is missing {model}"
+    for doc_name, text in (("model-router", router), ("agent-fanout", fanout)):
+        for model in ("Fable", "Opus", "Astra", "Sol", "Terra", "Luna", "Neon", "Carbon", "Helium"):
+            assert model in text, f"{doc_name} routing is missing {model}"
 
     consumers = [
+        PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md",
+        PLUGINS_DIR / "project" / "skills" / "manager-loop" / "SKILL.md",
         PLUGINS_DIR / "project" / "skills" / "implementation-planning" / "SKILL.md",
         PLUGINS_DIR / "project" / "skills" / "epic-dev" / "SKILL.md",
         PLUGINS_DIR / "project" / "skills" / "workflow-reference" / "SKILL.md",
     ]
     for path in consumers:
-        assert "agent-fanout" in path.read_text(), (
-            f"{path.relative_to(ROOT)} does not reference central routing policy"
+        assert "model-router" in path.read_text(), (
+            f"{path.relative_to(ROOT)} does not reference central model-router policy"
         )
 
 
@@ -253,8 +257,8 @@ def test_claude_routing_has_no_sonnet_tier():
 # The owner's tier ladder: tier -> (Claude, Codex, Antigravity), each a model and effort.
 # Antigravity names the base id plus a separate effort, never an effort-suffixed id.
 TIER_LADDER = {
-    "simple": ("Haiku max", "gpt-6-luna max", "gemini-4-hydrogen medium"),
-    "implement": ("Opus medium", "gpt-6.1-terra high", "gemini-4-hydrogen high"),
+    "simple": ("Haiku max", "gpt-6-luna max", "gemini-helium medium"),
+    "implement": ("Opus medium", "gpt-6.1-terra high", "gemini-helium high"),
     "hard": ("Opus high", "gpt-6.2-sol high", "gemini-4-neon high"),
     "reviewer": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
     "manager": ("Opus medium", "gpt-6.2-sol medium", "gemini-4-neon medium"),
@@ -277,26 +281,30 @@ def _table_rows(text: str, header: str) -> dict[str, list[str]]:
 def test_routing_tables_follow_the_tier_ladder():
     board = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "board-template.md").read_text()
     parity = _table_rows(board, "| Tier | Claude | Codex | Antigravity | Copilot | Notes |")
+    router_text = (PLUGINS_DIR / "project" / "skills" / "model-router" / "SKILL.md").read_text()
+    router = _table_rows(router_text, "| Tier | Claude Code | OpenAI Codex |")
+    router["frontier"] = router["frontier (opt-in only)"]
     fanout = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "SKILL.md").read_text()
     routing = _table_rows(fanout, "| Tier | Claude Code | OpenAI Codex |")
     routing["frontier"] = routing["frontier (opt-in only)"]
     for tier, (claude, codex, antigravity) in TIER_LADDER.items():
         assert parity[tier][1:4] == [claude, codex, antigravity], f"board Parity {tier}: {parity[tier][1:4]}"
-        if tier == "frontier":
-            # agent-fanout offers Fable and Astra at `high` or `xhigh`; the board pins one effort.
-            assert "Fable" in routing[tier][1] and "gpt-6.3-astra" in routing[tier][2]
-        else:
-            assert routing[tier][1].replace("`", "") == claude, f"agent-fanout {tier}: {routing[tier][1]}"
-            model, effort = codex.split()
-            assert model in routing[tier][2] and f"`{effort}`" in routing[tier][2], (
-                f"agent-fanout {tier}: {routing[tier][2]}"
+        for table_name, table in (("model-router", router), ("agent-fanout", routing)):
+            if tier == "frontier":
+                # model-router and agent-fanout offer Fable and Astra at `high` or `xhigh`; the board pins one effort.
+                assert "Fable" in table[tier][1] and "gpt-6.3-astra" in table[tier][2]
+            else:
+                assert table[tier][1].replace("`", "") == claude, f"{table_name} {tier}: {table[tier][1]}"
+                model, effort = codex.split()
+                assert model in table[tier][2] and f"`{effort}`" in table[tier][2], (
+                    f"{table_name} {tier}: {table[tier][2]}"
+                )
+            model, effort = antigravity.split()
+            assert model in table[tier][3] and f"`{effort}`" in table[tier][3], (
+                f"{table_name} {tier} Antigravity: {table[tier][3]}"
             )
-        model, effort = antigravity.split()
-        assert model in routing[tier][3] and f"`{effort}`" in routing[tier][3], (
-            f"agent-fanout {tier} Antigravity: {routing[tier][3]}"
-        )
     assert "manager" not in parity["lead"][-1], "the manager runs on the manager tier, not the lead"
-    assert "frontier (opt-in only)" in routing and "frontier" in parity
+    assert "frontier (opt-in only)" in router and "frontier (opt-in only)" in routing and "frontier" in parity
 
     card = (PLUGINS_DIR / "project" / "skills" / "manager-loop" / "assets" / "card-template.md").read_text()
     card_tier = re.search(r"^Tier: (\S+)", card, re.MULTILINE)
@@ -304,7 +312,9 @@ def test_routing_tables_follow_the_tier_ladder():
 
 
 def test_antigravity_ids_are_never_effort_suffixed():
-    suffixed = re.compile(r"gemini-\d+(?:\.\d+)?-(?:neon|carbon|hydrogen)-(?:low|medium|high|xhigh|max)\b")
+    suffixed = re.compile(
+        r"gemini-(?:\d+(?:\.\d+)?-)?(?:neon|carbon|hydrogen|helium)-(?:low|medium|high|xhigh|max)\b"
+    )
     tracked = subprocess.run(
         ["git", "-C", str(ROOT), "ls-files", "-z", "--", "AGENTS.md", "README.md", "docs", "plugins"],
         capture_output=True,
@@ -450,8 +460,10 @@ def test_antigravity_dispatch_pins_tier_mode_and_read_only_rules(skill):
 
 
 def test_antigravity_shared_reference_and_worker_recipe():
-    reference = (PLUGINS_DIR / "project" / "skills" / "agent-fanout" / "references" / "antigravity-dispatch.md").read_text()
-    assert "| reviewer and QA | `--model gemini-4-neon --effort medium` |" in reference
+    reference = (PLUGINS_DIR / "project" / "skills" / "model-router" / "references" / "antigravity-dispatch.md").read_text()
+    assert "| reviewer and QA | `--model gemini-4-neon --effort medium` | `Gemini Neon (Medium)` |" in reference
+    assert "| implement | `--model gemini-helium --effort high` | `Gemini Helium (High)` |" in reference
+    assert "invoke_subagent" in reference and "schedule(" in reference
     assert "The first denied command or file read ends the whole run" in reference
     assert "jq -e '(.denied_actions // []) | length == 0'" in reference
     assert "does not sandbox shell commands" in reference
@@ -1066,7 +1078,7 @@ def test_antigravity_read_only_set_matches_templates():
 
 def test_agy_agent_installer_is_executable_and_documented():
     assert AGY_INSTALLER.stat().st_mode & stat.S_IXUSR, "project-install-agy-agents is not executable"
-    dispatch = (PLUGINS_DIR / "project/skills/agent-fanout/references/antigravity-dispatch.md").read_text()
+    dispatch = (PLUGINS_DIR / "project/skills/model-router/references/antigravity-dispatch.md").read_text()
     assert "## Native agents" in dispatch and "project-install-agy-agents" in dispatch
     rules = (ROOT / ".rules/cross-agent-compatibility.md").read_text()
     assert "antigravity/agents/" in rules and "project-install-agy-agents" in rules
@@ -1087,7 +1099,12 @@ def test_antigravity_bullets_offer_native_agents_without_replacing_headless_runs
             continue
         rel = skill.relative_to(ROOT)
         assert "project-install-agy-agents" in bullet, f"{rel}: Antigravity bullet omits the native-agent installer"
-        assert "(`pro`)" in bullet and "headless recipe" in bullet, f"{rel}: bullet must keep exact-tier work headless"
+        assert "invoke_subagent" in bullet and "headless recipe" in bullet, (
+            f"{rel}: bullet must document native invoke_subagent pinning and keep enforced read-only runs headless"
+        )
+        assert "exact-tier and enforced read-only" not in bullet, (
+            f"{rel}: bullet contradicts native invoke_subagent exact-tier pinning"
+        )
         checked += 1
     assert checked >= 8, f"expected at least 8 Antigravity dispatch bullets, checked {checked}"
 

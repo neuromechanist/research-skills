@@ -49,9 +49,9 @@ actually say" (judgment docs such as ADRs and strategy docs; read those
 yourself). When the area is larger than one context can hold:
 
 Use the simple or implement tier for bounded scouts (Claude Haiku at `max` or
-Opus at `medium`, Codex Luna at `max` or Terra at `high`, Antigravity Hydrogen at `medium` or `high`), but keep diagnosis, keystone verification, and synthesis on
+Opus at `medium`, Codex Luna at `max` or Terra at `high`, Antigravity Helium at `medium` or `high`), but keep diagnosis, keystone verification, and synthesis on
 the lead tier (Codex Sol, Claude Opus, or Antigravity Neon at `xhigh`). Close/remove each one-off scout
-after its report is incorporated. See `agent-fanout` for escalation rules.
+after its report is incorporated. See `project:model-router` and `agent-fanout` for routing and escalation rules.
 
 - Partition by architectural domain (backend / CLI / web / data / infra) with
   disjoint file ownership, one read-only explorer per domain, all spawned in

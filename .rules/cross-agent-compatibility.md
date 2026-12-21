@@ -48,8 +48,10 @@ apply.
   Native Antigravity agent templates belong in `antigravity/agents/<name>.md`,
   never under `agents/`, which Claude Code scans recursively.
   Every Claude agent in `agents/*.md` has a matching template, with
-  `subagent: true`, `mainAgent: false`, a `model` tier (`inherit`,
-  `flash_lite`, `flash`, or `pro`; tiers cannot pin a family or an effort),
+  `subagent: true`, `mainAgent: false`, a frontmatter `model` tier (`inherit`,
+  `flash_lite`, `flash`, or `pro`; frontmatter tiers cannot pin a family or
+  effort, while `invoke_subagent` on `agy` 1.6.1+ pins an exact family and
+  effort at call time via `Model`),
   and a `tools` list of custom-agent capability names (`read_file`,
   `edit_file`, `write_file`, `run_command`, `send_message`).
   Reviewers, QA agents, and auditors get `read_file`, `run_command`, and
@@ -60,8 +62,8 @@ apply.
   plus an allow-list).
   The project plugin's `scripts/project-install-agy-agents` copies the
   templates into `~/.gemini/config/agents/` or `.agents/agents/` with an
-  ownership marker; exact family and effort work keeps the headless `agy -p`
-  recipe in `agent-fanout/references/antigravity-dispatch.md`.
+  ownership marker; both the native `invoke_subagent` and headless `agy -p`
+  recipes live in `model-router/references/antigravity-dispatch.md`.
 
 ### Cross-skill invocation
 
@@ -105,10 +107,12 @@ apply.
   provide an inline fallback that follows the same reference procedure.
 - Antigravity: every Claude review or QA agent has a native template in the
   plugin's `antigravity/agents/`, installed by
-  `scripts/project-install-agy-agents`. Those agents cannot pin a family or
-  effort, so a review that must run at an exact tier uses the headless
+  `scripts/project-install-agy-agents`. On `agy` 1.6.1+, in-session
+  `invoke_subagent` can pin an exact family and effort via `Model` (overriding
+  the template's default `pro` tier), while enforced read-only reviews,
+  `--json-schema` runs, and cross-platform dispatches keep the headless
   `agy -p --model <base id> --effort <level> --mode plan` recipe with an
-  allow-list in `agent-fanout/references/antigravity-dispatch.md`, and its
+  allow-list in `model-router/references/antigravity-dispatch.md`, and its
   result is checked for `denied_actions`. A `PreToolUse` hook denial is fed
   back to the model, is absent from `denied_actions`, and does not end the
   run, so recipes also check the `step_update` error events (not the whole

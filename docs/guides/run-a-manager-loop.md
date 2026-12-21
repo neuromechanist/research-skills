@@ -96,7 +96,7 @@ From another machine, use a Secure Shell (SSH) tunnel (`ssh -L 8765:127.0.0.1:87
 
 - **Claude Code** ticks with `/loop`, asks with its question tool (up to four questions per call), and runs workers in the background so a finished worker wakes the manager.
 - **Codex** ticks an open interactive session from a scheduler, or runs `codex exec` once per tick headless; a headless manager asks only through the board and a notification.
-- **Antigravity** ticks an interactive `agy` session, or runs `agy -p` per tick with `--mode accept-edits` and an allow-list; the first denied command ends the run.
+- **Antigravity** (`agy` 1.6.1+) paces an interactive session with `schedule` (`TimerCondition="any"` wakes early on returning subagents) and dispatches same-host workers natively via `invoke_subagent` with exact `Model` display names, or runs `agy -p` per tick with `--mode accept-edits` and an allow-list; the first denied headless command ends the run.
 - **GitHub Copilot command-line interface (CLI)** ticks interactively or from a scheduler; the skill marks these flags as not yet verified on a live install, so check them with `copilot --help`.
 
 The per-host details are in the skill's `references/platforms.md` and in [Manager loops across hosts](../cross-agent-compatibility.md#manager-loops-across-hosts).
@@ -105,4 +105,4 @@ The per-host details are in the skill's `references/platforms.md` and in [Manage
 
 - [Project plugin page: manager loops](../plugins/project.md#manager-loops).
 - [Fundamentals: the manager loop](../fundamentals.md#the-manager-loop) and [model tiers](../fundamentals.md#model-tiers-and-effort-levels).
-- Reference: [`manager-loop` skill](../reference/project.md#skill-manager-loop) and [`agent-fanout` skill](../reference/project.md#skill-agent-fanout).
+- Reference: [`manager-loop` skill](../reference/project.md#skill-manager-loop), [`model-router` skill](../reference/project.md#skill-model-router), and [`agent-fanout` skill](../reference/project.md#skill-agent-fanout).

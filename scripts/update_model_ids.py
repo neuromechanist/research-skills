@@ -293,10 +293,18 @@ def ids_from_listing(listing: dict | list | str) -> list[str]:
 
 
 def version_of(model_id: str, pattern: str) -> tuple[int, ...] | None:
-    match = re.match(pattern, model_id)
+    compiled = re.compile(pattern)
+    if compiled.groups < 1:
+        raise UpdateError(
+            f"family pattern {pattern!r} must define a capturing group for the version"
+        )
+    match = compiled.match(model_id)
     if not match:
         return None
-    return tuple(int(part) for part in re.split(r"[.-]", match.group(1)))
+    raw = match.group(1)
+    if raw is None:
+        return (0,)
+    return tuple(int(part) for part in re.split(r"[.-]", raw))
 
 
 def newest(ids: list[str], pattern: str) -> str | None:
