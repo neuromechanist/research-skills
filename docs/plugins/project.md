@@ -60,7 +60,8 @@ Engineering workflows:
 - [**debugging**](../reference/project.md#skill-debugging): reproduce, isolate, prove, fix, and verify, with gates against shortcut fixes.
 - [**epic-dev**](../reference/project.md#skill-epic-dev) and [**workflow-reference**](../reference/project.md#skill-workflow-reference): the epic workflow above and its branch, state-file, and worktree conventions.
 - [**manager-loop**](../reference/project.md#skill-manager-loop): hands-off execution of an approved plan, described above.
-- [**agent-fanout**](../reference/project.md#skill-agent-fanout): in-session delegation to subagents, with the model-tier routing table (see [Fundamentals](../fundamentals.md#model-tiers-and-effort-levels)) and a hard cap of 40 agents per run.
+- [**model-router**](../reference/project.md#skill-model-router): canonical cross-platform model-tier parity table, seat-based routing rules, and same-host versus cross-platform dispatch recipes used by all other skills and plugins (see [Fundamentals](../fundamentals.md#model-tiers-and-effort-levels)).
+- [**agent-fanout**](../reference/project.md#skill-agent-fanout): in-session delegation to subagents, briefing rules, supervision, synthesis, and a hard cap of 40 agents per run; defers to `model-router` for parity and dispatch.
 
 Review, CI/CD, and operations:
 
@@ -78,7 +79,7 @@ Review, CI/CD, and operations:
 - [**phase-planner**](../reference/project.md#agent-phase-planner) and [**implementation-worker**](../reference/project.md#agent-implementation-worker): Codex and Copilot templates for the planning and implementation tiers.
 
 Claude Code loads the bundled agents; Codex uses the Tom's Obvious, Minimal Language (TOML) templates in `agents/templates/` after you copy them to `~/.codex/agents/` or `.codex/agents/`; Copilot CLI loads the matching `.agent.md` profiles through its plugin manifest.
-On Antigravity, reviewers and workers run as headless `agy -p` processes, and the native templates in `antigravity/agents/` install with `project-install-agy-agents`.
+On Antigravity (`agy` 1.6.1+), interactive sessions can dispatch same-host workers natively with `invoke_subagent` using exact `Model` display names (`Gemini Helium (High)`, `Gemini Neon (Medium)`), while cross-platform workers and enforced read-only reviews run as headless `agy -p` processes; the native templates in `antigravity/agents/` install with `project-install-agy-agents`.
 The reference lists the model each file pins on each platform.
 
 Four skills (`epic-dev`, `install-user-instructions`, `manager-loop`, and `pr-review-toolkit`) also carry an `agents/openai.yaml` file: Codex interface metadata with a display name, a short description, and a default prompt; it defines no agent and sets no model.

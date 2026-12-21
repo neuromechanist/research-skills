@@ -55,9 +55,9 @@
           "pattern": "^gemini-(\\d+(?:\\.\\d+)?)-carbon$",
           "current": "gemini-4-carbon"
         },
-        "hydrogen": {
-          "pattern": "^gemini-(\\d+(?:\\.\\d+)?)-hydrogen$",
-          "current": "gemini-4-hydrogen"
+        "helium": {
+          "pattern": "^gemini-(?:(\\d+(?:\\.\\d+)?)-)?helium$",
+          "current": "gemini-helium"
         }
       }
     }
@@ -79,6 +79,7 @@
     "gpt-5[.]6-(?:astra|sol|terra|luna)",
     "gpt\\-6\\-astra",
     "gpt\\-6\\.1\\-sol",
-    "gpt\\-6\\.2\\-astra"
+    "gpt\\-6\\.2\\-astra",
+    "gemini\\-4\\-hydrogen"
   ]
 }

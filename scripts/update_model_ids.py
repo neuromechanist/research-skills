@@ -296,7 +296,10 @@ def version_of(model_id: str, pattern: str) -> tuple[int, ...] | None:
     match = re.match(pattern, model_id)
     if not match:
         return None
-    return tuple(int(part) for part in re.split(r"[.-]", match.group(1)))
+    raw = match.group(1) if match.lastindex else None
+    if raw is None:
+        return (0,)
+    return tuple(int(part) for part in re.split(r"[.-]", raw))
 
 
 def newest(ids: list[str], pattern: str) -> str | None:

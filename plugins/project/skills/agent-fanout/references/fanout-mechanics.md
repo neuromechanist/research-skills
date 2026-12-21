@@ -104,31 +104,33 @@ directory before use.
 
 ## Antigravity
 
-On Antigravity (`agy`), the same tiers map to Gemini families,
-always as the base id plus a separate effort (`--model gemini-4-neon --effort xhigh`):
+On Antigravity (`agy`), tiers map to Gemini families per `project:model-router`:
 `gemini-4-neon` at `xhigh` for the lead, `medium` for the loop manager and review, and `high` for hard implementation;
-`gemini-4-hydrogen` at `high` for straightforward implementation and `medium` for brute-force edits;
+`gemini-helium` at `high` for straightforward implementation and `medium` for brute-force edits;
 `gemini-4-carbon` at `high` for the opt-in frontier tier.
 
-Plugin installation in `agy` exposes skills only, and its native subagents
-(`invoke_subagent`, custom agents, `/swarm`, `/run-workflow`) take only the
-`inherit`, `flash_lite`, `flash`, and `pro` tiers, which cannot pin a family.
-So:
+Starting with `agy` 1.6.1, two exact-tier dispatch paths exist:
 
-- **Driver mode in an `agy` session**: the driver (Neon `xhigh`) delegates
-  each tier-exact role as a headless `agy -p` process from its shell,
-  read-only reviewers with `--mode plan` and editors or implementers with
-  `--mode accept-edits`, each with an allow-list naming only the commands its
-  brief needs. Run independent processes in parallel in the background, one
-  evidence directory each, and read every report from its result file.
-- **Cross-platform dispatch**: a Claude Code or Codex lead sends a card to an
-  Antigravity worker with the same headless run, in the card's worktree;
-  `project:manager-loop`'s `platforms.md` reference has the full worker
-  recipe (evidence files, model check, conversation id, fix rounds).
+- **Native in-session subagents (`invoke_subagent`)**: an interactive `agy`
+  driver (Neon `xhigh`) delegates same-host workers and scouts natively with
+  exact `Model` display names (`Gemini Helium (High)`, `Gemini Helium (Medium)`,
+  `Gemini Neon (High)`, `Gemini Neon (Medium)`, `Gemini Carbon (High)`),
+  using `TypeName="self"` for writers, `TypeName="research"` for read-only
+  scouts, or an installed native agent with `Model` overridden. Verify the
+  model from the subagent's `transcript.jsonl`, follow up with `send_message`,
+  and close finished agents with `manage_subagents(Action="kill")`.
+- **Headless `agy -p`**: used for cross-platform dispatch (from Claude Code or
+  Codex to an Antigravity slot), headless ticks, enforced read-only reviews
+  (`--mode plan` plus an allow-list), or `--json-schema` structured reports.
+  Always pass the base id plus a separate effort
+  (`--model gemini-helium --effort high`, never an effort-suffixed id).
 
-`antigravity-dispatch.md` (next to this file) holds the flags, modes,
-allow-list rules, model check, report schema, follow-up rounds, and the macOS
-`git` caveat.
+`project:model-router`'s `references/antigravity-dispatch.md` holds both full
+recipes (native parameters, transcript verification, `schedule` self-pacing,
+headless flags, modes, allow-list rules, hook checks, follow-up rounds, and the
+macOS `git` caveat).
+See `project:model-router`'s `references/platform-dispatch.md` for full Claude
+Code, Codex (`codex exec`), and Copilot CLI dispatch recipes.
 
 ## GitHub Copilot CLI
 

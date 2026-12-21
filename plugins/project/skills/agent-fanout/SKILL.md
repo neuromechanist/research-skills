@@ -55,6 +55,11 @@ under review. Compute the count first.
 
 ## Roles and model routing
 
+Model-tier parity, seat-based platform selection, and platform dispatch recipes
+live in `project:model-router`.
+This skill keeps the orchestration rules (when to fan out, budgets, briefing,
+supervision, and synthesis) and applies the canonical tiers below.
+
 Keep the lead/orchestrator, including the session driver and the phase
 planner, on the lead tier (Claude Opus `xhigh`, Codex Sol `xhigh`,
 Antigravity Neon `xhigh`).
@@ -78,20 +83,23 @@ the result. If any control is missing, keep the work on the hard or lead tier.
 
 ### Ecosystem routing
 
+Canonical table in `project:model-router` (mirrored here for quick lookup):
+
 | Tier | Claude Code | OpenAI Codex | Antigravity | Copilot CLI and other systems | Use for |
 | --- | --- | --- | --- | --- | --- |
 | frontier (opt-in only) | Fable `high` or `xhigh` | Astra (`gpt-6.3-astra`) `high` or `xhigh` | Carbon (`gemini-4-carbon`) `high` | a frontier model only if the user names one | long-horizon advice the user asks for or names |
 | lead | Opus `xhigh` | Sol (`gpt-6.2-sol`) `xhigh` | Neon (`gemini-4-neon`) `xhigh` | strongest available model | session driver, requirements, architecture, phase planning, supervision, synthesis |
 | manager | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | the mechanical loop manager of `project:manager-loop`: dispatch, verify, review, merge |
 | hard | Opus `high` | Sol (`gpt-6.2-sol`) `high` | Neon (`gemini-4-neon`) `high` | strong reasoning model | hard implementation: high-risk invariants, repeated non-mechanical failures |
-| implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | Hydrogen (`gemini-4-hydrogen`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
+| implement | Opus `medium` | Terra (`gpt-6.1-terra`) `high` | Helium (`gemini-helium`) `high` | balanced coding model | straightforward implementation from an approved plan, including computer use |
 | reviewer | Opus `medium` | Sol (`gpt-6.2-sol`) `medium` | Neon (`gemini-4-neon`) `medium` | strong reasoning model | PR review lenses, QA, and validation agents |
-| simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | Hydrogen (`gemini-4-hydrogen`) `medium` | fastest model that passes the gates | brute-force, simple, fully specified changes |
+| simple | Haiku `max` | Luna (`gpt-6-luna`) `max` | Helium (`gemini-helium`) `medium` | fastest model that passes the gates | brute-force, simple, fully specified changes |
 
 Use an exact alias only when the current runtime exposes it; otherwise apply
 the capability class in the Copilot column.
-Antigravity (`agy`) takes the base model id plus a separate effort
-(`--model gemini-4-neon --effort high`), never an effort-suffixed id.
+Antigravity (`agy`) headless runs take the base model id plus a separate effort
+(`--model gemini-4-neon --effort high`, `--model gemini-helium --effort high`), never an effort-suffixed id;
+native `invoke_subagent` on `agy` 1.6.1+ takes the exact display name (`Gemini Helium (High)`, `Gemini Neon (Medium)`).
 The frontier tier is never a default.
 Use it only when the user explicitly asks for it, or for long-horizon jobs or
 planning the user names.
@@ -101,18 +109,20 @@ Opus `xhigh` (Claude), Sol `xhigh` (Codex), or Neon `xhigh` (Antigravity). It ke
 plans, contested findings, and synthesis, and delegates by tier, passing the
 model and effort explicitly on every delegation:
 
-- brute-force, simple, fully specified changes (mechanical edits, bounded scouts, checklist validation): Haiku `max`, Luna `max`, or Hydrogen `medium`;
-- straightforward implementation from an approved plan: Opus `medium`, Terra `high`, or Hydrogen `high`; computer-use cards go to Opus `medium`;
+- brute-force, simple, fully specified changes (mechanical edits, bounded scouts, checklist validation): Haiku `max`, Luna `max`, or Helium `medium`;
+- straightforward implementation from an approved plan: Opus `medium`, Terra `high`, or Helium `high`; computer-use cards go to Opus `medium`;
 - hard implementation (high-risk invariants, repeated non-mechanical failures): Opus `high`, Sol `high`, or Neon `high`;
 - PR and focused review: Opus `medium`, Sol `medium`, or Neon `medium`;
 - long-horizon advice: Fable or Astra at `high` or `xhigh`, or Carbon at `high`, only when the user asks or names the job.
 
-On an Antigravity host, the native `invoke_subagent` cannot pin a family or
-effort, so every tier-exact delegation above runs as a headless
-`agy -p --model <base id> --effort <level>` process
-(`references/antigravity-dispatch.md`).
-`/swarm` and `/run-workflow` take only the `inherit`, `flash_lite`, `flash`,
-and `pro` tiers, so they are not used for tier-exact work.
+On an Antigravity (`agy` 1.6.1+) host, an interactive driver can delegate
+same-host workers natively with `invoke_subagent` using exact `Model` display
+names (`Gemini Helium (High)`, `Gemini Neon (High)`, `Gemini Neon (Medium)`),
+and use headless `agy -p --model <base id> --effort <level>` when enforced
+`--mode plan` read-only sandboxing, `--json-schema`, or cross-platform dispatch
+is required (`project:model-router`'s `antigravity-dispatch.md` reference).
+`/run-workflow` takes only the `inherit`, `flash_lite`, `flash`, and `pro`
+tiers, so it is not used for tier-exact work.
 
 On FrontierCode 1.1, Opus at `medium` scores higher than Sonnet at `xhigh` for about half the cost per task, so Claude routing no longer uses Sonnet.
 
@@ -140,14 +150,12 @@ full, one delta); see `project:pr-review-toolkit` `review-convergence.md` refere
 
 ## Mechanics (the plumbing)
 
-Read `references/fanout-mechanics.md` for tool-by-tool instructions: spawning
-(agent tool parameters, naming, model selection, background execution),
-messaging (follow-ups, corrections, stand-downs), task boards, worktree
-commands, headless Antigravity runs, and what to do on platforms without
-subagent support (run the same role prompts sequentially in fresh contexts).
-The headless `agy -p` flags, modes, allow-lists, and model check are in
-`references/antigravity-dispatch.md`. If you have never spawned an
-agent in the current tool, read that file first.
+Read `references/fanout-mechanics.md` for orchestration mechanics (task boards,
+worktree commands, sizing, and background jobs), and `project:model-router`'s
+`platform-dispatch.md` and `antigravity-dispatch.md` references for
+per-platform spawn flags, modes, allow-lists, native `agy` subagent dispatch,
+and model verification. If you have never spawned an agent in the current tool,
+read those references first.
 
 ## Briefing rules (what goes in every prompt)
 

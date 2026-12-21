@@ -24,12 +24,12 @@ variation details, then follow this procedure as the execution contract.
 - Track progress with the active planning tool when available.
 - Do not use `codex/` branch prefixes. Prefer `feature/issue-{N}-...`, `patch/...`, or `chore/...` per project rules.
 - Do not use emojis in issues, PRs, commits, or generated state.
-- Route models per `agent-fanout`. A Sol (`xhigh`) driver orchestrates and owns
+- Route models per `project:model-router` (and `project:agent-fanout` for fan-out rules). A Sol (`xhigh`) driver orchestrates and owns
   epic design, phase plans, and unresolved architecture; Terra (`high`)
   implements, Sol (`high`) takes hard phases, Sol (`medium`) reviews, and Luna
   (`max`) handles only brute-force simple edits.
   On Antigravity, Neon (`gemini-4-neon`) drives at `xhigh`, takes hard phases at
-  `high`, and reviews at `medium`; Hydrogen (`gemini-4-hydrogen`) implements at
+  `high`, and reviews at `medium`; Helium (`gemini-helium`) implements at
   `high` and handles brute-force edits at `medium`.
 - Semantic line breaks remain the default for prose source, except text posted
   to GitHub (issue and pull-request bodies, comments, reviews, and

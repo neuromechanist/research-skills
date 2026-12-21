@@ -137,6 +137,7 @@ Compute budgets (GPU hours, cloud dollars) carry the plan's overrun trigger and 
 ## Parity and platforms
 
 The Parity table maps each tier to a model and effort on every platform; its columns are the platforms the owner uses.
+The canonical cross-platform parity ladder, seat-selection rules, and platform dispatch recipes live in `project:model-router`; the board template mirrors them as defaults.
 Cards name a tier, not a model; `status` shows which model the chosen slot runs.
 Parity is live: models are renamed and new products appear.
 The board template's Parity, Slots, and Budget are the defaults, and the owner's approval of the plan accepts them.
@@ -144,7 +145,7 @@ The owner owns them and edits them when things change; the manager never edits t
 The manager asks the parity question only on a mismatch (a refused model id, a platform missing from Parity, a quota near its end, a capability no slot has), never routinely at a checkpoint: "update the parity, add this platform as a slot, or keep it?"
 Allocate by capability first (graphical user interface (GUI), browser, computer use, hardware), then cost and quota.
 Computer use and visible GUI runs stay with the manager's host and need the owner's announced consent every time.
-Dispatch commands, model checks, handover rules, and every host-specific mechanic (the self-paced loop, questions, notifications, waits) are in `references/platforms.md`.
+Manager-specific host mechanics (the self-paced loop, questions, notifications, waits, handover rules) are in `references/platforms.md`, which defers to `project:model-router` for the shared platform dispatch recipes.
 
 ## Owner questions
 

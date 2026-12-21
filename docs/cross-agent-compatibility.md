@@ -118,9 +118,9 @@ What the conversion keeps and drops:
   ~/.gemini/config/plugins/project/scripts/project-install-agy-agents --scope user
   ```
 
-- Custom agents accept only the `inherit`, `flash_lite`, `flash`, and `pro` model tiers and cannot pin a family or effort.
-  Exact-tier reviews and workers run as headless `agy -p --model <base id> --effort <level>` processes;
-  the recipes live in the project plugin's `agent-fanout/references/antigravity-dispatch.md`.
+- On `agy` 1.6.1+, native `invoke_subagent` accepts exact model-and-effort display names in `Model` (such as `Gemini Helium (High)`, `Gemini Neon (Medium)`, `Gemini Carbon (High)`), overriding a custom agent's default `pro` tier, and interactive `agy` sessions self-pace manager ticks with `schedule`.
+  Cross-platform workers, headless ticks, and enforced read-only (`--mode plan` plus an allow-list) or `--json-schema` runs keep the headless `agy -p --model <base id> --effort <level>` recipe;
+  both recipes live in the project plugin's `model-router/references/antigravity-dispatch.md`.
 - `agy` has no installable Language Server Protocol (LSP) plugin surface; code intelligence comes from its built-in search or a Model Context Protocol (MCP) server.
 
 ## Model routing
@@ -131,11 +131,12 @@ The frontier tier, Claude Fable and Codex Astra (`gpt-6.3-astra`) at `high` or `
 The session driver and the phase planner are also the lead tier, at `xhigh`.
 The loop manager is mechanical and is not the lead: it runs on the manager tier, Opus, Sol, or Neon at `medium`.
 Hard implementation goes to Opus, Sol, or Neon at `high`.
-Straightforward implementation from an approved plan, including computer use, goes to Opus `medium`, Codex Terra (`gpt-6.1-terra`) `high`, or Antigravity Hydrogen (`gemini-4-hydrogen`) `high`.
+Straightforward implementation from an approved plan, including computer use, goes to Opus `medium`, Codex Terra (`gpt-6.1-terra`) `high`, or Antigravity Helium (`gemini-helium`) `high`.
 PR review runs on Opus `medium` (Sol `medium` on Codex, Neon `medium` on Antigravity).
-Brute-force simple edits go to Claude Haiku or Codex Luna (`gpt-6-luna`) at `max`, or Antigravity Hydrogen at `medium`.
-Antigravity takes the base model id plus a separate effort (`--model gemini-4-neon --effort high`), never an effort-suffixed id.
-Sonnet is retired from Claude routing: on FrontierCode 1.1, Opus at `medium` outscores Sonnet at `xhigh` for about half the cost per task.
+Brute-force simple edits go to Claude Haiku or Codex Luna (`gpt-6-luna`) at `max`, or Antigravity Helium at `medium`.
+Antigravity headless runs take the base model id plus a separate effort (`--model gemini-helium --effort high`, `--model gemini-4-neon --effort high`), never an effort-suffixed id; native `invoke_subagent` on `agy` 1.6.1+ takes the exact display name (`Gemini Helium (High)`).
+Sonnet is retired from Claude routing (on FrontierCode 1.1, Opus at `medium` outscores Sonnet at `xhigh` for about half the cost per task), and Hydrogen is retired from Antigravity routing (replaced by Helium).
+The canonical parity table, seat-routing rules, and dispatch recipes live in `project:model-router`.
 Any unresolved architecture or high-risk invariant escalates back to the lead tier.
 Copilot CLI and other systems keep the same tiers (lead, manager, hard, implement, review, simple) with whatever models the environment exposes.
 

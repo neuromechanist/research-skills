@@ -7,9 +7,10 @@ The same card, the same gates, and the same report schema apply on every platfor
 ## Parity is live
 
 The Parity table maps tiers to a model and effort per platform; the Slots table says how many workers each platform may run, which tiers it takes, and what it can do.
+The canonical tier ladder and seat-routing policy live in `project:model-router`.
 The board template ships both as defaults, and the owner's approval of the plan accepts them, so setup does not ask about them.
-The default ladder: simple cards on Haiku max, Luna max, or Hydrogen medium; straightforward implementation on Opus medium, Terra high, or Hydrogen high (computer use only on Claude, since the codex and antigravity slots never take it); hard cards on Opus high, Sol high, or Neon high; reviews on Opus medium, Sol medium, or Neon medium; the manager on Opus medium, Sol medium, or Neon medium, below the lead; the lead and planning on Opus xhigh, Sol xhigh, or Neon xhigh; Fable, Astra, or Carbon only as an opt-in long-horizon advisor.
-Claude Sonnet is retired and appears in no tier.
+The default ladder: simple cards on Haiku max, Luna max, or Helium medium; straightforward implementation on Opus medium, Terra high, or Helium high (computer use only on Claude, since the codex and antigravity slots never take it); hard cards on Opus high, Sol high, or Neon high; reviews on Opus medium, Sol medium, or Neon medium; the manager on Opus medium, Sol medium, or Neon medium, below the lead; the lead and planning on Opus xhigh, Sol xhigh, or Neon xhigh; Fable, Astra, or Carbon only as an opt-in long-horizon advisor.
+Claude Sonnet and Antigravity Hydrogen are retired and appear in no tier.
 The lead tier (Opus at `xhigh`; Codex Sol, `gpt-6.2-sol`; Antigravity Neon, `gemini-4-neon`) is the default for every lead role, including project initiation and planning.
 The frontier tier (Fable; Codex Astra, `gpt-6.3-astra`; Antigravity Carbon, `gemini-4-carbon`) is used only when the owner explicitly asks, for long-horizon jobs or planning the owner names, or when the approved plan's routing lists a frontier trigger.
 
@@ -34,7 +35,7 @@ Computer use and visible graphical user interface (GUI) runs act on the owner's 
 | Claude Code (recommended) | the start prompt prefixed with `/loop ` and no interval; the manager ends each tick by scheduling its next wake | a structured question tool; a notification to reach the owner away from the terminal | workers run in the background so a completion wakes the manager early; mechanics below |
 | Codex, interactive | the owner keeps one session open; a scheduler sends "Run one manager tick" into it with `codex queue --thread <session> --message ... --resume`, where the installed version has `codex queue` | `request_user_input` when the session lists it, else plain text; see "Codex mechanics" | verify one manual tick before scheduling; the lease stops a queued tick from overlapping a running one |
 | Codex, headless | a scheduler (cron, launchd, a systemd timer) runs `codex exec -m <model id> -s workspace-write -c sandbox_workspace_write.network_access=true -C <repo> "<start prompt>"` once per tick; add the `writable_roots` setting from "Codex worker" when the manager runs in a linked worktree, or use `-s danger-full-access` | none in `codex exec`: questions go to the board and a notification | a headless manager needs network access (`gh`, pushes) and write access to the repository (the board, commits); workers must be detached and write report files, because nothing wakes a headless manager early |
-| Antigravity (`agy`) | the owner keeps one interactive `agy` session open and ticks it, or a scheduler runs `cd <repo> && agy -p "<start prompt>" --model gemini-4-neon --effort medium --mode accept-edits --settings '{"permissions":{"allow":[...]}}'` once per tick, the allow-list naming the board script, the `git` and `gh` subcommands the runbook uses, and the worker dispatch commands | `ask_question` in an interactive session; none in `agy -p`: questions go to the board and a notification | same rules as headless Codex when run by a scheduler; see "Antigravity mechanics" |
+| Antigravity (`agy`) | in an interactive `agy` session (1.6.1+), the manager paces itself with `schedule(DurationSeconds=1800, TimerCondition="any", Prompt="Run one manager tick.")` (3600 when waiting on people), so a returning native subagent wakes it early; or a scheduler runs `cd <repo> && agy -p "<start prompt>" --model gemini-4-neon --effort medium --mode accept-edits --settings '{"permissions":{"allow":[...]}}'` once per tick, the allow-list naming the board script, the `git` and `gh` subcommands the runbook uses, and the worker dispatch commands | `ask_question` in an interactive session; none in `agy -p`: questions go to the board and a notification | interactive `agy` dispatches same-host workers natively via `invoke_subagent` with exact `Model` display names; headless ticks follow headless Codex rules; see "Antigravity mechanics" |
 | Copilot command-line interface (CLI) | interactive session ticked by the owner, or a non-interactive prompt run per tick from a scheduler; verify the flags with `copilot --help` on the installed version | `ask_user` when enabled (disabled by `--no-ask-user`); verify the same way | same rules as headless Codex when non-interactive; not yet verified on a live install |
 | A cloud scheduled agent | one tick per run against a board kept on a pushed branch | board and notification only | the lease and the board's commits must go through the branch; use only when the owner wants the manager off their machines |
 
@@ -62,11 +63,12 @@ Whatever the host, record every question on the board first; the host's question
 
 ### Antigravity mechanics
 
-The shared mechanics (modes, allow-list, model check, report schema, follow-up rounds) are in `project:agent-fanout`'s `antigravity-dispatch.md` reference.
+The shared mechanics (native `invoke_subagent` exact-model dispatch, `schedule` self-pacing, headless `agy -p` modes, allow-lists, model checks, report schema, follow-up rounds) are in `project:model-router`'s `references/antigravity-dispatch.md`.
 
 - Questions: `ask_question` works only in an interactive `agy` session; a headless `agy -p` run cannot prompt, so its questions go to the board and a notification.
-- Model ids (read from `agy models`; re-check on the installed version): `gemini-4-neon` (lead at xhigh, hard at high, reviewer and manager at medium), `gemini-4-hydrogen` (implement at high, simple at medium), `gemini-4-carbon` (frontier at high).
-- Always pass the base id with a separate effort (`--model gemini-4-neon --effort high`); `agy` also lists effort-suffixed ids, but a suffixed id conflicts with `--effort`.
+- Self-paced loop (interactive `agy` 1.6.1+): end each tick with `schedule(DurationSeconds=1800, TimerCondition="any", Prompt="Run one manager tick.")` (or `3600` while waiting on people); `TimerCondition="any"` cancels the timer early when a subagent messages back. On `done` or `paused`, cancel any active schedule with `manage_task(Action="kill", TaskId=...)`.
+- Model ids (read from `agy models`; re-check on the installed version): `gemini-4-neon` (lead at xhigh, hard at high, reviewer and manager at medium), `gemini-helium` (implement at high, simple at medium), `gemini-4-carbon` (frontier at high).
+- Always pass the base id with a separate effort to headless `agy -p` (`--model gemini-helium --effort high`, never an effort-suffixed id); native `invoke_subagent` takes the exact display name (`Gemini Helium (High)`, `Gemini Neon (Medium)`).
 - Headless ticks: as for Codex, nothing wakes the manager early, so workers are detached and write report files; a refused tick ends the run, and the scheduler's next run retries.
   A headless manager needs `--mode accept-edits` (the board and commits) and an allow-list; the default headless mode denies every shell command that is not allow-listed, and the first denial ends the run.
 - macOS: `/usr/bin/git` is the Xcode shim and fails inside the `agy` sandbox (`xcode-select: unable to read data link`); allow-listed `git` commands run normally, and Homebrew git ahead of `/usr/bin` on `PATH` fixes sandboxed `git`.
@@ -111,6 +113,13 @@ Prefer `workspace-write` with those settings; use `-s danger-full-access` only w
 A fix round is a new `codex exec` in the same worktree with the continuation line, the PR number, and the decided findings.
 
 ### Antigravity worker
+
+**Interactive `agy` manager (1.6.1+) dispatching a same-host Antigravity slot:**
+Use native `invoke_subagent(TypeName="self", Role="impl-<step>", Model="<exact display name>", Workspace="inherit", Prompt="<preamble + card + live facts>")` (pointing the brief at the card's explicit git worktree, or using `Workspace="branch"`/`"share"` and landing/pushing before `manage_subagents(Action="kill")`).
+Confirm the model from the subagent's `transcript.jsonl` (`PLANNER_RESPONSE` records `"model": "<base id>-<effort>"`), record its `conversationId`, model, and effort on the board's Agents row, send fix rounds with `send_message`, and kill the subagent when the step merges.
+Use headless `agy -p` below whenever the manager runs on another host (Claude Code or Codex), runs headlessly from a scheduler, or needs `--mode plan` read-only enforcement or `--json-schema`.
+
+**Cross-platform or headless Antigravity worker (`agy -p`):**
 
 ```bash
 cd <worktree> && agy -p "<preamble + card + live facts>" \

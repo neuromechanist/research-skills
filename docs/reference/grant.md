@@ -2,7 +2,7 @@
 
 # grant reference
 
-Version 0.6.1.
+Version 0.6.2.
 Installs on Claude Code, Codex, GitHub Copilot command-line interface (Copilot CLI), and Antigravity.
 For workflows and examples, see the [grant plugin guide](../plugins/grant.md).
 

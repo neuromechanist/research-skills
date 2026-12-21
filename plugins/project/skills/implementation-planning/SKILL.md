@@ -19,8 +19,8 @@ Planning defaults to the lead tier; the frontier tier (Claude Fable, Codex
 Astra, Antigravity Carbon) is used only when the user explicitly asks for it or for long-horizon
 planning the user names.
 Phase planning also stays on the lead tier (Opus, Sol, or Neon at `xhigh`).
-Write the resulting brief so an implementation worker (Claude Opus at `medium`, Codex Terra at `high`, Antigravity Hydrogen at `high`) can implement it without reconstructing design intent.
-See `agent-fanout` for the full routing and escalation policy.
+Write the resulting brief so an implementation worker (Claude Opus at `medium`, Codex Terra at `high`, Antigravity Helium at `high`) can implement it without reconstructing design intent.
+See `project:model-router` and `project:agent-fanout` for the full routing and escalation policy.
 
 ## Pick the register (by stakes, not size)
 

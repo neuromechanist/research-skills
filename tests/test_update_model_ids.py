@@ -426,6 +426,32 @@ def test_google_text_listing_picks_the_newest_base_id(repo, tmp_path, no_keys, c
     )
 
 
+def test_google_unversioned_family_upgrades_when_versioned_id_ships(
+    repo, tmp_path, no_keys, capsys
+):
+    with_google(repo)
+    path = repo / "scripts/model_registry.json"
+    registry = json.loads(path.read_text())
+    registry["providers"]["google"]["families"]["helium"] = {
+        "pattern": r"^gemini-(?:(\d+(?:\.\d+)?)-)?helium$",
+        "current": "gemini-helium",
+    }
+    path.write_text(json.dumps(registry, indent=2))
+    saved = tmp_path / "agy-models.txt"
+    saved.write_text(
+        AGY_MODELS
+        + "gemini-helium-medium\tGemini Helium (Medium)\n"
+        + "gemini-5-helium-high\tGemini 5 Helium (High)\n"
+    )
+
+    assert updater.main(["--root", str(repo), "--from-file", f"google={saved}"]) == 0
+
+    assert (
+        "| google | helium | `gemini-helium` | `gemini-5-helium` |"
+        in capsys.readouterr().out
+    )
+
+
 def agy_on_path(tmp_path: Path, monkeypatch, body: str) -> None:
     """Prepend a bin dir holding a real `agy` executable that runs ``body`` as sh.
 

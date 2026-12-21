@@ -2,6 +2,33 @@
 
 All notable changes to the Research Skills marketplace are documented here.
 
+## [0.18.0] - 2026-12-21
+
+This release introduces a universal `project:model-router` skill as the single source of truth for cross-platform model-tier parity and dispatch recipes, replaces the discontinued Antigravity Hydrogen family with Helium (`gemini-helium`), and adds native `agy` 1.6.1+ exact-model subagent dispatch and `schedule` self-pacing for interactive Antigravity sessions and manager loops.
+It also rolls forward the `gpt-6.3-astra` frontier model update from PR #175.
+
+### Added
+
+- **Project plugin 0.17.0:** new `model-router` skill (`plugins/project/skills/model-router/`) holding the canonical cross-platform parity table across Claude Code, OpenAI Codex, Antigravity (`agy`), and GitHub Copilot CLI, seat- and capability-based routing rules, and shared platform dispatch references (`antigravity-dispatch.md` and `platform-dispatch.md`).
+- **Antigravity (`agy` 1.6.1+) native exact-model dispatch:** interactive `agy` sessions and manager loops can dispatch same-host workers natively via `invoke_subagent` using exact `Model` display names (`Gemini Helium (High)`, `Gemini Helium (Medium)`, `Gemini Neon (High)`, `Gemini Neon (Medium)`, `Gemini Neon (XHigh)`, `Gemini Carbon (High)`), verify the pinned model from `transcript.jsonl`, and self-pace ticks with `schedule(DurationSeconds=1800, TimerCondition="any", ...)`.
+- `scripts/update_model_ids.py` now handles optional version segments in family regex patterns (so unversioned base ids like `gemini-helium` match and upgrade automatically when a versioned release ships).
+
+### Changed
+
+- **Antigravity Hydrogen retired, replaced by Helium:** `scripts/model_registry.json` replaces `google.families.hydrogen` with `helium` (`gemini-helium`) and adds `gemini-4-hydrogen` to `retired`; the `implement` (`high`) and `simple` (`medium`) tiers across `model-router`, `agent-fanout`, `manager-loop`, user instructions, docs, and tests now route to Helium.
+- **Project plugin 0.17.0:** `agent-fanout`, `manager-loop`, `epic-dev`, `implementation-planning`, `workflow-reference`, `codebase-onboarding`, `install-user-instructions`, `pr-review-toolkit`, and `security-audit` defer to `project:model-router` for canonical parity and dispatch mechanics; `antigravity-dispatch.md` moved from `agent-fanout/references/` to `model-router/references/`.
+- **Grant 0.6.2, Manuscript 0.12.2, Figures 0.14.2:** updated cross-plugin Antigravity dispatch pointers in `grant-review`, `grant-figure-qa`, `paper-review`, `humanizer`, `lit-review`, and `figure-qa` to reference `project:model-router` and `agy` 1.6.1+ `invoke_subagent` pinning while preserving standalone inline fallbacks and enforced headless `--mode plan` recipes.
+
+### Verification
+
+- `./scripts/validate` passes (584 repository tests, 112 figures tests, 70 `svg-primitives` tests, generated reference `--check`, and `mkdocs build --strict`).
+- `scripts/check_version_bump.py --base origin/main`, `scripts/update_model_ids.py` (live `agy models` check), and `typos` all pass.
+
+### Versions
+
+- project 0.17.0, grant 0.6.2, manuscript 0.12.2, opencite 0.3.3, figures 0.14.2, presentation 0.2.5, neuroinformatics 0.4.1, ml-training 0.1.1,
+  marketplace and `CITATION.cff` 0.18.0.
+
 ## [0.17.1] - 2026-12-10
 
 This release restructures the documentation site and adds a gate that fails when the docs fall behind the code (epic #160, phases #161 through #166).

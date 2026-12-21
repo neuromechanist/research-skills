@@ -93,8 +93,8 @@ not this skill directory.
 
 ## Content policy
 
-The bundled defaults encode the central `agent-fanout` routing contract:
-lead-tier judgment and driving (Opus, Sol, or Neon at `xhigh`; Fable, Astra, or Carbon only on request), a loop manager below the lead (Opus, Sol, or Neon `medium`), then hard (Opus, Sol, or Neon `high`), implement (Opus `medium`, Terra `high`, Hydrogen `high`), review (Opus, Sol, or Neon `medium`), and simple (Haiku or Luna `max`, Hydrogen `medium`) workers with explicit tests and gates; never Sonnet.
+The bundled defaults encode the central `project:model-router` (and `agent-fanout`) routing contract:
+lead-tier judgment and driving (Opus, Sol, or Neon at `xhigh`; Fable, Astra, or Carbon only on request), a loop manager below the lead (Opus, Sol, or Neon `medium`), then hard (Opus, Sol, or Neon `high`), implement (Opus `medium`, Terra `high`, Helium `high`), review (Opus, Sol, or Neon `medium`), and simple (Haiku or Luna `max`, Helium `medium`) workers with explicit tests and gates; never Sonnet or Hydrogen.
 They also require closing/removing completed one-off agents.
 
 Use semantic line breaks in prose source generally. Text posted to GitHub
