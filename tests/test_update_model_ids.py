@@ -429,17 +429,17 @@ def test_google_text_listing_picks_the_newest_base_id(repo, tmp_path, no_keys, c
 def test_google_unversioned_family_matches_steady_state_and_upgrades(
     repo, tmp_path, no_keys, capsys
 ):
-    pattern = r"^gemini-(?:(\d+(?:\.\d+)?)-)?helium$"
-    assert updater.version_of("gemini-helium", pattern) == (0,)
-    assert updater.version_of("gemini-5-helium", pattern) == (5,)
-    assert updater.newest(["gemini-helium"], pattern) == "gemini-helium"
+    pattern = r"^gemini-(?:(\d+(?:\.\d+)?)-)?theta$"
+    assert updater.version_of("gemini-theta", pattern) == (0,)
+    assert updater.version_of("gemini-5-theta", pattern) == (5,)
+    assert updater.newest(["gemini-theta"], pattern) == "gemini-theta"
 
     with_google(repo)
     path = repo / "scripts/model_registry.json"
     registry = json.loads(path.read_text())
-    registry["providers"]["google"]["families"]["helium"] = {
+    registry["providers"]["google"]["families"]["theta"] = {
         "pattern": pattern,
-        "current": "gemini-helium",
+        "current": "gemini-theta",
     }
     path.write_text(json.dumps(registry, indent=2))
 
@@ -448,7 +448,7 @@ def test_google_unversioned_family_matches_steady_state_and_upgrades(
 
     # Steady state: only the unversioned id is listed; no updates, no unmatched family, no notes.
     steady = tmp_path / "agy-steady.txt"
-    steady.write_text(AGY_MODELS + "gemini-helium-medium\tGemini Helium (Medium)\n")
+    steady.write_text(AGY_MODELS + "gemini-theta-medium\tGemini Theta (Medium)\n")
     assert (
         updater.main(
             [
@@ -474,8 +474,8 @@ def test_google_unversioned_family_matches_steady_state_and_upgrades(
     upgraded = tmp_path / "agy-upgraded.txt"
     upgraded.write_text(
         AGY_MODELS
-        + "gemini-helium-medium\tGemini Helium (Medium)\n"
-        + "gemini-5-helium-high\tGemini 5 Helium (High)\n"
+        + "gemini-theta-medium\tGemini Theta (Medium)\n"
+        + "gemini-5-theta-high\tGemini 5 Theta (High)\n"
     )
     assert (
         updater.main(
@@ -494,14 +494,14 @@ def test_google_unversioned_family_matches_steady_state_and_upgrades(
         == 0
     )
     out = capsys.readouterr().out
-    assert "| google | helium | `gemini-helium` | `gemini-5-helium` |" in out
+    assert "| google | theta | `gemini-theta` | `gemini-5-theta` |" in out
     assert "no longer listed" not in out
     assert "no listed model matches" not in out
 
 
 def test_version_of_rejects_pattern_without_capturing_group():
     with pytest.raises(updater.UpdateError, match="capturing group"):
-        updater.version_of("gemini-4-helium", r"^gemini-(?:\d+(?:\.\d+)?)-helium$")
+        updater.version_of("gemini-4-theta", r"^gemini-(?:\d+(?:\.\d+)?)-theta$")
 
 
 def agy_on_path(tmp_path: Path, monkeypatch, body: str) -> None:
