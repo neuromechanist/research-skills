@@ -35,7 +35,7 @@ Use this path when the session driver or manager itself is an interactive `agy` 
 
 - `TypeName`:
   - `"self"` for implementer workers that need full file-edit and shell tools.
-  - `"research"` for read-only scouts, explorers, and local code/document reviewers (read-only sandbox, no network access).
+  - `"research"` for read-only scouts, explorers, and local code/document reviewers (read-only tools only — no shell or network access).
   - An installed native agent name (such as `"pr-review-toolkit"`, `"security-audit"`, `"grant-review"`, `"paper-review"`, `"figure-qa"`) when installed via `project-install-agy-agents`; passing `Model` overrides the template's default `pro` tier with the exact model and effort.
 - `Role`: short 2-5 word role title (`impl-S3`, `code-reviewer`, `scout-auth`).
 - `Model`: exact display name from the table above (for example `"Gemini Helium (High)"`).
@@ -49,7 +49,7 @@ Use this path when the session driver or manager itself is an interactive `agy` 
 - **Model verification:** Confirm the exact model and effort from the subagent's own transcript at `~/.gemini/antigravity-cli/brain/<conversationId>/.system_generated/logs/transcript.jsonl` (`PLANNER_RESPONSE` entries record `"model": "<base id>-<effort>"`, matching the tier's base id and effort). Record the `conversationId`, model, and effort on the board's Agents row.
 - **Follow-up rounds:** Continue a live subagent with `send_message(Recipient="<conversationId>", Message="...")` instead of respawning; it preserves context.
 - **Cleanup:** Close finished one-off subagents with `manage_subagents(Action="kill", ConversationIds=["<conversationId>"])` after harvesting their reports and landing any edits.
-- **Self-paced manager ticks (`schedule`):** An interactive `agy` manager paces itself without an external cron using `schedule(DurationSeconds=1800, TimerCondition="any", Prompt="Run one manager tick.")` (or `3600` when waiting on people). `TimerCondition="any"` cancels the timer early when any subagent messages back, matching Claude Code's reactive wakeup behavior.
+- **Self-paced manager ticks (`schedule`):** An interactive `agy` manager paces itself without an external cron using `schedule(DurationSeconds=1800, TimerCondition="any", Prompt="Run one manager tick.")` (or `3600` when waiting on people). `TimerCondition="any"` cancels the timer early when any subagent messages back, matching Claude Code's reactive wakeup behavior. On `done` or `paused`, cancel any active schedule with `manage_task(Action="kill", TaskId=...)`.
 
 ## Path B: Headless `agy -p` runs
 

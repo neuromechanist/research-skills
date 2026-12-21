@@ -18,13 +18,13 @@ Orchestrate multi-phase feature development using git worktrees, GitHub issues w
 - **Use absolute paths**: Bash calls do not persist `cd`; always use full worktree paths
 - **Track progress**: Use TodoWrite to track all phases and steps
 - **No emojis**: Never use emojis in commits, PRs, or issues
-- **Model routing** (per `project:agent-fanout`): an Opus (`xhigh`) driver
+- **Model routing** (per `project:model-router`): an Opus (`xhigh`) driver
   orchestrates and owns epic design, phase plans, and unresolved architecture;
   named Opus (`medium`) agents implement, validate, and review; Opus (`high`)
   takes hard or high-risk phases; Haiku (`max`) only brute-force simple edits;
   Fable only when the user asks or for long-horizon planning the user names.
   Codex and Antigravity drivers follow the same tiers (Sol or Neon `xhigh`
-  lead; see the agent-fanout routing table).
+  lead; see the `project:model-router` parity table).
 - **GitHub prose**: Semantic line breaks remain the prose-source default, but
   text posted to GitHub (issue and PR bodies, comments, reviews, and
   discussions) is the exception. Keep each paragraph and list item on one

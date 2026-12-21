@@ -426,30 +426,82 @@ def test_google_text_listing_picks_the_newest_base_id(repo, tmp_path, no_keys, c
     )
 
 
-def test_google_unversioned_family_upgrades_when_versioned_id_ships(
+def test_google_unversioned_family_matches_steady_state_and_upgrades(
     repo, tmp_path, no_keys, capsys
 ):
+    pattern = r"^gemini-(?:(\d+(?:\.\d+)?)-)?helium$"
+    assert updater.version_of("gemini-helium", pattern) == (0,)
+    assert updater.version_of("gemini-5-helium", pattern) == (5,)
+    assert updater.newest(["gemini-helium"], pattern) == "gemini-helium"
+
     with_google(repo)
     path = repo / "scripts/model_registry.json"
     registry = json.loads(path.read_text())
     registry["providers"]["google"]["families"]["helium"] = {
-        "pattern": r"^gemini-(?:(\d+(?:\.\d+)?)-)?helium$",
+        "pattern": pattern,
         "current": "gemini-helium",
     }
     path.write_text(json.dumps(registry, indent=2))
-    saved = tmp_path / "agy-models.txt"
-    saved.write_text(
+
+    claude = listing(tmp_path, "claude", {"data": [{"id": "claude-zeta-5-5"}]})
+    openai = listing(tmp_path, "openai", {"data": [{"id": "gpt-6-zeta"}]})
+
+    # Steady state: only the unversioned id is listed; no updates, no unmatched family, no notes.
+    steady = tmp_path / "agy-steady.txt"
+    steady.write_text(AGY_MODELS + "gemini-helium-medium\tGemini Helium (Medium)\n")
+    assert (
+        updater.main(
+            [
+                "--strict",
+                "--root",
+                str(repo),
+                "--from-file",
+                f"anthropic={claude}",
+                "--from-file",
+                f"openai={openai}",
+                "--from-file",
+                f"google={steady}",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "Every family is on its newest listed id." in out
+    assert "no longer listed" not in out
+    assert "no listed model matches" not in out
+
+    # Upgrade: a versioned release ships alongside the unversioned id.
+    upgraded = tmp_path / "agy-upgraded.txt"
+    upgraded.write_text(
         AGY_MODELS
         + "gemini-helium-medium\tGemini Helium (Medium)\n"
         + "gemini-5-helium-high\tGemini 5 Helium (High)\n"
     )
-
-    assert updater.main(["--root", str(repo), "--from-file", f"google={saved}"]) == 0
-
     assert (
-        "| google | helium | `gemini-helium` | `gemini-5-helium` |"
-        in capsys.readouterr().out
+        updater.main(
+            [
+                "--strict",
+                "--root",
+                str(repo),
+                "--from-file",
+                f"anthropic={claude}",
+                "--from-file",
+                f"openai={openai}",
+                "--from-file",
+                f"google={upgraded}",
+            ]
+        )
+        == 0
     )
+    out = capsys.readouterr().out
+    assert "| google | helium | `gemini-helium` | `gemini-5-helium` |" in out
+    assert "no longer listed" not in out
+    assert "no listed model matches" not in out
+
+
+def test_version_of_rejects_pattern_without_capturing_group():
+    with pytest.raises(updater.UpdateError, match="capturing group"):
+        updater.version_of("gemini-4-helium", r"^gemini-(?:\d+(?:\.\d+)?)-helium$")
 
 
 def agy_on_path(tmp_path: Path, monkeypatch, body: str) -> None:

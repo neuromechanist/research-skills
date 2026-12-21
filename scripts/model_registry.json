@@ -1,5 +1,5 @@
 {
-  "comment": "Current model id per family, read and rewritten by scripts/update_model_ids.py. Each pattern must capture the version in group 1; versions compare as integer tuples split on '.' or '-'.",
+  "comment": "Current model id per family, read and rewritten by scripts/update_model_ids.py. Each pattern must capture the version in group 1 (group 1 may be optional for unversioned ids, which compare as version (0,)); versions compare as integer tuples split on '.' or '-'.",
   "providers": {
     "anthropic": {
       "credentials": "ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, or the ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID, and ANTHROPIC_IDENTITY_TOKEN_FILE federation variables",

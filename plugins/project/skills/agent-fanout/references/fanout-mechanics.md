@@ -29,7 +29,7 @@ tool's section; the concepts transfer.
 - `subagent_type`: `Explore` for read-only search, `Plan` for architecture
   plans, `general-purpose` for implementation, or a plugin agent such as
   `project:pr-review-toolkit` for reviews.
-- `model` and effort: follow the agent-fanout tier table. Opus `xhigh` (or
+- `model` and effort: follow the `project:model-router` tier table. Opus `xhigh` (or
   inherit the lead session) for architecture and phase planning, Opus `high`
   for hard implementation, Opus `medium` for straightforward implementation
   (including computer use) and routine review, and Haiku `max` for
@@ -97,7 +97,7 @@ names an immediate follow-up.
 
 If the spawn surface does not expose a per-call model choice, select a custom
 agent whose TOML pins the intended model. If the exact alias is unavailable,
-preserve the tier from the agent-fanout table. This plugin ships opt-in
+preserve the tier from the `project:model-router` table. This plugin ships opt-in
 `phase-planner.toml` (Sol `xhigh`) and `implementation-worker.toml` (Terra
 `high`) under `agents/templates/`; copy them to the Codex user or project agent
 directory before use.

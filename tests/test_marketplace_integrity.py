@@ -1102,6 +1102,9 @@ def test_antigravity_bullets_offer_native_agents_without_replacing_headless_runs
         assert "invoke_subagent" in bullet and "headless recipe" in bullet, (
             f"{rel}: bullet must document native invoke_subagent pinning and keep enforced read-only runs headless"
         )
+        assert "exact-tier and enforced read-only" not in bullet, (
+            f"{rel}: bullet contradicts native invoke_subagent exact-tier pinning"
+        )
         checked += 1
     assert checked >= 8, f"expected at least 8 Antigravity dispatch bullets, checked {checked}"
 
