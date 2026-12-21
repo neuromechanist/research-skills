@@ -1630,7 +1630,8 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 <li><a href="../../reference/project/#skill-debugging"><strong>debugging</strong></a>: reproduce, isolate, prove, fix, and verify, with gates against shortcut fixes.</li>
 <li><a href="../../reference/project/#skill-epic-dev"><strong>epic-dev</strong></a> and <a href="../../reference/project/#skill-workflow-reference"><strong>workflow-reference</strong></a>: the epic workflow above and its branch, state-file, and worktree conventions.</li>
 <li><a href="../../reference/project/#skill-manager-loop"><strong>manager-loop</strong></a>: hands-off execution of an approved plan, described above.</li>
-<li><a href="../../reference/project/#skill-agent-fanout"><strong>agent-fanout</strong></a>: in-session delegation to subagents, with the model-tier routing table (see <a href="../../fundamentals/#model-tiers-and-effort-levels">Fundamentals</a>) and a hard cap of 40 agents per run.</li>
+<li><a href="../../reference/project/#skill-model-router"><strong>model-router</strong></a>: canonical cross-platform model-tier parity table, seat-based routing rules, and same-host versus cross-platform dispatch recipes used by all other skills and plugins (see <a href="../../fundamentals/#model-tiers-and-effort-levels">Fundamentals</a>).</li>
+<li><a href="../../reference/project/#skill-agent-fanout"><strong>agent-fanout</strong></a>: in-session delegation to subagents, briefing rules, supervision, synthesis, and a hard cap of 40 agents per run; defers to <code>model-router</code> for parity and dispatch.</li>
 </ul>
 <p>Review, CI/CD, and operations:</p>
 <ul>
@@ -1648,7 +1649,7 @@ Host-specific mechanics (how each host wakes the manager and asks questions) are
 <li><a href="../../reference/project/#agent-phase-planner"><strong>phase-planner</strong></a> and <a href="../../reference/project/#agent-implementation-worker"><strong>implementation-worker</strong></a>: Codex and Copilot templates for the planning and implementation tiers.</li>
 </ul>
 <p>Claude Code loads the bundled agents; Codex uses the Tom's Obvious, Minimal Language (TOML) templates in <code>agents/templates/</code> after you copy them to <code>~/.codex/agents/</code> or <code>.codex/agents/</code>; Copilot CLI loads the matching <code>.agent.md</code> profiles through its plugin manifest.
-On Antigravity, reviewers and workers run as headless <code>agy -p</code> processes, and the native templates in <code>antigravity/agents/</code> install with <code>project-install-agy-agents</code>.
+On Antigravity (<code>agy</code> 1.6.1+), interactive sessions can dispatch same-host workers natively with <code>invoke_subagent</code> using exact <code>Model</code> display names (<code>Gemini Helium (High)</code>, <code>Gemini Neon (Medium)</code>), while cross-platform workers and enforced read-only reviews run as headless <code>agy -p</code> processes; the native templates in <code>antigravity/agents/</code> install with <code>project-install-agy-agents</code>.
 The reference lists the model each file pins on each platform.</p>
 <p>Four skills (<code>epic-dev</code>, <code>install-user-instructions</code>, <code>manager-loop</code>, and <code>pr-review-toolkit</code>) also carry an <code>agents/openai.yaml</code> file: Codex interface metadata with a display name, a short description, and a default prompt; it defines no agent and sets no model.
 For Antigravity, the opt-in <code>templates/agents/hooks.json</code> becomes <code>.agents/hooks.json</code>, a best-effort guardrail that denies <code>npm</code>, <code>npx</code>, <code>pip</code>, and <code>uv pip install</code>, and <code>project-preflight</code> reports <code>HAS_AGY</code> and <code>AGY_GIT_WARNING</code>.</p>

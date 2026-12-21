@@ -1738,7 +1738,7 @@ From another machine, use a Secure Shell (SSH) tunnel (<code>ssh -L 8765:127.0.0
 <ul>
 <li><strong>Claude Code</strong> ticks with <code>/loop</code>, asks with its question tool (up to four questions per call), and runs workers in the background so a finished worker wakes the manager.</li>
 <li><strong>Codex</strong> ticks an open interactive session from a scheduler, or runs <code>codex exec</code> once per tick headless; a headless manager asks only through the board and a notification.</li>
-<li><strong>Antigravity</strong> ticks an interactive <code>agy</code> session, or runs <code>agy -p</code> per tick with <code>--mode accept-edits</code> and an allow-list; the first denied command ends the run.</li>
+<li><strong>Antigravity</strong> (<code>agy</code> 1.6.1+) paces an interactive session with <code>schedule</code> (<code>TimerCondition="any"</code> wakes early on returning subagents) and dispatches same-host workers natively via <code>invoke_subagent</code> with exact <code>Model</code> display names, or runs <code>agy -p</code> per tick with <code>--mode accept-edits</code> and an allow-list; the first denied headless command ends the run.</li>
 <li><strong>GitHub Copilot command-line interface (CLI)</strong> ticks interactively or from a scheduler; the skill marks these flags as not yet verified on a live install, so check them with <code>copilot --help</code>.</li>
 </ul>
 <p>The per-host details are in the skill's <code>references/platforms.md</code> and in <a href="../../cross-agent-compatibility/#manager-loops-across-hosts">Manager loops across hosts</a>.</p>
@@ -1746,7 +1746,7 @@ From another machine, use a Secure Shell (SSH) tunnel (<code>ssh -L 8765:127.0.0
 <ul>
 <li><a href="../../plugins/project/#manager-loops">Project plugin page: manager loops</a>.</li>
 <li><a href="../../fundamentals/#the-manager-loop">Fundamentals: the manager loop</a> and <a href="../../fundamentals/#model-tiers-and-effort-levels">model tiers</a>.</li>
-<li>Reference: <a href="../../reference/project/#skill-manager-loop"><code>manager-loop</code> skill</a> and <a href="../../reference/project/#skill-agent-fanout"><code>agent-fanout</code> skill</a>.</li>
+<li>Reference: <a href="../../reference/project/#skill-manager-loop"><code>manager-loop</code> skill</a>, <a href="../../reference/project/#skill-model-router"><code>model-router</code> skill</a>, and <a href="../../reference/project/#skill-agent-fanout"><code>agent-fanout</code> skill</a>.</li>
 </ul>
 
 
