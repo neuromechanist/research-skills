@@ -6,11 +6,11 @@
       "families": {
         "opus": {
           "pattern": "^claude-opus-(\\d{1,2}(?:-\\d{1,2})?)$",
-          "current": "claude-opus-5-5"
+          "current": "claude-opus-5-6"
         },
         "sonnet": {
           "pattern": "^claude-sonnet-(\\d{1,2}(?:-\\d{1,2})?)$",
-          "current": "claude-sonnet-5-5"
+          "current": "claude-sonnet-5-6"
         },
         "haiku": {
           "pattern": "^claude-haiku-(\\d{1,2}(?:-\\d{1,2})?)$",
@@ -80,6 +80,8 @@
     "gpt\\-6\\-astra",
     "gpt\\-6\\.1\\-sol",
     "gpt\\-6\\.2\\-astra",
-    "gemini\\-4\\-hydrogen"
+    "gemini\\-4\\-hydrogen",
+    "claude\\-opus\\-5\\-5",
+    "claude\\-sonnet\\-5\\-5"
   ]
 }
