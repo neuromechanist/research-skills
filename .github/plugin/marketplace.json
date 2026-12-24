@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Research and development plugins for literature search, grants, manuscripts, figures, presentations, project lifecycle management, neuroinformatics, and cloud GPU provisioning for model training",
-    "version": "0.18.0"
+    "version": "0.19.0"
   },
   "plugins": [
     {
@@ -64,6 +64,13 @@
       "version": "0.1.1",
       "source": "./plugins/ml-training",
       "category": "development"
+    },
+    {
+      "name": "hed-engine",
+      "description": "Hierarchical Event Descriptors (HED) language server for events files: diagnostics, hover, and completion for HED tags in BIDS JSON sidecars and TSV files, checked on your computer. Needs Node.js 22 or later",
+      "version": "0.1.0",
+      "source": "./plugins/hed-engine",
+      "category": "research"
     }
   ]
 }

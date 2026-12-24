@@ -2,6 +2,21 @@
 
 All notable changes to the Research Skills marketplace are documented here.
 
+## [0.19.0] - 2026-12-23
+
+This release adds the `hed-engine` plugin, which runs the Hierarchical Event Descriptors (HED) language server inside Claude Code and Copilot command-line interface (CLI).
+
+### Added
+
+- **HED Engine plugin 0.1.0:** declares `npx -y hed-lsp-server` for `.json` and `.tsv` files, so an agent editing Brain Imaging Data Structure (BIDS) sidecars and events files sees invalid HED tags after each edit.
+  It needs Node.js 22 or later, checks on the user's computer with semantic search off, and installs disabled in Claude Code.
+  Codex and Antigravity have no language server support in plugins, so the plugin is not in the Codex marketplace and adds nothing in Antigravity.
+
+### Versions
+
+- project 0.17.0, grant 0.6.2, manuscript 0.12.2, opencite 0.3.3, figures 0.14.2, presentation 0.2.5, neuroinformatics 0.4.1, ml-training 0.1.1, hed-engine 0.1.0,
+  marketplace and `CITATION.cff` 0.19.0.
+
 ## [0.18.0] - 2026-12-21
 
 This release introduces a universal `project:model-router` skill as the single source of truth for cross-platform model-tier parity and dispatch recipes, replaces the discontinued Antigravity Hydrogen family with Helium (`gemini-helium`), and adds native `agy` 1.6.1+ exact-model subagent dispatch and `schedule` self-pacing for interactive Antigravity sessions and manager loops.

@@ -103,7 +103,7 @@ The Antigravity CLI (`agy`) installs this whole marketplace from the repository 
 agy plugin install https://github.com/neuromechanist/research-skills
 ```
 
-It reads `.claude-plugin/marketplace.json`, converts each Claude plugin, and installs all eight; running it again replaces the installed copies, which is the update path.
+It reads `.claude-plugin/marketplace.json`, converts each Claude plugin, and installs every one; running it again replaces the installed copies, which is the update path.
 `agy` keeps its catalog list server-side and accepts no third-party catalog, so `name@marketplace` installs do not work.
 No native `.antigravity-plugin/plugin.json` ships, on purpose: a native manifest skips the conversion and would drop the commands.
 

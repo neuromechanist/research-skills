@@ -16,3 +16,4 @@ Each plugin page lists the platforms each item runs on and links to its source.
 | [presentation](presentation.md) | 0.2.5 | 1 | 0 | 0 | 0 |
 | [neuroinformatics](neuroinformatics.md) | 0.4.1 | 3 | 1 | 0 | 0 |
 | [ml-training](ml-training.md) | 0.1.1 | 1 | 0 | 0 | 0 |
+| [hed-engine](hed-engine.md) | 0.1.0 | 0 | 0 | 0 | 0 |

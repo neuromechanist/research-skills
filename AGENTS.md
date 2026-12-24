@@ -70,11 +70,15 @@ research-skills/
 │   │   ├── skills/{bids-conversion,experiment-design,hed-annotation}/
 │   │   ├── agents/bids-validator.md + agents/templates/bids-validator.{toml,agent.md}
 │   │   └── antigravity/agents/bids-validator.md
-│   └── ml-training/                  # Cloud GPU provisioning for training/benchmarks
+│   ├── ml-training/                  # Cloud GPU provisioning for training/benchmarks
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── .codex-plugin/plugin.json
+│   │   ├── .github/plugin/plugin.json
+│   │   └── skills/runpod/ + references/ + templates/
+│   └── hed-engine/                   # HED language server declaration (Claude Code, Copilot CLI)
 │       ├── .claude-plugin/plugin.json
-│       ├── .codex-plugin/plugin.json
 │       ├── .github/plugin/plugin.json
-│       └── skills/runpod/ + references/ + templates/
+│       └── README.md
 ├── docs/                             # MkDocs site source (published to GitHub Pages)
 │   ├── start-here.md, install.md, fundamentals.md, cross-agent-compatibility.md, contributing.md, changelog.md, index.md
 │   ├── plugins/                      # one hand-written page per plugin
@@ -120,6 +124,8 @@ Each plugin's canonical description is its docs page; keep these entries to one 
   See `docs/plugins/neuroinformatics.md`.
 - **ml-training** (v0.1.1): Cloud GPU provisioning for training, distillation, benchmark grids, and short-lived serving through a prebaked-image RunPod workflow.
   Skills only; see `docs/plugins/ml-training.md`.
+- **hed-engine** (v0.1.0): HED language server declaration (`npx -y hed-lsp-server`) for Claude Code, disabled by default, and Copilot CLI.
+  No skills, and no Codex manifest because Codex plugins have no language server support; keep the two `lspServers` declarations in step (`tests/test_hed_engine_lsp.py`). See `docs/plugins/hed-engine.md`.
 
 ## Invariants
 - **Helper executables** live inside the plugin, in `plugins/<plugin>/scripts/`, a skill's own `scripts/`, or an agent's scripts folder such as `plugins/figures/agents/figure-qa-scripts/`, and are called by absolute path, never from `PATH` or a top-level `bin/`.

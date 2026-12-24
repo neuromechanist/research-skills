@@ -37,7 +37,8 @@ neuromechanist/research-skills
 Then select which plugins to install.
 Each plugin is independent.
 
-Install all plugins from the CLI:
+Install all plugins from the CLI.
+The loop leaves out `hed-engine`, which needs its own setup; see [HED Engine](plugins/hed-engine.md).
 
 ```bash
 claude plugin marketplace add neuromechanist/research-skills
@@ -101,7 +102,7 @@ done
 
 ## Antigravity
 
-The Antigravity CLI (`agy`) converts the Claude marketplace on install and installs all eight plugins at once; rerun the same command to update.
+The Antigravity CLI (`agy`) converts the Claude marketplace on install and installs every plugin at once; rerun the same command to update.
 `agy` cannot register a third-party catalog, so `name@marketplace` installs do not work here.
 
 ```bash
@@ -136,7 +137,8 @@ copilot plugin marketplace browse research-skills
 copilot plugin install project@research-skills
 ```
 
-Install all eight plugins:
+Install all the plugins that ship skills.
+The loop leaves out `hed-engine`, which needs its own setup; see [HED Engine](plugins/hed-engine.md).
 
 ```bash
 for p in project grant manuscript opencite figures presentation neuroinformatics ml-training; do
