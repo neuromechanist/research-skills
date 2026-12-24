@@ -28,7 +28,7 @@ codex plugin marketplace add neuromechanist/research-skills
 copilot plugin marketplace add neuromechanist/research-skills
 copilot plugin install project@research-skills
 
-# Antigravity: installs all eight plugins at once; rerun to update
+# Antigravity: installs every plugin at once; rerun to update
 agy plugin install https://github.com/neuromechanist/research-skills
 ```
 
@@ -49,6 +49,7 @@ Each plugin has its own page on the documentation site.
 | **presentation** | 0.2.5 | Interactive Reveal.js presentations from JSON | `presentation-builder` | -- |
 | **neuroinformatics** | 0.4.1 | Brain Imaging Data Structure (BIDS) conversion/validation, Hierarchical Event Descriptors (HED) annotation, PsychoPy experiment design | `bids-conversion`, `experiment-design`, `hed-annotation` | -- |
 | **ml-training** | 0.1.1 | Cloud GPU provisioning: prebaked images, pod lifecycle scripts, GPU selection, cost control | `runpod` | -- |
+| **hed-engine** | 0.1.0 | HED language server for `.json` sidecars and `.tsv` events files, for Claude Code (disabled by default) and Copilot CLI; works once `hed-lsp-server` is published on npm | -- | -- |
 
 The `opencite` plugin here is a snapshot of the standalone [`neuromechanist/opencite`](https://github.com/neuromechanist/opencite) plugin; install one or the other, not both, or the skills appear twice.
 

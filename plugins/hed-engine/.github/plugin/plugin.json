@@ -1,0 +1,33 @@
+{
+  "name": "hed-engine",
+  "version": "0.1.0",
+  "description": "Hierarchical Event Descriptors (HED) language server for events files: diagnostics, hover, and completion for HED tags in BIDS JSON sidecars and TSV files, checked on your computer. Needs Node.js 22 or later",
+  "author": {
+    "name": "Seyed Yahya Shirazi",
+    "email": "shirazi@ieee.org"
+  },
+  "license": "BSD-3-Clause",
+  "homepage": "https://github.com/neuromechanist/research-skills",
+  "keywords": [
+    "hed",
+    "bids",
+    "lsp",
+    "language-server",
+    "diagnostics",
+    "events",
+    "neuroinformatics"
+  ],
+  "lspServers": {
+    "hed": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "hed-lsp-server"
+      ],
+      "fileExtensions": {
+        ".json": "json",
+        ".tsv": "tsv"
+      }
+    }
+  }
+}

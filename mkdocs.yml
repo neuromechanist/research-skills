@@ -90,6 +90,7 @@ nav:
       - Presentation: plugins/presentation.md
       - Neuroinformatics: plugins/neuroinformatics.md
       - ML Training: plugins/ml-training.md
+      - HED Engine: plugins/hed-engine.md
   - Reference:
       - reference/index.md
       - Project: reference/project.md
@@ -100,6 +101,7 @@ nav:
       - Presentation: reference/presentation.md
       - Neuroinformatics: reference/neuroinformatics.md
       - ML Training: reference/ml-training.md
+      - HED Engine: reference/hed-engine.md
   - Cross-Agent Compatibility: cross-agent-compatibility.md
   - Contributing: contributing.md
   - Changelog: changelog.md
