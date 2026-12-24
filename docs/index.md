@@ -19,7 +19,7 @@ It targets four agent runtimes from one shared set of skill definitions: [Claude
 | [Presentation](plugins/presentation.md) | Interactive Reveal.js slide decks |
 | [Neuroinformatics](plugins/neuroinformatics.md) | Brain Imaging Data Structure (BIDS) conversion, Hierarchical Event Descriptors (HED) annotation, experiment design |
 | [ML Training](plugins/ml-training.md) | Cloud GPU provisioning, prebaked images, cost control |
-| [HED Engine](plugins/hed-engine.md) | HED language server: diagnostics, hover, and completion while an agent edits events files (Claude Code and Copilot CLI) |
+| [HED Engine](plugins/hed-engine.md) | HED language server that checks the events files an agent edits (Claude Code and Copilot CLI) |
 
 !!! info "New to AI coding agents?"
     Begin at [Start Here](start-here.md): install the plugins for your agent and run your first three tasks in about five minutes.

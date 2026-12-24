@@ -2,7 +2,8 @@
 
 This plugin connects Claude Code and GitHub Copilot command-line interface (CLI) to the language server for Hierarchical Event Descriptors (HED).
 When an agent edits a Brain Imaging Data Structure (BIDS) sidecar (`.json`) or an events file (`.tsv`),
-the server checks the HED tags and reports errors such as `TAG_INVALID`; it also answers hover and completion requests from a host that makes them.
+the server checks the HED tags and reports errors such as `TAG_INVALID`; see [What was tested](#what-was-tested) for the hosts where this was seen to work.
+The server also answers hover and completion requests from a host that makes them.
 The plugin holds only the server declaration; the server itself is the `hed-lsp-server` package from [hed-lsp](https://github.com/hed-standard/hed-lsp).
 
 > [!WARNING]
@@ -50,6 +51,16 @@ In a session, `/lsp test hed` checks that the server starts.
 
 **Codex** and the **Antigravity CLI** (`agy`) have no language server support in plugins.
 The plugin is not in the Codex marketplace, and it adds nothing in Antigravity.
+
+## What was tested
+
+Tested on 2026-12-23 with Claude Code 2.1.358 on macOS and a package built from the hed-lsp source, because the package is not on npm:
+
+- **Claude Code, `.json`:** after the agent wrote a sidecar with an invalid tag, the server started and the agent received its `TAG_INVALID` diagnostic.
+  The diagnostic came with a later step, not with the edit itself: the server took about 7 seconds to start and check the file.
+- **Claude Code in a temporary folder:** in two runs in a session scratchpad folder under `/private/tmp`, Claude Code loaded the declaration but never started the server, and logged no reason.
+  If you see no diagnostics, try a normal project folder that you have trusted.
+- **Not tested in an agent:** `.tsv` files, hover and completion, and Copilot CLI.
 
 ## What leaves your computer
 

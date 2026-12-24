@@ -8,7 +8,8 @@ This release adds the `hed-engine` plugin, which runs the Hierarchical Event Des
 
 ### Added
 
-- **HED Engine plugin 0.1.0:** declares `npx -y hed-lsp-server` for `.json` and `.tsv` files, so an agent editing Brain Imaging Data Structure (BIDS) sidecars and events files sees invalid HED tags after each edit.
+- **HED Engine plugin 0.1.0:** declares `npx -y hed-lsp-server` for `.json` and `.tsv` files, so the HED language server checks the Brain Imaging Data Structure (BIDS) sidecars and events files that an agent edits.
+  Diagnostics were seen to reach the agent in Claude Code for `.json` sidecars; `.tsv` files and Copilot CLI are not tested yet.
   It needs Node.js 22 or later, checks on the user's computer with semantic search off, and installs disabled in Claude Code.
   Codex and Antigravity have no language server support in plugins, so the plugin is not in the Codex marketplace and adds nothing in Antigravity.
 

@@ -2,7 +2,8 @@
 
 The `hed-engine` plugin connects Claude Code and GitHub Copilot command-line interface (CLI) to the language server for Hierarchical Event Descriptors (HED).
 Use it when an agent edits HED annotations in a Brain Imaging Data Structure (BIDS) dataset:
-the server reports invalid tags after each edit, and also answers hover and completion requests from a host that makes them.
+the server checks each edited file and reports invalid tags to the agent.
+This was tested in Claude Code with `.json` sidecars; `.tsv` files and Copilot CLI are not tested yet, as the [plugin README](https://github.com/neuromechanist/research-skills/blob/main/plugins/hed-engine/README.md#what-was-tested) records.
 
 !!! warning "Works only after the server is published"
     The plugin runs `npx -y hed-lsp-server`, and `hed-lsp-server` must first be published on npm by the HED project.
@@ -10,10 +11,11 @@ the server reports invalid tags after each edit, and also answers hover and comp
     npm does not reserve the name, so whoever registers it first decides what the command runs on your computer.
     Check that `npm view hed-lsp-server repository.url` names `hed-standard/hed-lsp` before you enable it.
 
-## Diagnostics after each edit
+## Diagnostics while the agent edits
 
 The server handles JavaScript Object Notation (JSON) sidecars (`.json`) and events files in tab-separated values (`.tsv`).
-It reports on any JSON file with a `HED` key, so turn the plugin on for projects with HED annotations, not everywhere.
+Diagnostics reach the agent a step or so after an edit, once the server has started and checked the file.
+The server reports on any JSON file with a `HED` key, so turn the plugin on for projects with HED annotations, not everywhere.
 
 It needs Node.js 22 or later.
 Install the server once, because the first download is large, then install and enable the plugin:
