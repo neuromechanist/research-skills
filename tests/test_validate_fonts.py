@@ -104,3 +104,49 @@ def test_px_font_size_reported_pt(tmp_path, root_attrs, size, expected_pt):
     r = validate(p, "cell")  # Cell's 6pt minimum makes every case an issue
     assert r["issue_count"] == 1
     assert r["issues"][0]["specified_pt"] == pytest.approx(expected_pt, abs=1e-3)
+
+
+@pytest.mark.parametrize("size", ["6pt", "8px", "0.5pc", "2.116667mm", "0.2116667cm", "0.08333333in"])
+def test_absolute_font_size_in_user_space(tmp_path, size):
+    """Each length is about 8 user units, then halved by the group transform."""
+    path = tmp_path / "scaled.svg"
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100pt" viewBox="0 0 100 50">'
+        f'<g transform="scale(0.5)"><text font-size="{size}">x</text></g></svg>',
+        encoding="utf-8",
+    )
+    (issue,) = validate(path, "cell")["issues"]
+    assert issue["specified_pt"] == pytest.approx(8.0, abs=1e-3)
+    assert issue["effective_pt"] == pytest.approx(4.0, abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    "attrs, expected",
+    [
+        ('width="50pt" viewBox="0 0 100 50"', 2.0),
+        ('width="100mm" viewBox="0 0 100 50"', 4 * 72 / 25.4),
+        ('width="100pt"', 3.0),
+        ('width="100" viewBox="0 0 100 50"', 3.0),
+    ],
+)
+def test_absolute_font_size_root_scale(tmp_path, attrs, expected):
+    path = tmp_path / "root.svg"
+    path.write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" {attrs}>'
+        '<text style="font-size: 3pt" transform="scale(0.5)">x</text></svg>',
+        encoding="utf-8",
+    )
+    (issue,) = validate(path, "cell")["issues"]
+    assert issue["specified_pt"] == pytest.approx(expected, abs=1e-3)
+    assert issue["effective_pt"] == pytest.approx(expected / 2, abs=1e-3)
+
+
+@pytest.mark.parametrize("size, expected_issues", [("4.5pt", 0), ("4.49pt", 1), ("6pt", 0)])
+def test_absolute_font_size_at_minimum(tmp_path, size, expected_issues):
+    path = tmp_path / "minimum.svg"
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100pt" viewBox="0 0 100 50">'
+        f'<text font-size="{size}">x</text></svg>',
+        encoding="utf-8",
+    )
+    assert validate(path, "cell")["issue_count"] == expected_issues
