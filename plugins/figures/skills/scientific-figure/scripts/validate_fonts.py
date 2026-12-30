@@ -5,12 +5,11 @@ specified font size, and folds in the document's user-unit -> point scale from t
 viewBox so the reported size is the physical point size. That scale is ~1.0 for a point-based
 viewBox (matplotlib's default export) and ~72/25.4 for an mm-based viewBox (the convention used by
 scientific-figure, svg-figure, and svg-primitives), so a bare font-size of 5 in an `89mm` /
-`viewBox 89` schematic is correctly reported as ~14 pt rather than 5 pt. An explicit unit on the
-font-size (pt/mm/cm/in) is treated as an absolute size; a bare number is treated as user units.
-`px` in a font-size is also a user unit (SVG defines 1px as 1 user unit), so matplotlib's
-`font-size: 6.5px` in a point-based viewBox is 6.5 pt, not 6.5 * 72/96 pt. That reading needs a
-root with a physical width and a viewBox; without one, a user unit is a CSS pixel and `px` stays
-72/96 pt. (`px` in the root `width` attribute is always a CSS pixel and is converted via
+`viewBox 89` schematic is correctly reported as ~14 pt rather than 5 pt. Explicit lengths
+(pt/mm/cm/in/pc) convert to CSS pixels at 96 per inch, each worth one SVG user unit. For
+example, 6pt and 8px both occupy 8 user units. In a point-based viewBox, matplotlib's
+6.5px is 6.5 pt. Without a physical root scale, explicit lengths retain their CSS conversions
+(1px = 72/96 pt). (`px` in the root `width` attribute is always a CSS pixel and is converted via
 `_UNIT_TO_PT` in `_root_scale`.)
 
 Usage:
@@ -116,10 +115,8 @@ def _root_unit_to_pt(root: etree._Element) -> float:
 def _font_size_pt(text_el: etree._Element) -> tuple[float, str] | None:
     """Return (size, kind) for a <text>/<tspan>, or None when no font-size is present.
 
-    `kind` is "user" for a bare number, "px" for a px size (also user units, see the module
-    docstring), or "abs" when the size is already an absolute point value (an explicit
-    pt/mm/cm/in/pc/em/% unit). The caller converts "user" and "px" sizes to points with the
-    root scale. A transform scale applies in every case.
+    "user" denotes a bare number and "px" an explicit length converted to CSS pixels.
+    Both follow the root scale when available. "abs" is the estimated point size for em/%.
     """
     raw = text_el.get("font-size")
     unit: str | None = None
@@ -139,13 +136,9 @@ def _font_size_pt(text_el: etree._Element) -> tuple[float, str] | None:
     unit = (unit or "").lower()
     if unit == "":  # bare number: user units (mm in an mm-viewBox, pt in a pt-viewBox)
         return n, "user"
-    if unit == "px":
-        # px is a user unit in SVG, not a CSS pixel: matplotlib writes font-size in px into a
-        # point-based viewBox, where 6.5px is 6.5 pt. Reading it as 6.5 * 72/96 pt falsely
-        # fails text that meets the journal minimum.
-        return n, "px"
     if unit in _UNIT_TO_PT:
-        return n * _UNIT_TO_PT[unit], "abs"
+        # One CSS pixel represents one SVG user unit before the viewBox transform.
+        return n * (_UNIT_TO_PT[unit] / _UNIT_TO_PT["px"]), "px"
     if unit == "em":
         # Heuristic: assume 12 pt parent em. Avoid em in source plots (matplotlib does
         # not emit em); this branch exists so hand-authored SVGs do not crash the walker.
@@ -228,8 +221,7 @@ def validate(svg_path: Path, journal: str) -> dict:
             continue
         checked += 1
         base, kind = parsed
-        # Bare and px font-sizes are in user units; convert them to physical points via the
-        # root scale. Any other explicit-unit size is already absolute points.
+        # Only the em and percentage estimates are already in points.
         specified = base * {"user": root_unit_to_pt, "px": px_to_pt, "abs": 1.0}[kind]
         # abs() so that mirrored panels (scale(-1, 1)) do not produce false negatives.
         effective = specified * min(abs(sx), abs(sy))
